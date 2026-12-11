@@ -1408,6 +1408,63 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .pc-phase{margin:0 0 12px;padding:8px 12px;border-radius:10px;border:1px solid var(--phc);background:color-mix(in srgb,var(--phc) 14%,var(--panel));font-weight:600}
 .pc-phase b{color:var(--phc)}
 .ph-form{display:flex;flex-direction:column;gap:10px}
+
+/* APC 2.6: Sonntags-Ritual mit Glücksrad (Stil «Arena-Anzeigetafel») */
+.wr-card,.wr{--text:#ECF1F8;--muted:#8697B3;--line:#25334E;--panel:#101A2C;--panel-2:#16223A}
+.wr-card{color:#ECF1F8;background:linear-gradient(180deg,#141A26,#0B0E14);border:2px solid #FFC44D;border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+.wr-card-top{display:flex;align-items:center;gap:14px}
+.wr-card-top svg{width:44px;height:44px;color:#FFC44D;flex:none}
+.wr-card h2{text-transform:none;font-size:1.9rem}
+.wr-card p{margin:0}
+.wr-card-st{color:var(--muted)}
+.wr-card-act{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wr-side p{margin:4px 0}
+.wr{position:fixed;inset:0;z-index:520;background:#06080D;color:#ECF1F8;overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(20px,env(safe-area-inset-bottom))}
+.wr-in{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.wr h1{font-size:2.4rem;text-transform:none}
+.wr h1 + .muted{margin:-8px 0 0}
+.wr-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wr-steps{display:flex;gap:8px;flex-wrap:wrap}
+.wr-step{padding:7px 14px;border-radius:999px;background:#141A26;color:var(--muted);font:700 .95rem var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.wr-step.on{background:#FFC44D;color:#1A1406}
+.wr-step.ok{color:var(--ok)}
+.wr-x{width:48px;height:48px;border-radius:12px;border:0;background:#141A26;color:#ECF1F8;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.wr-x svg{width:22px;height:22px}
+.wr-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.wr-stats > div{background:#141A26;border:1px solid #2A2F3A;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.wr-stats small{color:var(--muted);font-size:.85rem}
+.wr-stats b{font:800 2rem/1 var(--f-display)}
+.wr-week{grid-template-columns:repeat(7,minmax(0,1fr))}
+.wr-week .pday{cursor:default;min-height:96px}
+.wr-pick{min-height:44px;border-radius:10px;border:1px dashed #FFC44D;background:none;color:#FFC44D;font:700 .85rem var(--f-display);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;padding:4px 6px}
+.pc.wr-pc{background:#FFC44D;color:#1A1406;font-weight:700}
+.wr-box{background:#141A26;border:1px solid #2A2F3A;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.wr-box p{margin:0}
+.wr-box.gold{border:2px solid #FFC44D}
+.wr-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-radius:18px;padding:14px 18px;background:#141A26}
+.wr-foot > div{display:flex;flex-direction:column;gap:2px}
+.wr-foot > span{flex:1 1 280px}
+.wr-foot.gold{border:2px solid #FFC44D}.wr-foot.blue{border:2px solid #7C8CF8}
+.wr-arena{position:relative;width:min(100%,520px);aspect-ratio:1/1;margin:0 auto;border-radius:26px;overflow:hidden;
+  background:radial-gradient(60% 50% at 18% 0%,rgba(255,255,255,.16),transparent 70%),radial-gradient(60% 50% at 82% 0%,rgba(255,255,255,.16),transparent 70%),#06080D}
+.wr-wheel{position:absolute;left:7%;top:9%;width:86%;height:86%;will-change:transform}
+.wr-wheel svg{width:100%;height:100%;display:block}
+.wr-light{position:absolute;left:50%;top:0;width:60px;height:64px;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 0 8px #FF2D3F)}
+.wr-spin{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.wr-spin-b{min-width:280px;min-height:60px;font-size:1.3rem}
+.wr-res{background:#141A26;border:2px solid #FFC44D;border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.wr-res.challenge{border-color:#7C8CF8}
+.wr-res h2{text-transform:none}
+.wr-res p{margin:0}
+.wr-clock{font:800 5rem/1 var(--f-display);color:#FFC44D;font-variant-numeric:tabular-nums}
+.wr-list{display:flex;flex-direction:column}
+.wr-list > div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.wr-list > div:last-child{border-bottom:0}
+.wr-list span{display:flex;flex-direction:column}
+.wr-list small{color:var(--muted)}
+.wr-list b.ok{color:var(--ok)}
+.wr-tog{display:flex;flex-direction:column;gap:6px}
+@media (max-width:760px){.wr-week{grid-template-columns:1fr}.wr-week .pday{min-height:0;flex-direction:row;align-items:center}.wr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 
 <script>try{if(localStorage.getItem('apc.theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}</script>
@@ -1521,9 +1578,18 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.52';
+const APP_VERSION = '2.6';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.6', date:'11.12.2026',
+    neu:['Sonntags-Ritual «Neue Woche»: Am Sonntag erscheint im Mission Center eine Karte mit drei Schritten – Rückblick auf die Woche, Glücksrad und Vorschau auf die neue Woche.',
+         'Glücksrad im Stil einer Arena-Anzeigetafel, einmal pro Woche und nur am Sonntag. Felder: +100 Bonus-XP, Überraschungs-Mission (doppelte XP), Rekord-Challenge, Joker für die Serie und Avatar-Teil (kleineres Feld, darum seltener). Keine Nieten, ohne Ton.',
+         'Wochenziel erreicht = volles Rad mit Gewinn sofort. Verpasst = Challenge-Rad: Den Gewinn holst du dir in der neuen Woche (Wochenziel erreichen, Überraschungs-Mission bis Mittwoch, neuer Rekord). Eine verpasste Challenge verfällt ohne Abzug.',
+         'Überraschungs-Mission: eine selten gemachte Mission, der Tag ist frei wählbar und steht danach im Wochenplan.',
+         'Rekord-Challenges mit Countdown oder Stoppuhr: Seilsprung 60 Sek., Plank, Wall-Sit, Reaktionsball, Rebound-Ball, Mini-Hürden, Treppensprint und Berglauf. Neuer Rekord = +50 XP.',
+         'Joker: höchstens 5. Ein Joker rettet die Serie in einer Woche mit weniger als 2 Trainings oder wird in +50 XP umgewandelt.',
+         'Kasten «Gewinn der Woche» im Mission Center, Verlauf unter Fortschritt → Glücksrad. Im Eltern-Bereich lassen sich die Felder ein- und ausschalten.'],
+    fix:[] },
   { v:'2.52', date:'24.11.2026',
     neu:['Vorbereitungsphase: Wird das verknüpfte Turnier oder Camp gelöscht, zeigt der Eltern-Bereich jetzt einen Hinweis, statt die Vorbereitung ohne Erklärung verschwinden zu lassen.'],
     fix:['Ein falscher Wert in den Daten der Vorbereitungsphase (z. B. aus einer veränderten Sicherung) verhindert den Start der App nicht mehr.',
@@ -5015,7 +5081,7 @@ const weekCount = (prog, ref) => mainLog(prog.log).filter(e => weekStart(e.at) =
 /* Serie in Wochen: jede Woche mit mindestens 2 Trainings zählt (Ruhetage brechen nichts) */
 function weekStreak(prog){
   const cnt = {}; mainLog(prog.log).forEach(e => { const k = weekStart(e.at); cnt[k] = (cnt[k] || 0) + 1; });
-  const pw = prog.pauseWeeks || {}, ok = k => (cnt[k] || 0) >= 2 || pw[k];   // Pausenwochen (Schmerz) brechen die Serie nicht
+  const pw = prog.pauseWeeks || {}, jw = wheelJokerWeeks(prog), ok = k => (cnt[k] || 0) >= 2 || pw[k] || jw[k];   // APC 2.6: Joker aus dem Glücksrad retten eine Woche   // Pausenwochen (Schmerz) brechen die Serie nicht
   let k = weekStart(new Date().toISOString()), n = 0;
   if (!ok(k)) k = weekStart(new Date(k - 3 * 864e5).toISOString());     // laufende Woche zählt erst ab 2
   while (ok(k)){ n++; k = weekStart(new Date(k - 3 * 864e5).toISOString()); }
@@ -5384,9 +5450,10 @@ function renderCenter(){
   $('screen-center').innerHTML = `
   <div class="inner">
     <div class="mc2">
-      <section class="mc2-main">${mainHTML}</section>
+      <section class="mc2-main">${wheelCardHTML()}${mainHTML}</section>
       <aside class="mc2-side">
         ${phaseBannerHTML()}
+        ${wheelSideHTML()}
         <div class="mc2-box"><p class="eyebrow">Dein Wochenziel</p>
           <div class="mc2-goal">
             <svg viewBox="0 0 100 100" role="img" aria-label="${wc} von ${tgt} Trainings diese Woche"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="9"/>
@@ -5412,6 +5479,7 @@ function renderCenter(){
   const fig = ps.mode === 'pause' ? null : today.done ? today.m : renderCenter.rec;
   if (fig) Anim.mount($('mc2-fig'), fig.demo);
   bindMissionButtons($('screen-center'));
+  bindWheelCenter();
   document.querySelectorAll('[data-feel]').forEach(b => b.onclick = () => {
     if (b.dataset.feel === 'pain'){
       feedbackFlow({ steps:['area', 'level'], title:'Etwas tut weh', onDone:res => {
@@ -5513,9 +5581,11 @@ function openProgress(){
     <button class="all-trainings" id="btn-records"><span><b>Rekorde &amp; Testtag</b><small>${Object.keys(METRICS).filter(m => recList(m).length).length} von ${Object.keys(METRICS).length} Messwerten erfasst${(progress.tests || []).length ? ' · ' + progress.tests.length + ' Testtag' + (progress.tests.length > 1 ? 'e' : '') : ''}</small></span><span class="arrow" aria-hidden="true"></span></button>
     <button class="all-trainings" id="btn-analytics"><span><b>Analytics</b><small>${(progress.log || []).filter(e => e.fb && e.fb.strain).length} Feedbacks · ${(progress.tests || []).length} Testtag${(progress.tests || []).length === 1 ? '' : 'e'} als Kurven · ${(() => { try { return hoursTotalH() + ' h trainiert'; } catch(e){ return 'Stunden'; } })()}</small></span><span class="arrow" aria-hidden="true"></span></button>
     ${(() => { const T = gameTotals(gameList(curSeason())); return `<button class="all-trainings" id="btn-games"><span><b>Matches</b><small>Club-Saison ${seasonLbl(curSeason())}${T.n ? ` · ${T.n} Match${T.n > 1 ? 'es' : ''} · ${T.g} Tore · ${T.a} Assists · ${T.pts} Punkte` : ' · Tore und Assists'}</small></span><span class="arrow" aria-hidden="true"></span></button>`; })()}
+    ${wheelProgressBtnHTML()}
     <button class="all-trainings" id="btn-log"><span><b>Logbuch</b><small>${(progress.log || []).length} Trainings · Kalender und Liste</small></span><span class="arrow" aria-hidden="true"></span></button>
   </div>`;
   $('btn-log').onclick = () => openLog();
+  $('btn-wheel').onclick = openWheelLog;
   $('btn-games').onclick = () => openGames();
   $('btn-analytics').onclick = () => openAnalytics();
   $('btn-season').onclick = openSeason;
@@ -5881,6 +5951,7 @@ function renderParents(){
     </div></div>
     ${painParentsHTML()}
     ${phaseParentsHTML()}
+    ${wheelParentsHTML()}
     <div class="parents"><div class="pbox backup" id="box-camps">
       <p class="eyebrow">${CAMP_TITLE}</p>
       <p>${campTeaser()}</p>
@@ -5913,6 +5984,7 @@ function renderParents(){
   bindPlanner();
   bindFerien(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; });
   bindPhase(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; });
+  bindWheelParents();
   { const b = $('btn-plan-next'); if (b) b.onclick = () => { plannerMon = addDays(monOf(new Date()), 7); plannerOpen = null; markPlanSeen(plannerMon); renderParents();
       const p = document.querySelector('#screen-parents .planner'); if (p) p.scrollIntoView({ block:'start', behavior:'smooth' }); }; }
   $('test-weeks').onchange = e => { settings.testWeeks = +e.target.value; saveSettings(); const y = $('screen-parents').scrollTop; renderParents(); $('screen-parents').scrollTop = y; };
@@ -5920,7 +5992,7 @@ function renderParents(){
   const reset = $('btn-reset');
   reset.onclick = () => {
     if (reset.dataset.armed){
-      progress.xp = 0; progress.completed = 0; progress.last = null; progress.log = []; progress.badges = {}; progress.cards = []; progress.quests = {}; progress.weekBonus = {}; progress.extraXP = {}; progress.extraSince = ymd(new Date()); progress.gameXP = {}; progress.gameSince = ymd(new Date()); saveProgress(); renderParents();
+      progress.xp = 0; progress.completed = 0; progress.last = null; progress.log = []; progress.badges = {}; progress.cards = []; progress.quests = {}; progress.weekBonus = {}; progress.extraXP = {}; progress.extraSince = ymd(new Date()); progress.gameXP = {}; progress.wheel = {}; progress.gameSince = ymd(new Date()); saveProgress(); renderParents();
     } else { reset.dataset.armed = '1'; reset.textContent = 'Wirklich zurücksetzen? Nochmals tippen'; }
   };
   bindBackup();
@@ -7643,12 +7715,374 @@ function completeRun(){
   const addon = isAddonId(entry.mission);   // Neck Express: nur eigene XP, kein Tages-Quest und kein Wochenziel
   if (!addon && !entry.skips && !target.quests[dk]){ target.quests[dk] = 1; target.xp += 25; extra.push('Tages-Quest geschafft: +25 XP'); }
   if (!addon && !target.weekBonus[wk] && mainLog(target.log).filter(e => weekStart(e.at) === wk).length >= weekTarget()){ target.weekBonus[wk] = 1; target.xp += 50; extra.push('Wochenziel erreicht: +50 XP'); }
+  wheelOnRun(target, entry, extra);   // APC 2.6: Überraschungs-Mission mit doppelten XP
   Object.keys(target.quests).sort((x, y) => Date.parse(y) - Date.parse(x)).slice(30).forEach(k => delete target.quests[k]);
   r.extra = extra;
   r.test = test;
   if (!test) saveProgress();
   Engine.lastReward = r;
   return r;
+}
+
+/* =====================================================================
+   APC 2.6: SONNTAGS-RITUAL «NEUE WOCHE» MIT GLÜCKSRAD (Variante C, Stil E «Arena-Anzeigetafel»)
+   Nur am Sonntag: 1 Rückblick → 2 Glücksrad → 3 Vorschau. Einmal pro Woche drehen.
+   Wochenziel erreicht = volles Rad (Gewinn sofort). Verpasst = Challenge-Rad (Gewinn in der neuen Woche holen).
+   Kein Glücksspiel: keine Nieten, kein Geld, keine Käufe. Ohne Ton, nur Animation.
+   Daten in progress.wheel (mit Fortschritt gesichert und abgeglichen):
+     spins[YYYY-MM-DD Montag der Ritual-Woche] = { at, mode:'full'|'challenge', prize, detail, done, xp }
+     jokerUse[id] = { at, kind:'serie'|'xp', wk }   recs[challengeId] = [{ at, v }]
+   Eltern schalten Felder im Eltern-Bereich ein und aus (apc.wheelcfg.v1, nur Einstellungen).
+   ===================================================================== */
+const WHEEL_FIELDS = [
+  { id:'bonus',    l1:'Bonus',          l2:'+100 XP',   name:'+100 Bonus-XP',          col:'#123A7A' },
+  { id:'surprise', l1:'Überraschungs-', l2:'Mission',   name:'Überraschungs-Mission',  col:'#8A1C2B' },
+  { id:'record',   l1:'Rekord-',        l2:'Challenge', name:'Rekord-Challenge',       col:'#1E2B5E' },
+  { id:'joker',    l1:'Joker',          l2:'für Serie', name:'Joker für die Serie',    col:'#0F4D45' },
+  { id:'avatar',   l1:'Avatar',         l2:'',          name:'Avatar-Teil',            col:'#6B4E00' }
+];
+const WHEEL_BONUS_XP = 100, WHEEL_REC_XP = 50, WHEEL_JOKER_XP = 50, WHEEL_JOKER_MAX = 5, WHEEL_AVATAR_W = 10;
+/* Avatar-Teile, die das Rad freischalten kann (bestehende Teile; Helm-Dekor und Halsschutz folgen mit neuen Zeichnungen) */
+const WHEEL_AV = ['guard:plexi', 'guard:smoke', 'guard:mirror', 'blades:gold', 'glove2:1', 'tape:#C8102E', 'tape:#0B3D91', 'tape:#C6FF3D', 'pose:fist', 'pose:archer', 'pose:ear'];
+/* Rekord-Challenges: count = Wiederholungen in fester Zeit, hold = halten (Sek.), time = auf Zeit (weniger ist besser) */
+const WHEEL_RECS = [
+  { id:'rope60',    name:'Seilsprung 60 Sek.',        kind:'count', sec:60, unit:'Sprünge', how:'60 Sekunden Seilspringen. Nur saubere Sprünge zählen.' },
+  { id:'plank',     name:'Plank-Rekord',              kind:'hold',  unit:'Sek.', how:'Unterarmstütz mit geradem Rücken. Stoppen, sobald die Hüfte durchhängt.' },
+  { id:'wallsit',   name:'Wall-Sit-Rekord',           kind:'hold',  unit:'Sek.', how:'Rücken an die Wand, Knie im rechten Winkel. Stoppen, sobald die Position nicht mehr sauber ist.' },
+  { id:'react30',   name:'Reaktionsball 30 Sek.',     kind:'count', sec:30, unit:'Fänge', how:'Reaktionsball gegen die Wand oder den Boden werfen und fangen. Gefangene Bälle zählen.' },
+  { id:'rebound30', name:'Rebound-Ball 30 Sek.',      kind:'count', sec:30, unit:'Würfe', how:'Rebound-Medizinball (1 kg) an die Wand werfen und fangen. Saubere Würfe zählen.' },
+  { id:'hurdles',   name:'Mini-Hürden auf Zeit',      kind:'time',  unit:'Sek.', how:'6 Mini-Hürden in einer Reihe: hin und zurück, jede Hürde mit beiden Füssen. Zeit stoppen.' },
+  { id:'stairs',    name:'Treppensprint',             kind:'time',  unit:'Sek.', how:'Treppe hinter dem Haus einmal hoch, so schnell wie sicher möglich. Runter gehen, nicht rennen.' },
+  { id:'hill',      name:'Berglauf Quartierstrasse',  kind:'time',  unit:'Sek.', how:'Die Steigung auf der Quartierstrasse einmal hoch, Vollgas. Auf Autos achten.' }
+];
+const wheelCfg = Object.assign({ off:{} }, store.get('apc.wheelcfg.v1', {}));
+const saveWheelCfg = () => store.set('apc.wheelcfg.v1', wheelCfg);
+const W$ = () => progress.wheel || (progress.wheel = {});
+const wSpins = () => W$().spins || (W$().spins = {});
+const wMonKey = d => ymd(monOf(d || new Date()));
+const isSunday = () => new Date().getDay() === 0;
+const wheelFieldsOn = () => { const on = WHEEL_FIELDS.filter(f => !wheelCfg.off[f.id]); return on.length ? on : WHEEL_FIELDS.slice(0, 1); };
+const wheelWeights = F => { const av = F.some(f => f.id === 'avatar') && F.length > 1, rest = F.length - (av ? 1 : 0);
+  return F.map(f => f.id === 'avatar' && av ? WHEEL_AVATAR_W : (100 - (av ? WHEEL_AVATAR_W : 0)) / rest); };
+const wRec = id => WHEEL_RECS.find(r => r.id === id);
+const wRecBest = id => { const r = wRec(id), L = (W$().recs || {})[id] || []; if (!L.length) return null; return L.reduce((b, x) => r.kind === 'time' ? Math.min(b, x.v) : Math.max(b, x.v), r.kind === 'time' ? Infinity : -Infinity); };
+const wFmt = (r, v) => v === null || v === undefined ? '–' : r.kind === 'count' ? `${v} ${r.unit}` : `${(Math.round(v * 10) / 10).toLocaleString('de-CH')} Sek.`;
+function wheelJokers(){
+  const S = Object.values(wSpins()), got = S.filter(s => s.prize === 'joker' && s.done && !(s.detail || {}).conv).length;
+  return Math.max(0, got - Object.keys(W$().jokerUse || {}).length);
+}
+const wheelJokerWeeks = prog => { const J = ((prog.wheel || {}).jokerUse) || {}; const o = {}; Object.values(J).forEach(j => { if (j && j.kind === 'serie') o[j.wk] = 1; }); return o; };
+/* Gewinn, der in der laufenden Woche gilt (Ritual vom letzten Sonntag; am Sonntag selbst auch das heutige Ritual nicht) */
+const wheelActive = () => { const k = ymd(addDays(monOf(new Date()), -7)), s = wSpins()[k]; return s ? Object.assign({ key:k }, s) : null; };
+const wheelToday = () => wSpins()[wMonKey()] || null;
+const wGoalMet = monKey => { const t = weekStart(ymdDate(monKey).toISOString()); return !!(progress.weekBonus || {})[t] || weekCount(progress, ymdDate(monKey).toISOString()) >= weekTarget(); };
+const wPickSurprise = () => { const OK = MISSIONS.filter(x => !isLocked(x) && !x.addon && gearOk(x)); return leastDone(OK) || MISSIONS.find(x => !x.addon); };
+const wPickRec = () => { const used = Object.values(wSpins()).filter(s => s.prize === 'record').map(s => (s.detail || {}).rec);
+  const fresh = WHEEL_RECS.filter(r => used.indexOf(r.id) < 0), L = fresh.length ? fresh : WHEEL_RECS; return L[Math.floor(Math.random() * L.length)].id; };
+function wGiveAvatar(s){
+  const got = progress.unlocks || (progress.unlocks = {}), open = WHEEL_AV.filter(id => !got[id]);
+  if (!open.length){ progress.xp += WHEEL_BONUS_XP; s.xp = WHEEL_BONUS_XP; s.detail.allDone = true; return; }
+  const id = open[Math.floor(Math.random() * open.length)], [k, v] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)], u = unlockOf(k, v);
+  got[id] = new Date().toISOString(); s.detail.unlock = id; s.detail.name = u ? u.name : id;
+}
+function wGiveJoker(s){ if (wheelJokers() >= WHEEL_JOKER_MAX){ s.detail.conv = true; progress.xp += WHEEL_JOKER_XP; s.xp = WHEEL_JOKER_XP; } }
+/* Gewinn festhalten – sofort beim Drehen gespeichert, damit ein Neuladen nichts ändert */
+function wheelApply(fieldId){
+  const k = wMonKey(), mode = wGoalMet(k) ? 'full' : 'challenge', at = new Date().toISOString();
+  const s = { at, mode, prize:fieldId, detail:{}, xp:0 };
+  if (fieldId === 'surprise') s.detail.mission = wPickSurprise().id;
+  if (fieldId === 'record') s.detail.rec = wPickRec();
+  if (mode === 'full'){
+    if (fieldId === 'bonus'){ progress.xp += WHEEL_BONUS_XP; s.xp = WHEEL_BONUS_XP; s.done = at; }
+    if (fieldId === 'joker'){ s.done = at; wGiveJoker(s); }
+    if (fieldId === 'avatar'){ s.done = at; wGiveAvatar(s); }
+  }
+  wSpins()[k] = s; saveProgress();
+  return s;
+}
+/* Challenge-Rad: Gewinn gilt, sobald das Wochenziel der neuen Woche erreicht ist */
+function wheelCheck(){
+  if (Demo.active()) return [];
+  const a = wheelActive(), out = []; if (!a || a.done || a.mode !== 'challenge' || ['bonus', 'joker', 'avatar'].indexOf(a.prize) < 0) return out;
+  if (!wGoalMet(wMonKey())) return out;
+  const s = wSpins()[a.key]; s.done = new Date().toISOString(); s.at = s.done;
+  if (s.prize === 'bonus'){ progress.xp += WHEEL_BONUS_XP; s.xp = WHEEL_BONUS_XP; out.push(`Challenge geschafft: +${WHEEL_BONUS_XP} Bonus-XP`); }
+  if (s.prize === 'joker'){ wGiveJoker(s); out.push(s.detail.conv ? `Challenge geschafft: Du hast schon ${WHEEL_JOKER_MAX} Joker – dafür +${WHEEL_JOKER_XP} XP` : 'Challenge geschafft: Ein Joker für deine Serie'); }
+  if (s.prize === 'avatar'){ wGiveAvatar(s); out.push(s.detail.allDone ? `Challenge geschafft: Alle Avatar-Teile hast du schon – dafür +${WHEEL_BONUS_XP} XP` : `Challenge geschafft: ${s.detail.name} freigeschaltet`); }
+  saveProgress(); return out;
+}
+/* Nach einer Mission: Überraschungs-Mission gibt doppelte XP (Challenge-Rad: bis Mittwoch) */
+function wheelOnRun(target, entry, extra){
+  const k = ymd(addDays(monOf(new Date(entry.at)), -7)), W = target.wheel, s = W && W.spins && W.spins[k];
+  if (!s || s.prize !== 'surprise' || s.done || (s.detail || {}).mission !== entry.mission) return;
+  if (s.mode === 'challenge' && (new Date(entry.at).getDay() + 6) % 7 > 2) return;
+  const add = (SETS.find(x => x.id === entry.mission) || {}).completionXP || 0;
+  target.xp += add; s.xp = add; s.done = entry.at; s.at = entry.at; extra.push(`Überraschungs-Mission: doppelte XP +${add}`);
+}
+const wPrizeText = s => { const f = WHEEL_FIELDS.find(x => x.id === s.prize), d = s.detail || {};
+  if (s.prize === 'surprise'){ const m = SETS.find(x => x.id === d.mission); return `Überraschungs-Mission: ${m ? m.title : '–'}`; }
+  if (s.prize === 'record'){ const r = wRec(d.rec); return `Rekord-Challenge: ${r ? r.name : '–'}`; }
+  if (s.prize === 'avatar' && d.name) return `Avatar-Teil: ${d.name}`;
+  if (s.prize === 'avatar' && d.allDone) return `Alle Avatar-Teile schon da: +${WHEEL_BONUS_XP} XP`;
+  if (s.prize === 'joker' && d.conv) return `Joker → +${WHEEL_JOKER_XP} XP (${WHEEL_JOKER_MAX} Joker voll)`;
+  return f ? f.name : s.prize; };
+function wPrizeLong(s){
+  const d = s.detail || {}, ch = s.mode === 'challenge';
+  if (s.prize === 'bonus') return ch ? `Erreichst du in der neuen Woche das Wochenziel, gehören dir +${WHEEL_BONUS_XP} XP.` : `+${WHEEL_BONUS_XP} XP sind dir sofort gutgeschrieben – so viel wie eine ganze Mission.`;
+  if (s.prize === 'surprise'){ const m = SETS.find(x => x.id === d.mission); return `«${m ? m.title : ''}» gibt in der neuen Woche doppelte XP${ch ? ', wenn du sie bis Mittwoch machst' : ''}. Im nächsten Schritt wählst du den Tag.`; }
+  if (s.prize === 'record'){ const r = wRec(d.rec), b = wRecBest(d.rec); return `${r.how} Ein neuer Rekord in der neuen Woche gibt +${WHEEL_REC_XP} XP.${b !== null ? ` Dein Rekord: ${wFmt(r, b)}.` : ''}`; }
+  if (s.prize === 'joker') return ch ? 'Erreichst du in der neuen Woche das Wochenziel, bekommst du einen Joker.' : d.conv ? `Du hast schon ${WHEEL_JOKER_MAX} Joker. Darum gibt es +${WHEEL_JOKER_XP} XP.` : `Ein Joker rettet deine Serie in einer Woche mit weniger als 2 Trainings. Du hast jetzt ${wheelJokers()} von ${WHEEL_JOKER_MAX}.`;
+  if (s.prize === 'avatar') return ch ? 'Erreichst du in der neuen Woche das Wochenziel, schaltest du ein neues Avatar-Teil frei.' : d.allDone ? `Du hast alle Avatar-Teile aus dem Rad. Dafür +${WHEEL_BONUS_XP} XP.` : `${d.name} ist ab sofort für deinen Avatar freigeschaltet.`;
+  return '';
+}
+/* Rad als SVG im Arena-Stil: LED-Kranz, Teamfarben, Puck in der Mitte; Avatar-Feld kleiner (seltener) */
+function wheelSVG(F){
+  const Wt = wheelWeights(F), C = 210, pt = (a, r) => { const t = a * Math.PI / 180; return [C + r * Math.sin(t), C - r * Math.cos(t)]; };
+  let a0 = 0, seg = '', lab = '', spk = '';
+  F.forEach((f, i) => {
+    const span = Wt[i] / 100 * 360, a1 = a0 + span, m = a0 + span / 2, [x0, y0] = pt(a0, 200), [x1, y1] = pt(a1, 200);
+    seg += F.length === 1 ? `<circle cx="${C}" cy="${C}" r="200" fill="${f.col}"/>` : `<path d="M${C} ${C} L${x0.toFixed(1)} ${y0.toFixed(1)} A200 200 0 ${span > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z" fill="${f.col}" stroke="#0B0E14" stroke-width="4"/>`;
+    const two = !!f.l2 && span > 50, [lx, ly] = pt(m, two ? 125 : 140);
+    lab += `<text transform="translate(${lx.toFixed(1)} ${ly.toFixed(1)}) rotate(${m.toFixed(1)})" font-size="${two ? 16 : 15}">${two ? `<tspan x="0" y="-4">${f.l1.toUpperCase()}</tspan><tspan x="0" y="16">${f.l2.toUpperCase()}</tspan>` : `<tspan x="0" y="5">${(f.id === 'surprise' ? 'Überraschung' : f.l1.replace(/-$/, '')).toUpperCase()}</tspan>`}</text>`;
+    a0 = a1;
+  });
+  let led = ''; for (let i = 0, a = 0; a < 360; a += 8, i++){ const [x, y] = pt(a, 208); led += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${i % 3 ? '#FFC44D' : '#FFF4D6'}"/>`; }
+  return `<svg viewBox="-20 -20 460 460" role="img" aria-label="Glücksrad mit ${F.length} Feldern: ${F.map(f => f.name).join(', ')}">
+    <circle cx="${C}" cy="${C}" r="216" fill="#0B0E14" stroke="#2A2F3A" stroke-width="4"/>${seg}
+    <g font-family="Barlow Condensed, sans-serif" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">${lab}</g>${led}
+    <ellipse cx="${C}" cy="${C + 6}" rx="44" ry="44" fill="#000" opacity=".35"/><circle cx="${C}" cy="${C}" r="42" fill="#15171C" stroke="#3A3F4A" stroke-width="5"/>
+    <circle cx="${C}" cy="${C}" r="31" fill="none" stroke="#2A2E36" stroke-width="2"/><text x="${C}" y="${C + 8}" fill="#ECF1F8" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="24" text-anchor="middle">APC</text></svg>`;
+}
+const WHEEL_LIGHT = '<svg class="wr-light" viewBox="0 0 60 64" aria-hidden="true"><path d="M14 22a16 16 0 0 1 32 0v8H14z" fill="#FF2D3F"/><rect x="10" y="30" width="40" height="8" rx="2" fill="#2A2F3A"/><path d="M22 38h16L30 60z" fill="#FF2D3F"/></svg>';
+
+/* ---- Mission Center: Karte am Sonntag und Kasten «Gewinn der Woche» ---- */
+function wheelCardHTML(){
+  if (Demo.active() || !isSunday() || wheelToday()) return '';
+  const tgt = weekTarget(), wc = weekCount(progress), ok = wGoalMet(wMonKey()) || wc >= tgt;
+  return `<section class="wr-card" aria-labelledby="wr-card-h">
+    <div class="wr-card-top">${ICO('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4')}
+      <div><p class="eyebrow" style="color:#FFC44D;margin:0">Sonntags-Ritual</p><h2 id="wr-card-h">Zeit für die neue Woche</h2></div></div>
+    <p>Schau auf deine Woche zurück, dreh das Glücksrad und plane die nächsten sieben Tage.</p>
+    <p class="wr-card-st">${ok ? `<b style="color:var(--ok)">Wochenziel erreicht</b> – das volle Rad wartet.` : `Wochenziel: ${wc} von ${tgt}. Du kannst heute noch trainieren und danach drehen – sonst gibt es das Challenge-Rad.`}</p>
+    <div class="wr-card-act"><span class="muted">Nur heute, bis 23:59</span><button class="btn btn-primary" id="wr-open">Los geht's <span class="arrow" aria-hidden="true"></span></button></div>
+  </section>`;
+}
+function wheelSideHTML(){
+  if (Demo.active()) return '';
+  const a = wheelActive(); if (!a) return '';
+  const d = a.detail || {}, done = !!a.done;
+  let body = `<p><b>${wPrizeText(a)}</b></p>`;
+  if (a.prize === 'surprise'){
+    const pd = DAYS.map((_, i) => addDays(monOf(new Date()), i)).find(dt => planFor(dt).set === d.mission);
+    body += done ? `<p class="muted">Geschafft ✓ · +${a.xp} XP extra</p>` : `<p class="muted">Doppelte XP${a.mode === 'challenge' ? ' bis Mittwoch' : ' bis Sonntag'}${pd ? ` · geplant am ${DAYS[(pd.getDay() + 6) % 7][2]}` : ''}</p>
+      <div class="mc2-row"><button class="btn btn-ghost btn-small" data-open="${d.mission}">Mission öffnen</button></div>`;
+  } else if (a.prize === 'record'){
+    const r = wRec(d.rec), b = wRecBest(d.rec);
+    body += `<p class="muted">${done ? `Neuer Rekord ✓ · +${WHEEL_REC_XP} XP` : `Rekord: ${wFmt(r, b)} · neuer Rekord = +${WHEEL_REC_XP} XP`}</p>
+      <div class="mc2-row"><button class="btn btn-ghost btn-small" id="wr-rec-go">${done ? 'Nochmals versuchen' : 'Versuch starten'}</button></div>`;
+  } else if (a.mode === 'challenge'){
+    const tgt = weekTarget(), wc = weekCount(progress);
+    body += done ? '<p class="muted">Challenge geschafft ✓</p>' : `<p class="muted">Challenge: Wochenziel erreichen · ${Math.min(wc, tgt)} von ${tgt}</p>`;
+  } else body += '<p class="muted">Gutgeschrieben ✓</p>';
+  return `<div class="mc2-box wr-side"><p class="eyebrow" style="color:#FFC44D">Gewinn der Woche</p>${body}</div>`;
+}
+function bindWheelCenter(){
+  const o = $('wr-open'); if (o) o.onclick = () => openRitual();
+  const g = $('wr-rec-go'); if (g){ const a = wheelActive(); g.onclick = () => openRecRun(a.detail.rec, a.key); }
+  const msgs = wheelCheck(); if (msgs.length) wheelNote('Glücksrad', msgs);
+}
+function wheelNote(title, lines, after){
+  const ov = document.createElement('div'); ov.className = 'fbk wr-note'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = `<div class="fbk-card"><p class="eyebrow" style="color:#FFC44D;margin:0">${title}</p>${lines.map(l => `<h2>${rpEsc(l)}</h2>`).join('')}
+    <div class="bk-row" style="justify-content:center"><button class="btn btn-primary" id="wr-note-ok">Weiter</button></div></div>`;
+  document.body.appendChild(ov);
+  $('wr-note-ok').onclick = () => { ov.remove(); if (after) after(); };
+}
+
+/* ---- Das Ritual: Vollbild mit drei Schritten ---- */
+let wrState = null;
+function openRitual(){
+  if (wheelToday()){ renderCenter(); return; }
+  wrState = { step:1, rot:0, spinning:false, result:null }; wrClose.shown = false;
+  document.querySelectorAll('.wr').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'wr'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Sonntags-Ritual');
+  document.body.appendChild(ov); wrRender();
+}
+function wrClose(){
+  const s = wheelToday(); document.querySelectorAll('.wr').forEach(x => x.remove()); wrState = null;
+  if (curScreen === 'center') renderCenter();
+  if (s && s.prize === 'avatar' && s.detail && s.detail.unlock){ const [k, v] = [s.detail.unlock.slice(0, s.detail.unlock.indexOf(':')), s.detail.unlock.slice(s.detail.unlock.indexOf(':') + 1)], u = unlockOf(k, v);
+    if (u && !wrClose.shown){ wrClose.shown = true; showUnlocks([u]); } }
+}
+function wrSteps(n){
+  const L = [['Rückblick'], [wGoalMet(wMonKey()) ? 'Glücksrad' : 'Challenge-Rad'], ['Vorschau']];
+  return `<div class="wr-steps">${L.map(([t], i) => `<span class="wr-step${i + 1 === n ? ' on' : i + 1 < n ? ' ok' : ''}">${i + 1 < n ? '✓' : i + 1} ${t}</span>`).join('')}</div>`;
+}
+function wrDays(mon, plan){
+  const s = wheelToday(), sur = s && s.prize === 'surprise' ? s.detail.mission : null;
+  return `<div class="pweek wr-week">${DAYS.map(([k, , short], i) => {
+    const dt = addDays(mon, i), p = planFor(dt), done = mainLog(progress.log).filter(e => ymd(new Date(e.at)) === ymd(dt)).map(e => (SETS.find(x => x.id === e.mission) || {}).title).filter(Boolean);
+    const chips = planChipsHTML(p, clubLog()[ymd(dt)], dt) + done.map(t => `<span class="pc apc">✓ ${rpEsc(t)}</span>`).join('');
+    const pick = plan && sur ? (p.set === sur ? '<span class="pc wr-pc">★ Überraschung ×2 XP</span>' : `<button class="wr-pick" data-wr-day="${ymd(dt)}">Hier einplanen</button>`) : '';
+    return `<div class="pday ro"><span class="pd-name"><b>${short}</b><small>${fmtDM(dt)}</small></span><span class="pd-chips">${chips}${pick}</span></div>`; }).join('')}</div>`;
+}
+function wrRender(){
+  const ov = document.querySelector('.wr'); if (!ov || !wrState) return;
+  const st = wrState, k = wMonKey(), mon = monOf(new Date()), tgt = weekTarget(), wc = weekCount(progress), full = wGoalMet(k);
+  const head = n => `<div class="wr-head">${wrSteps(n)}<button class="wr-x" id="wr-x" aria-label="Schliessen">${ICO('M6 6l12 12M18 6L6 18')}</button></div>`;
+  let html = '';
+  if (st.step === 1){
+    const streak = weekStreak(progress), wkMs = mon.getTime(), J = wheelJokers(), saved = wheelJokerWeeks(progress)[wkMs];
+    const club = DAYS.map((_, i) => clubLog()[ymd(addDays(mon, i))]).filter(Boolean).reduce((n, e) => n + Object.values(e).filter(x => x && x.s === 'done').length, 0);
+    const canJoker = wc < 2 && J > 0 && !saved && !(progress.pauseWeeks || {})[wkMs];
+    html = `${head(1)}<h1>Deine Woche</h1><p class="muted">${fmtDM(mon, true)} bis ${fmtDM(addDays(mon, 6), true)}</p>
+      <div class="wr-stats"><div><small>Wochenziel</small><b style="color:${full ? 'var(--ok)' : '#FFC44D'}">${Math.min(wc, 99)}/${tgt}</b><small>APC-Trainings</small></div>
+        <div><small>Serie</small><b>${streak}</b><small>${streak === 1 ? 'Woche' : 'Wochen'}</small></div>
+        <div><small>Club</small><b>${club}</b><small>bestätigte Einheiten</small></div>
+        <div><small>Joker</small><b>${J}</b><small>von ${WHEEL_JOKER_MAX}</small></div></div>
+      ${wrDays(mon, false)}
+      ${canJoker ? `<div class="wr-box"><p><b>Deine Serie ist in Gefahr.</b> Diese Woche hast du weniger als 2 Trainings. Mit einem Joker zählt die Woche trotzdem.</p><button class="btn btn-ghost btn-small" id="wr-joker">Joker einsetzen</button></div>` : saved ? '<div class="wr-box"><p>Joker eingesetzt ✓ – deine Serie bleibt stehen.</p></div>' : ''}
+      <div class="wr-foot ${full ? 'gold' : 'blue'}"><div><b>${full ? 'Wochenziel erreicht' : 'Wochenziel knapp verpasst'}</b><span>${full ? 'Du hast dir das volle Glücksrad verdient.' : 'Du drehst das Challenge-Rad: Den Gewinn holst du dir in der neuen Woche.'}</span></div>
+        <button class="btn btn-primary" id="wr-next">${full ? 'Zum Glücksrad' : 'Zum Challenge-Rad'} <span class="arrow" aria-hidden="true"></span></button></div>`;
+  } else if (st.step === 2){
+    const F = wheelFieldsOn(), s = wheelToday();
+    html = `${head(2)}<h1 style="text-align:center">${full ? 'Dein Glücksrad' : 'Dein Challenge-Rad'}</h1>
+      <p class="muted" style="text-align:center">${full ? 'Wochenziel erreicht – jedes Feld ist ein Gewinn.' : 'Jedes Feld ist ein Gewinn – du holst ihn dir in der neuen Woche.'}</p>
+      <div class="wr-arena">${WHEEL_LIGHT}<div class="wr-wheel" id="wr-wheel" style="transform:rotate(${st.rot}deg)">${wheelSVG(F)}</div></div>
+      ${s && !st.spinning ? `<div class="wr-res ${s.mode}"><p class="eyebrow" style="margin:0;color:#FFC44D">${s.mode === 'full' ? 'Dein Gewinn' : 'Deine Challenge'}</p><h2>${rpEsc(wPrizeText(s))}</h2><p>${rpEsc(wPrizeLong(s))}</p>
+          <div class="bk-row" style="justify-content:flex-end"><button class="btn btn-primary" id="wr-next">Weiter zur Vorschau <span class="arrow" aria-hidden="true"></span></button></div></div>`
+        : `<div class="wr-spin"><button class="btn btn-primary wr-spin-b" id="wr-spin" ${st.spinning ? 'disabled' : ''}>${st.spinning ? 'Das Rad dreht …' : 'Rad drehen'}</button>
+          <small class="muted">Einmal pro Woche · ohne Ton · keine Nieten${F.some(f => f.id === 'avatar') && F.length > 1 ? ' · das Avatar-Feld ist kleiner und darum seltener' : ''}</small></div>`}`;
+  } else {
+    const s = wheelToday(), nm = addDays(mon, 7);
+    html = `${head(3)}<h1>Deine neue Woche</h1><p class="muted">${fmtDM(nm, true)} bis ${fmtDM(addDays(nm, 6), true)} · Wochenziel: ${tgt} Trainings</p>
+      ${s ? `<div class="wr-box gold"><p><b>${rpEsc(wPrizeText(s))}</b>${s.prize === 'surprise' ? ` – ${planWeekHas(nm, s.detail.mission) ? 'eingeplant ✓. Du kannst den Tag noch ändern.' : 'Du wählst den Tag selbst: Tippe auf «Hier einplanen».'}` : s.mode === 'challenge' ? ' – Challenge für die neue Woche.' : ''}</p></div>` : ''}
+      ${wrDays(nm, true)}
+      <div class="wr-foot"><span class="muted">Club-Termine nur zur Ansicht. Den Wochenplan können die Eltern im Eltern-Bereich anpassen.</span>
+        <button class="btn btn-primary" id="wr-done">Woche starten <span class="arrow" aria-hidden="true"></span></button></div>`;
+  }
+  ov.innerHTML = `<div class="wr-in">${html}</div>`;
+  $('wr-x').onclick = wrClose;
+  const nx = $('wr-next'); if (nx) nx.onclick = () => { st.step = Math.min(3, st.step + 1); wrRender(); ov.scrollTop = 0; };
+  const jk = $('wr-joker'); if (jk) jk.onclick = () => { const W = W$(); W.jokerUse = W.jokerUse || {}; W.jokerUse['j' + Date.now()] = { at:new Date().toISOString(), kind:'serie', wk:mon.getTime() }; saveProgress(); wrRender(); };
+  const sp = $('wr-spin'); if (sp) sp.onclick = () => wrSpin();
+  const dn = $('wr-done'); if (dn) dn.onclick = wrClose;
+  ov.querySelectorAll('[data-wr-day]').forEach(b => b.onclick = () => {
+    const s = wheelToday(), id = s.detail.mission, nm = addDays(mon, 7);
+    DAYS.forEach((_, i) => { const dt = addDays(nm, i), e = daysStore[ymd(dt)]; if (e && e.set === id && e.wheel){ e.set = e.wheelPrev || ''; delete e.wheel; delete e.wheelPrev; } });
+    const e = dayEntry(ymdDate(b.dataset.wrDay)); e.wheelPrev = e.set || ''; e.set = id; e.wheel = 1; e.edited = true; saveDays(); wrRender(); });
+}
+const planWeekHas = (mon, id) => DAYS.some((_, i) => planFor(addDays(mon, i)).set === id);
+function wrSpin(){
+  const st = wrState; if (!st || st.spinning || wheelToday()) return;
+  const F = wheelFieldsOn(), Wt = wheelWeights(F);
+  let n = Math.random() * 100, i = 0; while (i < F.length - 1 && n >= Wt[i]){ n -= Wt[i]; i++; }
+  const a0 = Wt.slice(0, i).reduce((x, y) => x + y, 0) / 100 * 360, span = Wt[i] / 100 * 360, hit = a0 + span / 2 + (Math.random() - .5) * span * .6;
+  wheelApply(F[i].id);                                   // sofort speichern
+  st.spinning = true; st.rot = 5 * 360 - hit;
+  const el = $('wr-wheel'), b = $('wr-spin');
+  if (b){ b.disabled = true; b.textContent = 'Das Rad dreht …'; }
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches, T = reduce ? 600 : 4300;
+  if (el){ el.style.transition = `transform ${T / 1000 - .1}s cubic-bezier(0.17, 0.67, 0.21, 1)`; requestAnimationFrame(() => { el.style.transform = `rotate(${st.rot}deg)`; }); }
+  setTimeout(() => { if (wrState !== st) return; st.spinning = false; wrRender(); }, T);
+}
+
+/* ---- Rekord-Challenge: Versuch mit Countdown oder Stoppuhr (ohne Ton) ---- */
+let recTimer = null;
+function openRecRun(id, spinKey){
+  const r = wRec(id); if (!r) return;
+  clearInterval(recTimer); document.querySelectorAll('.wr-rec').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'fbk wr-rec'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  document.body.appendChild(ov);
+  const close = () => { clearInterval(recTimer); ov.remove(); if (curScreen === 'center') renderCenter(); };
+  const draw = (phase, val) => {
+    const b = wRecBest(id);
+    let mid = '';
+    if (phase === 'ready') mid = `<p>${rpEsc(r.how)}</p><p class="muted">Dein Rekord: ${wFmt(r, b)}</p><div class="bk-row" style="justify-content:center"><button class="btn btn-primary" id="rr-go">${r.kind === 'count' ? `Start (${r.sec} Sek.)` : 'Stoppuhr starten'}</button><button class="btn btn-ghost" id="rr-x">Abbrechen</button></div>`;
+    if (phase === 'run') mid = `<div class="wr-clock" aria-live="polite">${val}</div><div class="bk-row" style="justify-content:center">${r.kind === 'count' ? '<button class="btn btn-ghost" id="rr-stop">Abbrechen</button>' : '<button class="btn btn-primary" id="rr-stop">Stopp</button>'}</div>`;
+    if (phase === 'count') mid = `<p>Zeit um! Wie viele ${r.unit}?</p><div class="cp-f" style="max-width:220px;margin:0 auto"><label for="rr-n" class="pe-lbl">${r.unit}</label><input id="rr-n" class="pselect" type="number" inputmode="numeric" min="0" max="999"></div>
+      <p class="pnote" id="rr-msg" aria-live="polite"></p><div class="bk-row" style="justify-content:center"><button class="btn btn-primary" id="rr-save">Speichern</button><button class="btn btn-ghost" id="rr-x">Abbrechen</button></div>`;
+    if (phase === 'result') mid = `<h2>${val.pr ? 'Neuer Rekord!' : 'Gut gekämpft!'}</h2><p>${wFmt(r, val.v)}${val.pr ? '' : ` · Rekord bleibt ${wFmt(r, b)}`}</p>${val.xp ? `<p style="color:var(--gold);font-weight:700">+${val.xp} XP</p>` : ''}
+      <div class="bk-row" style="justify-content:center"><button class="btn btn-primary" id="rr-x">Fertig</button></div>`;
+    ov.innerHTML = `<div class="fbk-card"><p class="eyebrow" style="color:#FFC44D;margin:0">Rekord-Challenge</p><h2>${rpEsc(r.name)}</h2>${mid}</div>`;
+    const x = $('rr-x'); if (x) x.onclick = close;
+  };
+  const save = v => {
+    const W = W$(), L = (W.recs = W.recs || {})[id] = (W.recs[id] || []).concat({ at:new Date().toISOString(), v }).slice(-50);
+    const prev = L.slice(0, -1), pr = !prev.length || (r.kind === 'time' ? v < Math.min(...prev.map(x => x.v)) : v > Math.max(...prev.map(x => x.v)));
+    let xp = 0; const s = spinKey && wSpins()[spinKey];
+    if (pr && s && !s.done && s.prize === 'record' && ymd(addDays(monOf(new Date()), -7)) === spinKey){ progress.xp += WHEEL_REC_XP; s.xp = WHEEL_REC_XP; s.done = new Date().toISOString(); s.at = s.done; xp = WHEEL_REC_XP; }
+    saveProgress(); draw('result', { v, pr, xp });
+  };
+  draw('ready');
+  let t0 = 0;
+  ov.addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.id === 'rr-go'){
+      const cd0 = Date.now(); let shown = 3; t0 = 0; draw('run', shown);
+      recTimer = setInterval(() => {
+        if (!t0){ const left = 3 - Math.floor((Date.now() - cd0) / 1000); if (left > 0){ if (left !== shown){ shown = left; draw('run', left); } return; } t0 = Date.now(); draw('run', r.kind === 'count' ? r.sec : '0.0'); return; }
+        const sec = (Date.now() - t0) / 1000, c = ov.querySelector('.wr-clock');
+        if (r.kind === 'count'){ const rest = Math.max(0, Math.ceil(r.sec - sec)); if (c) c.textContent = rest; if (rest <= 0){ clearInterval(recTimer); draw('count'); } }
+        else if (c) c.textContent = sec.toFixed(1);
+      }, 100);
+    }
+    if (t.id === 'rr-stop'){
+      clearInterval(recTimer);
+      if (r.kind === 'count' || !t0) return draw('ready');
+      const v = Math.round((Date.now() - t0) / 100) / 10;
+      if (!(v > 0)) return draw('ready');
+      save(v);
+    }
+    if (t.id === 'rr-save'){
+      const v = Math.round(+$('rr-n').value);
+      if (!(v > 0) || v > 999){ $('rr-msg').textContent = 'Bitte eine Zahl zwischen 1 und 999 eingeben.'; return; }
+      save(v);
+    }
+  });
+}
+
+/* ---- Fortschritt → Glücksrad: Verlauf, Joker, Rekorde ---- */
+function openWheelLog(){
+  document.querySelectorAll('.wr-log').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'fbk wr-log'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  document.body.appendChild(ov);
+  const draw = () => {
+    const S = Object.entries(wSpins()).sort((a, b) => a[0] < b[0] ? 1 : -1), J = wheelJokers();
+    const R = WHEEL_RECS.filter(r => ((W$().recs || {})[r.id] || []).length);
+    ov.innerHTML = `<div class="fbk-card" style="text-align:left"><p class="eyebrow" style="color:#FFC44D;margin:0">Fortschritt</p><h2>Glücksrad</h2>
+      <div class="wr-stats"><div><small>Sonntage</small><b>${S.length}</b></div><div><small>Volles Rad</small><b>${S.filter(([, s]) => s.mode === 'full').length}</b></div>
+        <div><small>Challenges</small><b>${S.filter(([, s]) => s.mode === 'challenge' && s.done).length}/${S.filter(([, s]) => s.mode === 'challenge').length}</b></div><div><small>Joker</small><b>${J}/${WHEEL_JOKER_MAX}</b></div></div>
+      ${J ? `<div class="wr-box"><p>Joker retten deine Serie (im Sonntags-Ritual). Du kannst einen Joker auch in +${WHEEL_JOKER_XP} XP umwandeln.</p><button class="btn btn-ghost btn-small" id="wl-conv">1 Joker in +${WHEEL_JOKER_XP} XP umwandeln</button></div>` : ''}
+      ${R.length ? `<p class="eyebrow" style="margin:0">Deine Rekorde</p><div class="wr-list">${R.map(r => `<div><span>${r.name}</span><b>${wFmt(r, wRecBest(r.id))}</b></div>`).join('')}</div>` : ''}
+      <p class="eyebrow" style="margin:0">Deine Gewinne</p>
+      <div class="wr-list">${S.length ? S.map(([k, s]) => `<div><span><b>${rpEsc(wPrizeText(s))}</b><small>So, ${fmtDM(addDays(ymdDate(k), 6), true)} · ${s.mode === 'full' ? 'volles Rad' : 'Challenge-Rad'}</small></span><b class="${s.done ? 'ok' : ''}">${s.done ? (s.xp ? '+' + s.xp + ' XP' : '✓') : 'offen'}</b></div>`).join('') : '<p class="muted">Noch keine Gewinne. Am Sonntag wartet das erste Glücksrad.</p>'}</div>
+      <div class="bk-row" style="justify-content:center"><button class="btn btn-primary" id="wl-x">Schliessen</button></div></div>`;
+    $('wl-x').onclick = () => { ov.remove(); if (curScreen === 'progress') openProgress(); };
+    const c = $('wl-conv'); if (c) c.onclick = () => { const W = W$(); W.jokerUse = W.jokerUse || {}; W.jokerUse['x' + Date.now()] = { at:new Date().toISOString(), kind:'xp' }; progress.xp += WHEEL_JOKER_XP; saveProgress(); draw(); };
+  };
+  draw();
+}
+const wheelProgressBtnHTML = () => { const S = Object.keys(wSpins()).length, J = wheelJokers();
+  return `<button class="all-trainings" id="btn-wheel"><span><b>Glücksrad</b><small>${S ? `${S} ${S === 1 ? 'Sonntag' : 'Sonntage'} · ${J} von ${WHEEL_JOKER_MAX} Joker` : 'Gewinne, Joker und Rekord-Challenges'}</small></span><span class="arrow" aria-hidden="true"></span></button>`; };
+
+/* ---- Eltern-Bereich: Felder ein- und ausschalten ---- */
+function wheelParentsHTML(){
+  const S = Object.entries(wSpins()).sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 4);
+  return `<div class="parents"><div class="pbox backup" id="box-wheel"><p class="eyebrow">Glücksrad (Sonntags-Ritual)</p>
+    <p>Jeden Sonntag: Rückblick, Glücksrad und Vorschau. Wochenziel erreicht = volles Rad, sonst Challenge-Rad. Kein Glücksspiel: jedes Feld ist ein Gewinn.</p>
+    <div class="wr-tog">${WHEEL_FIELDS.map(f => `<label class="pe-tog"><input type="checkbox" data-wheel-f="${f.id}" ${wheelCfg.off[f.id] ? '' : 'checked'}> ${f.name}${f.id === 'avatar' ? ' (seltener)' : ''}</label>`).join('')}</div>
+    <p class="pnote" id="wheel-msg" aria-live="polite"></p>
+    ${S.length ? `<p class="muted" style="margin:0">Letzte Gewinne: ${S.map(([k, s]) => `${fmtDM(addDays(ymdDate(k), 6))} ${rpEsc(wPrizeText(s))}${s.done ? ' ✓' : ''}`).join(' · ')} · Joker: ${wheelJokers()} von ${WHEEL_JOKER_MAX}</p>` : ''}
+  </div></div>`;
+}
+function bindWheelParents(){
+  document.querySelectorAll('[data-wheel-f]').forEach(b => b.onchange = () => {
+    const id = b.dataset.wheelF;
+    if (!b.checked && WHEEL_FIELDS.filter(f => !wheelCfg.off[f.id] && f.id !== id).length === 0){ b.checked = true; $('wheel-msg').textContent = 'Mindestens ein Feld muss eingeschaltet bleiben.'; return; }
+    if (b.checked) delete wheelCfg.off[id]; else wheelCfg.off[id] = 1;
+    saveWheelCfg(); $('wheel-msg').textContent = 'Gespeichert. Gilt ab dem nächsten Drehen.';
+  });
 }
 
 /* =====================================================================
