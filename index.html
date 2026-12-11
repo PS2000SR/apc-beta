@@ -1583,9 +1583,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.82';
+const APP_VERSION = '2.83';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.83', date:'11.12.2026',
+    neu:[],
+    fix:['Sprachwahl: Hinweis «Vorschau» entfernt.'] },
   { v:'2.82', date:'11.12.2026',
     neu:[],
     fix:['Sprachwahl im Eltern-Bereich: «English» ohne den Zusatz «Vorschau».'] },
@@ -5975,7 +5978,7 @@ function renderParents(){
       <p class="eyebrow">Sprache</p>
       <div class="pe-row"><label for="app-lang" class="pe-lbl">Sprache auf diesem Gerät</label>
         <select id="app-lang" class="pselect" data-noi18n><option value="de" ${window.APC_LANG === 'en' ? '' : 'selected'}>Deutsch</option><option value="en" ${window.APC_LANG === 'en' ? 'selected' : ''}>English</option></select></div>
-      <p class="pnote">Gilt nur für dieses Gerät. Englisch ist eine Vorschau: Missionen, Übungen und Bericht/PDF folgen in den nächsten Versionen und bleiben bis dahin deutsch.</p>
+      <p class="pnote">Gilt nur für dieses Gerät. Die App wechselt nach der Auswahl in die gewählte Sprache.</p>
     </div></div>
     <div class="parents"><div class="pbox">
       <p class="eyebrow">Demomodus</p>
