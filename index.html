@@ -1582,9 +1582,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.71';
+const APP_VERSION = '2.72';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.72', date:'11.12.2026',
+    neu:[],
+    fix:['Englisch im Training: Coach-Hinweise, die Zeile über dem Übungsnamen («Live · …»), «Danach» und die Beschriftungen unter der Figur (z. B. «Gegengleich strecken») waren noch deutsch.'] },
   { v:'2.71', date:'11.12.2026',
     neu:['Englisch, Etappe 2: Alle Übungen (Name, Ziel, Anleitung, Coach-Satz) und Missionen (Titel, Beschreibung, Tipps, Begrüssung, Tages-Challenge) sind übersetzt, dazu Briefing, Aufbau und die Texte während des Trainings.'],
     fix:[] },
@@ -7410,7 +7413,8 @@ function setDigit(v, go){
 /* Coach-Hinweise je Übung: Anleitung in einzelne Sätze zerlegen und während der Übung nacheinander ansagen */
 function coachTips(p){
   const ex = p.ex, calm = p.sec.type === 'cooldown';
-  const parts = ((ex.instruction || '').match(/[^.!?]+[.!?]*/g) || []).map(t => t.trim()).filter(t => t.length > 6);
+  const instr = (window.APC_t || (x => x))(ex.instruction || '');   // APC 2.72: erst übersetzen, dann in Sätze teilen
+  const parts = (instr.match(/[^.!?]+[.!?]*/g) || []).map(t => t.trim()).filter(t => t.length > 6);
   const general = calm ? 'Ruhig und gleichmässig atmen.' : p.sec.type === 'warmup' ? 'Schön locker bleiben, der Körper wird warm.' : 'Saubere Technik vor Tempo.';
   // Reihenfolge so, dass nichts direkt wiederholt wird, was in der Vorschau oder beim Start schon gesagt wurde
   return [...parts.slice(1), general, parts[0] || ex.coach, ex.coach].filter(Boolean);
