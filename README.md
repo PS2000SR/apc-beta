@@ -19,3 +19,9 @@ Testversion der APC. Änderungen werden hier zuerst getestet und erst danach in 
 - Neue Registrierungen landen automatisch mit Status `wartend`. Freischalten: im Supabase-Dashboard → Table Editor → `familien` den Status auf `aktiv` setzen. Sperren: `deaktiviert`.
 - Trainingsdaten (`public.kv`) sind nur für Logins mit Status `aktiv` lesbar und schreibbar. Familien können ihren Status nicht selbst ändern.
 - `sync.js` zeigt beim Start ein Anmeldefenster über der ganzen App, bis das Login freigeschaltet ist. Ein freigeschaltetes Gerät bleibt angemeldet und funktioniert auch offline.
+
+## Sprachen (ab APC 2.7)
+
+- `i18n.js` übersetzt die sichtbaren Texte, wenn auf dem Gerät eine andere Sprache gewählt ist (Eltern-Bereich → Sprache, gespeichert unter `apc.lang.v1`, nicht in der Cloud).
+- Der Code bleibt deutsch; der deutsche Text ist der Schlüssel. `lang/en.js` enthält die englische Textliste (`'Deutsch':'English'`, Platzhalter `{0}`, `{1}`). Fehlt ein Eintrag, bleibt der deutsche Text.
+- Weitere Sprache: neue Datei `lang/xx.js` nach demselben Muster, in `index.html` und `sw.js` eintragen und in der Sprachauswahl ergänzen.

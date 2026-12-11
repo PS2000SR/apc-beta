@@ -5,6 +5,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#09111F">
 <script src="beta.js"></script><!--NUR-BETA: diese Zeile nie in die richtige App übernehmen-->
+<script src="lang/en.js"></script>
+<script src="i18n.js"></script>
 <script src="sync.js"></script>
 <script src="rescue.js"></script>
 <link rel="preload" as="image" href="img/intro.jpg">
@@ -1579,9 +1581,14 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.61';
+const APP_VERSION = '2.7';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.7', date:'11.12.2026',
+    neu:['Grundlage für Sprachen: Im Eltern-Bereich unter «Sprache» lässt sich pro Gerät zwischen Deutsch und Englisch wählen.',
+         'Englisch ist eine Vorschau: Bedienung, Mission Center, Wochenplan, Eltern-Bereich, Fortschritt und Sonntags-Ritual sind übersetzt. Missionen, Übungen und Bericht/PDF folgen in den nächsten Versionen.',
+         'Datum und Uhrzeit erscheinen im Format der gewählten Sprache.'],
+    fix:[] },
   { v:'2.61', date:'11.12.2026',
     neu:['Nur in der Beta: Im Eltern-Bereich unter «Glücksrad» startet «Ritual jetzt testen» das Sonntags-Ritual an jedem Tag. Beim Schliessen wird alles zurückgesetzt (XP, Gewinne, Joker, Avatar-Teile, eingeplante Tage); im Test lässt sich beliebig oft drehen.'],
     fix:[] },
@@ -3997,7 +4004,7 @@ function setClub(day, k, s, r){
 const clubOpen = day => { const e = clubLog()[day] || {}; return clubItems(planFor(ymdDate(day))).filter(([k]) => !e[k] || (e[k].s === 'missed' && !e[k].r)); };
 const CLUB_ICO = { done:'✓', missed:'✗', cancelled:'–' };
 function clubRowsHTML(day){
-  const e = clubLog()[day] || {}, p = planFor(ymdDate(day)), dl = ymdDate(day).toLocaleDateString('de-CH', { weekday:'short', day:'numeric', month:'numeric' });
+  const e = clubLog()[day] || {}, p = planFor(ymdDate(day)), dl = ymdDate(day).toLocaleDateString(window.APC_LOCALE || 'de-CH', { weekday:'short', day:'numeric', month:'numeric' });
   return clubItems(p).map(([k, label, time]) => { const v = e[k] || {}, sub = [time, p.extra && k !== 'game' ? 'Zusatz' : '', k === 'on' && (progress.extraXP || {})['ice|' + day] ? `+${EXTRA_XP} XP` : ''].filter(Boolean).join(' · '), kk = `club|${day}|${k}`;
     return `<div class="cl-row"><span class="cl-lbl"><b>${label}</b>${sub ? `<small>${sub}</small>` : ''}</span>
       <div class="cl-act"><div class="cl-opts" role="group" aria-label="${label}">${Object.entries(CLUB_ST).map(([s, l]) => `<button class="cl-o ${s}" data-cl="${day}|${k}|${s}" aria-pressed="${v.s === s}" aria-label="${label} ${l}"><i aria-hidden="true">${CLUB_ICO[s]}</i>${l}</button>`).join('')}</div>${kommBtnHTML(kk, `${label} · ${dl}`)}</div>
@@ -4458,9 +4465,9 @@ function suggestWeek(W, save){
 
 /* Set aus Briefing oder Bibliothek in den Plan übernehmen (aktuelle Woche, ab Freitag die nächste) */
 const kwOf = d => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
-const fmtDM = (d, y) => d.toLocaleDateString('de-CH', y ? { day:'numeric', month:'numeric', year:'numeric' } : { day:'numeric', month:'numeric' });
+const fmtDM = (d, y) => d.toLocaleDateString(window.APC_LOCALE || 'de-CH', y ? { day:'numeric', month:'numeric', year:'numeric' } : { day:'numeric', month:'numeric' });
 function weekTitle(mon){
-  const end = addDays(mon, 6), mo = d => d.toLocaleDateString('de-CH', { month:'long' });
+  const end = addDays(mon, 6), mo = d => d.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'long' });
   return `KW ${kwOf(mon)} · ${mon.getDate()}.${mon.getMonth() === end.getMonth() ? '' : ' ' + mo(mon) + (mon.getFullYear() === end.getFullYear() ? '' : ' ' + mon.getFullYear()) + ' '}–${end.getDate()}. ${mo(end)} ${end.getFullYear()}`;
 }
 const defaultPlanMon = () => { const n = new Date(); return addDays(monOf(n), (n.getDay() + 6) % 7 >= 4 ? 7 : 0); };   // ab Freitag: nächste Woche
@@ -4601,7 +4608,7 @@ const hrYearNow = mode => mode === 'cal' ? new Date().getFullYear() : clubSeason
 function hrRangeOf(r, off){
   off = off || 0; const now = new Date();
   if (r === 'week'){ const m = addDays(monOf(now), 7 * off); return [ymd(m), ymd(addDays(m, 6)), off ? `Woche ab ${fmtDM(m, true)}` : 'Diese Woche']; }
-  if (r === 'month'){ const a = new Date(now.getFullYear(), now.getMonth() + off, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 0); return [ymd(a), ymd(b), a.toLocaleDateString('de-CH', { month:'long', year:'numeric' })]; }
+  if (r === 'month'){ const a = new Date(now.getFullYear(), now.getMonth() + off, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 0); return [ymd(a), ymd(b), a.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'long', year:'numeric' })]; }
   return hrYearRange(hrYearNow(hrMode) + off, hrMode);
 }
 /* Erster Tag mit Trainingsdaten (Grenze fürs Zurückblättern) */
@@ -4618,7 +4625,7 @@ function hoursPeriods(r, off){
   const out = [];
   if (r === 'year'){ const [f, t] = hrRangeOf('year', off), a = ymdDate(f);
     for (let m = new Date(a.getFullYear(), a.getMonth(), 1); ymd(m) <= t; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)){
-      const S = hoursSum(hoursItems(ymd(m), ymd(new Date(m.getFullYear(), m.getMonth() + 1, 0)))); out.push({ lbl:m.toLocaleDateString('de-CH', { month:'short' }), ice:S.ice, off:S.off }); }
+      const S = hoursSum(hoursItems(ymd(m), ymd(new Date(m.getFullYear(), m.getMonth() + 1, 0)))); out.push({ lbl:m.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'short' }), ice:S.ice, off:S.off }); }
     return out; }
   const [, t] = hrRangeOf(r, off), end = ymdDate(t) > new Date() ? new Date() : ymdDate(t), mon0 = monOf(end);
   for (let k = 7; k >= 0; k--){ const ws = addDays(mon0, -7 * k), S = hoursSum(hoursItems(ymd(ws), ymd(addDays(ws, 6))));
@@ -4693,7 +4700,7 @@ function hoursListHTML(I){
   if (!L.length) return '';
   return `<section class="an-box"><details><summary><b>Einzelne Einträge (${L.length})</b></summary>
     <table class="hr-tab"><thead><tr><th>Datum</th><th>Training</th><th>Art</th><th class="r">Zeit</th></tr></thead><tbody>
-    ${L.slice().reverse().map(x => `<tr><td>${ymdDate(x.day).toLocaleDateString('de-CH', { weekday:'short', day:'numeric', month:'numeric' })}</td><td>${rpEsc(x.label)}${x.dist ? ' <small class="muted">(gleichmässig verteilt)</small>' : ''}</td><td>${x.ice ? 'Eis' : 'Off-Ice'}</td><td class="r">${x.open ? '<span class="hr-open">offen</span>' : (x.est ? 'ca. ' : '') + fmtHM(x.min)}</td></tr>`).join('')}
+    ${L.slice().reverse().map(x => `<tr><td>${ymdDate(x.day).toLocaleDateString(window.APC_LOCALE || 'de-CH', { weekday:'short', day:'numeric', month:'numeric' })}</td><td>${rpEsc(x.label)}${x.dist ? ' <small class="muted">(gleichmässig verteilt)</small>' : ''}</td><td>${x.ice ? 'Eis' : 'Off-Ice'}</td><td class="r">${x.open ? '<span class="hr-open">offen</span>' : (x.est ? 'ca. ' : '') + fmtHM(x.min)}</td></tr>`).join('')}
     </tbody></table></details></section>`;
 }
 /* Dauer der Club-Trainings: einmal hinterlegen (gilt für alle bestätigten Club-Trainings, auch rückwirkend) */
@@ -5251,7 +5258,7 @@ function painPauseHTML(ps){
 const painFollowHTML = ps => `<div class="pain-follow"><h3>${(ps.areas || []).length > 1 ? `Tut es noch weh? <small class="muted">${painListText(ps.areas)}</small>` : `Tut ${painPhrase(ps.area, false)} noch weh?`}</h3><div><button class="btn btn-ghost btn-small" data-follow="yes">Ja, noch</button><button class="btn btn-primary btn-small" data-follow="no">Nein, alles gut</button></div></div>`;
 function painParentsHTML(){
   const pp = progress.painPause, L = painList().slice(-10).reverse(), fb = lastFeedbacks(8);
-  const fd = t => new Date(t).toLocaleDateString('de-CH', { weekday:'short', day:'numeric', month:'numeric' });
+  const fd = t => new Date(t).toLocaleDateString(window.APC_LOCALE || 'de-CH', { weekday:'short', day:'numeric', month:'numeric' });
   return `<div class="parents"><div class="pbox">
       <p class="eyebrow">Schmerzen und Belastung</p>
       ${pp ? `<p class="pain-alert"><b>Pausenmodus aktiv</b> seit ${fd(pp.since)}: ${painInfo(pp.area).label} (${pp.why}). Trainings sind gesperrt.</p>
@@ -5531,13 +5538,13 @@ function openLog(ym){
   const isCur = y === now.getFullYear() && m === now.getMonth();
   const oldest = log.length ? new Date(log[log.length - 1].at) : now;
   const canPrev = new Date(y, m, 1) > new Date(oldest.getFullYear(), oldest.getMonth(), 1);
-  const monthName = first.toLocaleDateString('de-CH', { month:'long', year:'numeric' });
+  const monthName = first.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'long', year:'numeric' });
   const rows = inMonth.map(e => {
     const ms = SETS.find(x => x.id === e.mission), d = new Date(e.at);
     const st = e.skips ? `${e.skips} ${e.skips === 1 ? 'Übung' : 'Übungen'} übersprungen` : 'Vollständig';
     const dur = e.dur ? e.dur + ' Min' : ms ? '≈ ' + fmtMin(buildTimeline(ms).total) + ' Min' : '–';
     return `<div class="lg-row">
-      <span class="lg-d">${d.toLocaleDateString('de-CH', { weekday:'short', day:'2-digit', month:'2-digit' })}<small>${d.toLocaleTimeString('de-CH', { hour:'2-digit', minute:'2-digit' })} Uhr</small></span>
+      <span class="lg-d">${d.toLocaleDateString(window.APC_LOCALE || 'de-CH', { weekday:'short', day:'2-digit', month:'2-digit' })}<small>${d.toLocaleTimeString(window.APC_LOCALE || 'de-CH', { hour:'2-digit', minute:'2-digit' })} Uhr</small></span>
       <span><b>${ms ? 'Set ' + ms.n + ' · ' + ms.title : e.mission}</b>${e.elite ? '<small>Elite-Version</small>' : ''}</span>
       <span>${dur}</span>
       <span class="st ${e.skips || e.mainDone === false ? 'warn' : 'ok'}">${st}${e.mainDone === false ? '<small>Hauptteil nicht komplett</small>' : ''}</span>
@@ -5559,7 +5566,7 @@ function openLog(ym){
       <div class="lg-grid">${cells.join('')}</div>
       <div class="lg-legend"><span><i style="background:#123A2C;border:2px solid var(--ok)"></i>APC-Training (Set-Nummer)</span><span><i style="background:var(--blue)"></i>Eistraining geplant</span><span><i style="background:var(--red)"></i>Match / Turnier geplant</span></div>
     </section>
-    <h3 class="ms-h">Alle Trainings im ${first.toLocaleDateString('de-CH', { month:'long' })}</h3>
+    <h3 class="ms-h">Alle Trainings im ${first.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'long' })}</h3>
     <div class="lg-list">${rows || '<p class="lg-empty">In diesem Monat noch kein Training. Abgebrochene Trainings und Testläufe werden nicht gespeichert.</p>'}</div>
   </div>`;
   $('btn-log-back').onclick = openProgress;
@@ -5638,7 +5645,7 @@ function openGames(){
       <div class="gm-best">${best.map(([l, v, d]) => `<div class="gm-bv"><small>${l}</small><b>${v}</b><span>${d}</span></div>`).join('')}</div>
       <section class="an-box"><p class="eyebrow">Letzte Matches</p>
         <table class="gm-tab"><thead><tr><th>Datum</th><th class="r">Tore</th><th class="r">Assists</th><th class="r">Punkte</th><th class="r">Strafen</th></tr></thead><tbody>
-        ${L.slice().reverse().slice(0, 10).map(x => `<tr${T.best && x.day === T.best.day ? ' class="best"' : ''}><td>${ymdDate(x.day).toLocaleDateString('de-CH', { weekday:'short', day:'numeric', month:'numeric' })}<small>${rpEsc(x.what || x.kind)}</small></td><td class="r">${x.g}</td><td class="r">${x.a}</td><td class="r"><b>${x.pts}</b></td><td class="r">${x.p || '–'}</td></tr>`).join('')}
+        ${L.slice().reverse().slice(0, 10).map(x => `<tr${T.best && x.day === T.best.day ? ' class="best"' : ''}><td>${ymdDate(x.day).toLocaleDateString(window.APC_LOCALE || 'de-CH', { weekday:'short', day:'numeric', month:'numeric' })}<small>${rpEsc(x.what || x.kind)}</small></td><td class="r">${x.g}</td><td class="r">${x.a}</td><td class="r"><b>${x.pts}</b></td><td class="r">${x.p || '–'}</td></tr>`).join('')}
         </tbody></table>${L.length > 10 ? `<p class="muted gm-cap">${L.length - 10} ältere Matches im Bericht (Eltern-Bereich).</p>` : ''}</section>`}
     <section class="an-box"><p class="eyebrow">Abzeichen für Matches</p>
       <div class="gm-badges">${GAME_BADGES.map(id => BADGES.find(b => b.id === id)).filter(Boolean).map(b => { const on = !!got[b.id], pr = badgeProgress(b, stats(progress));
@@ -5664,7 +5671,7 @@ function openAnalytics(tab){
   const pains = painList().slice().sort((a, b) => Date.parse(a.at) - Date.parse(b.at)), p30 = pains.filter(r => now - Date.parse(r.at) < 30 * DAY);
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const aS = avg(last.map(e => e.fb.strain)), aF = avg(last.filter(e => e.fb.fun).map(e => e.fb.fun));
-  const fd = t => new Date(t).toLocaleDateString('de-CH', { day:'numeric', month:'numeric' });
+  const fd = t => new Date(t).toLocaleDateString(window.APC_LOCALE || 'de-CH', { day:'numeric', month:'numeric' });
   const mName = id => { const m = MISSIONS.find(x => x.id === id); return m ? m.title : id; };
   const FUN = ['Ging so', 'Okay', 'Mega'];
 
@@ -5771,7 +5778,7 @@ function tDelta(m, S){
   const a = S[S.length - 2].v, b = S[S.length - 1].v;
   return { d:b - a, up:tBetter(m, b, a), down:tBetter(m, a, b) };
 }
-const fmtShort = iso => new Date(iso).toLocaleDateString('de-CH', { day:'2-digit', month:'2-digit', year:'2-digit' });
+const fmtShort = iso => new Date(iso).toLocaleDateString(window.APC_LOCALE || 'de-CH', { day:'2-digit', month:'2-digit', year:'2-digit' });
 function testChartSVG(m, S, big){
   const W = big ? 640 : 300, H = big ? 290 : 96, pl = big ? 34 : 10, pr = big ? 34 : 10, pt = big ? 46 : 12, pb = big ? 40 : 12;
   const vs = S.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), span = (mx - mn) || 1;
@@ -5871,7 +5878,7 @@ let clubShowAll = false;
 function clubParentsHTML(){
   const today = new Date(), days = [];
   for (let i = 0; i < 14; i++){ const day = ymd(addDays(today, -i)); if (clubItems(planFor(ymdDate(day))).length || clubLog()[day]) days.push(day); }
-  const fd = day => ymdDate(day).toLocaleDateString('de-CH', { weekday:'short', day:'numeric', month:'numeric' });
+  const fd = day => ymdDate(day).toLocaleDateString(window.APC_LOCALE || 'de-CH', { weekday:'short', day:'numeric', month:'numeric' });
   const open = days.filter(d => clubOpen(d).length || clubParentsEdit === d), done = days.filter(d => !open.includes(d));
   const shown = clubShowAll ? open : open.slice(0, 3);
   return `<div class="parents"><div class="pbox clc">
@@ -5942,6 +5949,12 @@ function renderParents(){
       <p>${window.APCSync && window.APCSync.status().linked ? 'Die Daten werden über das Familien-Login mit der Cloud abgeglichen (siehe «Cloud-Abgleich»). Eigene Bilder bleiben nur auf diesem Gerät.' : 'Alle Daten bleiben nur auf diesem Gerät, es wird nichts übertragen. Für einen Gerätewechsel unten eine Sicherung erstellen.'}</p>
     </div></div>
     <div class="parents"><div class="pbox">
+      <p class="eyebrow">Sprache</p>
+      <div class="pe-row"><label for="app-lang" class="pe-lbl">Sprache auf diesem Gerät</label>
+        <select id="app-lang" class="pselect" data-noi18n><option value="de" ${window.APC_LANG === 'en' ? '' : 'selected'}>Deutsch</option><option value="en" ${window.APC_LANG === 'en' ? 'selected' : ''}>English (Vorschau)</option></select></div>
+      <p class="pnote">Gilt nur für dieses Gerät. Englisch ist eine Vorschau: Missionen, Übungen und Bericht/PDF folgen in den nächsten Versionen und bleiben bis dahin deutsch.</p>
+    </div></div>
+    <div class="parents"><div class="pbox">
       <p class="eyebrow">Demomodus</p>
       <p>Rund ${Demo.seconds()} Sekunden Rundgang durch alle Funktionen der App, mit Beispieldaten. Eure echten Daten bleiben unverändert.</p>
       <div><button class="btn btn-primary btn-small" data-demo>Demo starten</button></div>
@@ -5993,6 +6006,7 @@ function renderParents(){
       const p = document.querySelector('#screen-parents .planner'); if (p) p.scrollIntoView({ block:'start', behavior:'smooth' }); }; }
   $('test-weeks').onchange = e => { settings.testWeeks = +e.target.value; saveSettings(); const y = $('screen-parents').scrollTop; renderParents(); $('screen-parents').scrollTop = y; };
   $('testmode').onchange = e => { settings.speed = e.target.checked ? 10 : 1; };
+  $('app-lang').onchange = e => { store.set('apc.lang.v1', e.target.value === 'en' ? 'en' : 'de'); location.reload(); };   // APC 2.7: Sprache pro Gerät
   const reset = $('btn-reset');
   reset.onclick = () => {
     if (reset.dataset.armed){
@@ -6095,7 +6109,7 @@ function campHrsHTML(f){
       <div class="cp-two">${hmPair(f.totOn, 'cp-ton', 'On-Ice gesamt')}${hmPair(f.totOff, 'cp-toff', 'Off-Ice gesamt')}</div>
       <p class="muted" style="margin:0" id="cp-tinfo">${info} Noch nicht bekannt? Leer lassen und später über «Ändern» erfassen.</p></div>`; }
   const v = x => x === null || x === undefined ? '' : x, D = f.from && f.to >= f.from ? campDayList(f) : [], X = f.dayx || {};
-  const rows = D.map(day => { const o = X[day] || {}, lbl = ymdDate(day).toLocaleDateString('de-CH', { weekday:'short', day:'numeric', month:'numeric' });
+  const rows = D.map(day => { const o = X[day] || {}, lbl = ymdDate(day).toLocaleDateString(window.APC_LOCALE || 'de-CH', { weekday:'short', day:'numeric', month:'numeric' });
     return `<div class="cp-hday${o.x ? ' x' : ''}"><span>${lbl}</span>
       <input type="number" inputmode="numeric" min="0" max="720" step="5" class="pselect" data-cphd="${day}|on" value="${v(o.on)}" placeholder="${v(f.on) === '' ? '–' : f.on}" aria-label="${lbl}: On-Ice Minuten" ${o.x ? 'disabled' : ''}>
       <input type="number" inputmode="numeric" min="0" max="720" step="5" class="pselect" data-cphd="${day}|off" value="${v(o.off)}" placeholder="${v(f.off) === '' ? '–' : f.off}" aria-label="${lbl}: Off-Ice Minuten" ${o.x ? 'disabled' : ''}>
@@ -6196,7 +6210,7 @@ const rpYears = mode => { const Yn = hrYearNow(mode), f = hoursFirstDay(), Y0 = 
 const rpYearSel = mode => { const L = rpYears(mode); return L.includes(reportState.year) ? reportState.year : L[0]; };
 const RP_C = { navy:'#0B1F3A', ice:'#2A7DE1', iceL:'#E8F1FC', grey:'#5B6573', line:'#D9DEE5', soft:'#F3F5F8', ok:'#1E9E6A', warn:'#E08A00', red:'#D64545', warnL:'#FDF3E3' };
 const rpEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
-const rpDate = (t, o) => new Date(t).toLocaleDateString('de-CH', o || { day:'2-digit', month:'2-digit', year:'numeric' });
+const rpDate = (t, o) => new Date(t).toLocaleDateString(window.APC_LOCALE || 'de-CH', o || { day:'2-digit', month:'2-digit', year:'numeric' });
 const rpDay0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d; };
 const rpParse = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
 const rpISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -6362,7 +6376,7 @@ function rpHoursRows(S){
 /* Balken im Bericht: bis 9 Wochen pro Woche, sonst pro Monat */
 const rpHoursPer = D => { if (D.weeks.length <= 9) return rpHoursWeeks(D).map(w => Object.assign(w, { lbl:'Woche ' + rpDate(w.ws, { day:'numeric', month:'numeric' }) }));
   const out = [], end = rpISO(D.to); for (let m = new Date(D.from.getFullYear(), D.from.getMonth(), 1); rpISO(m) <= end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)){
-    const a = rpISO(m), b = rpISO(new Date(m.getFullYear(), m.getMonth() + 1, 0)), S = hoursSum((D.hours || []).filter(x => x.day >= a && x.day <= b)); out.push({ lbl:m.toLocaleDateString('de-CH', { month:'short', year:'numeric' }), ice:S.ice, off:S.off }); }
+    const a = rpISO(m), b = rpISO(new Date(m.getFullYear(), m.getMonth() + 1, 0)), S = hoursSum((D.hours || []).filter(x => x.day >= a && x.day <= b)); out.push({ lbl:m.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'short', year:'numeric' }), ice:S.ice, off:S.off }); }
   return out; };
 const rpHoursWeeks = D => D.weeks.map(w => { const a = ymd(new Date(w.ws)), b = ymd(addDays(new Date(w.ws), 6)), S = hoursSum((D.hours || []).filter(x => x.day >= a && x.day <= b)); return { ws:w.ws, ice:S.ice, off:S.off }; });
 function rpHoursCamps(D){ const m = {}; (D.hours || []).filter(x => x.cid).forEach(x => { const c = m[x.cid] = m[x.cid] || { label:x.label, days:new Set(), on:0, off:0, open:0 }; c.days.add(x.day); if (x.open) c.open++; else if (x.ice) c.on += x.min; else c.off += x.min; }); return Object.values(m); }
@@ -6440,7 +6454,7 @@ function rpCalendar(D){
   return months.map(mo => {
     const y = mo.getFullYear(), m = mo.getMonth(), n = new Date(y, m + 1, 0).getDate(), off = (mo.getDay() + 6) % 7, rows = Math.ceil((off + n) / 7);
     const cw = 96, ch = 40, W = cw * 7, H = 22 + rows * ch;
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trainingskalender ${mo.toLocaleDateString('de-CH', { month:'long', year:'numeric' })}">`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trainingskalender ${mo.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'long', year:'numeric' })}">`;
     s += DAYS.map(([, , short], i) => `<text x="${i * cw + cw / 2}" y="14" font-size="12" fill="${C.grey}" text-anchor="middle">${short}</text>`).join('');
     for (let d = 1; d <= n; d++){
       const k = new Date(y, m, d).getTime(), i = off + d - 1, x = (i % 7) * cw, yy = 22 + Math.floor(i / 7) * ch, out = k < rpDay0(D.from).getTime() || k > D.T;
@@ -6451,7 +6465,7 @@ function rpCalendar(D){
       if (painDays.has(k) && !out) s += `<circle cx="${x + cw - 14}" cy="${yy + ch - 11}" r="5" fill="${C.red}" stroke="#fff" stroke-width="1.5"/>`;
       if (D.club.day[k] && !out) s += `<rect x="${x + 9}" y="${yy + ch - 13}" width="22" height="6" rx="3" fill="${RP_CLUB[D.club.day[k]]}" stroke="#fff" stroke-width="1"/>`;
     }
-    return `<p class="rp-cap rp-mon">${mo.toLocaleDateString('de-CH', { month:'long', year:'numeric' })}</p>${s}</svg>`;
+    return `<p class="rp-cap rp-mon">${mo.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'long', year:'numeric' })}</p>${s}</svg>`;
   }).join('') + `<p class="rp-cap"><i class="rp-dot" style="background:${C.ice}"></i>APC-Training (Zahl = Minuten, dunkler = länger) · <i class="rp-dot" style="background:${C.red}"></i>Schmerzmeldung<br>Balken unten = Club-Training: <i class="rp-dot" style="background:${RP_CLUB.done}"></i>gemacht · <i class="rp-dot" style="background:${RP_CLUB.missed}"></i>ausgelassen · <i class="rp-dot" style="background:${RP_CLUB.cancelled}"></i>ausgefallen · <i class="rp-dot" style="background:${RP_CLUB.open}"></i>offen</p>`;
 }
 function rpWeeks(D){
@@ -6694,7 +6708,7 @@ async function buildReportPDF(D){
       const yy0 = mo.getFullYear(), m = mo.getMonth(), n = new Date(yy0, m + 1, 0).getDate(), off = (mo.getDay() + 6) % 7, rows = Math.ceil((off + n) / 7);
       ensure((mi ? 0 : 22) + 30 + rows * ch + 16);
       if (!mi){ heading('Trainingskalender'); y += 22; }
-      txt(mo.toLocaleDateString('de-CH', { month:'long', year:'numeric' }), M, y, 9, { bold:true, color:C.navy }); y += 14;
+      txt(mo.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'long', year:'numeric' }), M, y, 9, { bold:true, color:C.navy }); y += 14;
       DAYS.forEach(([, , s], i) => txt(s, M + i * cw + cw / 2, y, 8, { align:'center', color:C.grey })); y += 12;
       for (let d = 1; d <= n; d++){
         const k = new Date(yy0, m, d).getTime(), i = off + d - 1, x = M + (i % 7) * cw, t = y + Math.floor(i / 7) * ch, out = k < F0 || k > D.T, min = out ? 0 : (D.dayMin[k] || 0);
@@ -6971,7 +6985,7 @@ function bindBackup(){
     try {
       const b = JSON.parse(await f.text());
       if (!b || b.format !== 'apc-backup') throw new Error('Das ist keine APC-Sicherung.');
-      const when = b.created ? new Date(b.created).toLocaleString('de-CH', { dateStyle:'medium', timeStyle:'short' }) : 'unbekannt';
+      const when = b.created ? new Date(b.created).toLocaleString(window.APC_LOCALE || 'de-CH', { dateStyle:'medium', timeStyle:'short' }) : 'unbekannt';
       const who = b.player ? ` von ${b.player}` : '';
       if (!confirm(`Sicherung${who} vom ${when} wiederherstellen?\n\nDer aktuelle Stand auf diesem Gerät wird dabei ersetzt.`)) { msg('Wiederherstellen abgebrochen.'); return; }
       msg('Wird wiederhergestellt …');
@@ -7770,7 +7784,7 @@ const wheelWeights = F => { const av = F.some(f => f.id === 'avatar') && F.lengt
   return F.map(f => f.id === 'avatar' && av ? WHEEL_AVATAR_W : (100 - (av ? WHEEL_AVATAR_W : 0)) / rest); };
 const wRec = id => WHEEL_RECS.find(r => r.id === id);
 const wRecBest = id => { const r = wRec(id), L = (W$().recs || {})[id] || []; if (!L.length) return null; return L.reduce((b, x) => r.kind === 'time' ? Math.min(b, x.v) : Math.max(b, x.v), r.kind === 'time' ? Infinity : -Infinity); };
-const wFmt = (r, v) => v === null || v === undefined ? '–' : r.kind === 'count' ? `${v} ${r.unit}` : `${(Math.round(v * 10) / 10).toLocaleString('de-CH')} Sek.`;
+const wFmt = (r, v) => v === null || v === undefined ? '–' : r.kind === 'count' ? `${v} ${r.unit}` : `${(Math.round(v * 10) / 10).toLocaleString(window.APC_LOCALE || 'de-CH')} Sek.`;
 function wheelJokers(){
   const S = Object.values(wSpins()), got = S.filter(s => s.prize === 'joker' && s.done && !(s.detail || {}).conv).length;
   return Math.max(0, got - Object.keys(W$().jokerUse || {}).length);
@@ -8847,7 +8861,7 @@ function badgeSVG(b, on){
 function miniCard(pro, on, attrs){
   return `<button class="mcard${on ? ' on' : ''}" ${attrs || ''}><span class="mnum">${on ? pro.num : '?'}</span><span class="mnm">${on ? pro.last : 'Gesperrt'}</span></button>`;
 }
-const fmtDate = iso => new Date(iso).toLocaleDateString('de-CH', { day:'2-digit', month:'2-digit', year:'numeric' });
+const fmtDate = iso => new Date(iso).toLocaleDateString(window.APC_LOCALE || 'de-CH', { day:'2-digit', month:'2-digit', year:'numeric' });
 
 /* ---- Grosser Pause-Knopf in der Übung: 1. Tipp = Pause, 2. Tipp = weiter (ohne Fenster) ---- */
 const PB_ICO = { pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>',
