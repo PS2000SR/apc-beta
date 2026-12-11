@@ -7,6 +7,7 @@
 <script src="beta.js"></script><!--NUR-BETA: diese Zeile nie in die richtige App übernehmen-->
 <script src="lang/en.js"></script>
 <script src="lang/en-missionen.js"></script>
+<script src="lang/en-rest.js"></script>
 <script src="i18n.js"></script>
 <script src="sync.js"></script>
 <script src="rescue.js"></script>
@@ -1582,9 +1583,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.73';
+const APP_VERSION = '2.74';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.74', date:'11.12.2026',
+    neu:['Englisch: Analytics, Leistungstests, Matches, Abzeichen, Profikarten, Saison, Rekorde, Vorbereitungsphase, Camps und Kosten, Trainingsstunden, Cloud-Abgleich und Anmeldung sind übersetzt (rund 800 weitere Texte).'],
+    fix:[] },
   { v:'2.73', date:'11.12.2026',
     neu:[],
     fix:['Englisch im Training: «Trainiert» heisst jetzt «Targets»; dazu übersetzt: Anpfiff, Tipp, Trinkpause, Seitenwechsel, Durchgänge und der Abschluss «Mission erfolgreich».'] },
@@ -7848,7 +7852,8 @@ function wheelOnRun(target, entry, extra){
   const add = (SETS.find(x => x.id === entry.mission) || {}).completionXP || 0;
   target.xp += add; s.xp = add; s.done = entry.at; s.at = entry.at; extra.push(`Überraschungs-Mission: doppelte XP +${add}`);
 }
-const wPrizeText = s => { const f = WHEEL_FIELDS.find(x => x.id === s.prize), d = s.detail || {};
+const wPrizeText = s => (window.APC_t || (x => x))(wPrizeTextDe(s));   // APC 2.74: einzeln übersetzt, auch in Aufzählungen
+const wPrizeTextDe = s => { const f = WHEEL_FIELDS.find(x => x.id === s.prize), d = s.detail || {};
   if (s.prize === 'surprise'){ const m = SETS.find(x => x.id === d.mission); return `Überraschungs-Mission: ${m ? m.title : '–'}`; }
   if (s.prize === 'record'){ const r = wRec(d.rec); return `Rekord-Challenge: ${r ? r.name : '–'}`; }
   if (s.prize === 'avatar' && d.name) return `Avatar-Teil: ${d.name}`;
@@ -7876,7 +7881,7 @@ function wheelSVG(F){
     a0 = a1;
   });
   let led = ''; for (let i = 0, a = 0; a < 360; a += 8, i++){ const [x, y] = pt(a, 208); led += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="${i % 3 ? '#FFC44D' : '#FFF4D6'}"/>`; }
-  return `<svg viewBox="-20 -20 460 460" role="img" aria-label="Glücksrad mit ${F.length} Feldern: ${F.map(f => f.name).join(', ')}">
+  return `<svg viewBox="-20 -20 460 460" role="img" aria-label="Glücksrad mit ${F.length} Feldern: ${F.map(f => (window.APC_t || (x => x))(f.name)).join(', ')}">
     <circle cx="${C}" cy="${C}" r="216" fill="#0B0E14" stroke="#2A2F3A" stroke-width="4"/>${seg}
     <g font-family="Barlow Condensed, sans-serif" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">${lab}</g>${led}
     <ellipse cx="${C}" cy="${C + 6}" rx="44" ry="44" fill="#000" opacity=".35"/><circle cx="${C}" cy="${C}" r="42" fill="#15171C" stroke="#3A3F4A" stroke-width="5"/>
