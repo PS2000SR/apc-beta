@@ -1,0 +1,106 @@
+/* APC Anleitung (APC 2.84): Text auf Deutsch; Übersetzungen in lang/xx-anleitung.js (deutscher Text = Schlüssel). Vorlage: Dokument «APC – Bedienungsanleitung». */
+window.APC_MANUAL = {
+ "stand": "11.12.2026",
+ "kap": [
+  {
+   "t": "Einstieg",
+   "z": [
+    "APC – Athlete Performance Centre ist eine Trainings-App für junge Eishockeyspieler. Sie ergänzt die Club-Trainings mit gezielten Athletiktrainings zu Hause und hält fest, was über die Woche gemacht wurde.",
+    "### Die Idee dahinter",
+    "Im Nachwuchs-Eishockey entscheidet nicht nur das Eis. Kraft, Schnelligkeit, Koordination, Rumpfstabilität und Ausdauer werden zu einem grossen Teil neben dem Eis aufgebaut. APC füllt diese Lücke mit kurzen, klar geführten Missionen, die der Spieler selbstständig zu Hause machen kann.",
+    "Das wichtigste Ziel: Der Spieler soll sich am Ende eines Trainings schon auf das nächste freuen. Darum ist APC wie ein Spiel aufgebaut, mit Missionen, XP, Level, Serien, Abzeichen, Profikarten, einem Avatar und dem Glücksrad am Sonntag. Belohnt wird Dranbleiben, nicht Überforderung.",
+    "### Grundsätze",
+    "- **Führen statt erklären:** Jede Mission zeigt Aufbau, Ablauf, Zeiten und Tipps.",
+    "- **Passend zur Woche:** APC kennt Club-Trainings, Matches und Zusatztrainings. Fällt das Club-Off-Ice aus, gibt es Ersatztrainings.",
+    "- **Mit vorhandenem Material:** Fehlt ein Gerät, wird die Mission nicht angeboten.",
+    "- **Auf den Körper hören:** Nach jedem Training kurzes Feedback zu Belastung, Spass und Schmerzen.",
+    "- **Eltern im Hintergrund:** Die Eltern bestätigen Club-Termine, planen die Woche und erhalten Berichte.",
+    "- **Ruhig und privat:** ohne Ton; eigene Bilder bleiben auf dem Gerät; Daten nur innerhalb der Familie.",
+    "### Erste Schritte",
+    "1. Die App-Adresse in Safari öffnen.",
+    "2. Teilen-Symbol → «Zum Home-Bildschirm» → Hinzufügen. Danach startet APC im Vollbild.",
+    "3. Registrieren mit Vorname, Name, E-Mail und Passwort (mindestens 10 Zeichen) und warten, bis der Zugang freigeschaltet ist.",
+    "4. Auf weiteren Geräten mit demselben Familien-Login anmelden; die Daten gleichen sich über die Cloud ab.",
+    "Die Leiste unten wechselt zwischen **Heute**, **Training**, **Fortschritt** und **Eltern**."
+   ]
+  },
+  {
+   "t": "Heute (Mission Center)",
+   "z": [
+    "Im Mission Center startet der Spieler die Mission des Tages und sieht die Woche auf einen Blick.",
+    "- **Mission des Tages:** «Mission starten» beginnt das Training.",
+    "- **Wochenplan:** APC-Missionen, Club-Trainings, Matches und Zusatztrainings pro Tag.",
+    "- **Status der Club-Termine:** ✓ gemacht, ✗ ausgelassen, – ausgefallen, ohne Zeichen = offen. Bestätigt wird im Eltern-Bereich.",
+    "- **Rechte Spalte:** Serie, Wochenziel und am Sonntag «Gewinn der Woche»."
+   ]
+  },
+  {
+   "t": "Mission durchführen",
+   "z": [
+    "1. **Briefing:** zeigt Ziel und Übungen.",
+    "2. **Aufbau:** jede Übung mit Geräten und Abmessungen; weiter mit «Aufbau fertig?».",
+    "3. **Warm-up und Hauptteil:** Die App zählt Arbeitszeit und Pausen herunter und zeigt Figur, Anleitung und Coach-Tipps.",
+    "4. **Steuerung:** Zurück, Pause und Vorwärts sind jederzeit möglich. Übungen sollen trotzdem gemacht werden.",
+    "5. **Abschluss und Feedback:** XP, dann Belastung (1 Locker bis 5 Hammer), Spass und allfällige Schmerzen an der Körperfigur.",
+    "Die App ist bewusst ohne Ton."
+   ]
+  },
+  {
+   "t": "Training",
+   "z": [
+    "- **Trainings-Equipment:** jedes Gerät mit Häkchen; «Alle verfügbar» setzt alle auf einmal.",
+    "- **Fehlende Geräte:** Missionen mit einem nicht verfügbaren Gerät tragen einen Vermerk und lassen sich nicht starten.",
+    "- **Missionsliste:** alle Missionen nach Bereich, mit Dauer und Inhalt, inklusive Ersatztrainings."
+   ]
+  },
+  {
+   "t": "Fortschritt",
+   "z": [
+    "- **XP und Level:** Jede Mission gibt XP; Zusatztrainings als «Extra-Schicht» +50 XP (höchstens 3 pro Woche).",
+    "- **Serie:** Wochen in Folge mit erreichtem Wochenziel; Joker können sie retten.",
+    "- **Abzeichen, Profikarten, Avatar und Spielerkarte:** werden mit dem Fortschritt freigeschaltet.",
+    "- **Analytics:** Feedback (Belastung, Spass, Schmerzen) und Leistungstests als Kurven."
+   ]
+  },
+  {
+   "t": "Sonntags-Ritual mit Glücksrad",
+   "z": [
+    "Jeden Sonntag erscheint die Karte «Neue Woche»: Rückblick, Glücksrad, Vorschau. Das Rad dreht man einmal pro Woche und nur am Sonntag.",
+    "- **Wochenziel erreicht:** volles Rad, Gewinn sofort.",
+    "- **Wochenziel verpasst:** Challenge-Rad; den Gewinn holt man sich in der neuen Woche.",
+    "- **Felder:** +100 XP, Überraschungs-Mission, Rekord-Challenge, Joker (höchstens 5) und Avatar-Teil.",
+    "Kein Glücksspiel: keine Nieten, kein Geld, keine Käufe."
+   ]
+  },
+  {
+   "t": "Eltern-Bereich",
+   "z": [
+    "- **Club-Trainings bestätigen:** On-Ice, Off-Ice und Matches als gemacht, ausgelassen oder ausgefallen markieren.",
+    "- **Wochenplanung:** aktuelle Woche und Folgewoche; ein Tag öffnet den Tages-Editor mit Zusatztrainings.",
+    "- **Standardwoche:** Club-Trainingstage, Startzeiten und «Gilt ab» festlegen.",
+    "- **Camps, Sauna und Trainingsstunden** erfassen und auswerten.",
+    "- **Bericht:** Zeitraum wählen, Notizen ergänzen, als PDF herunterladen.",
+    "- **Glücksrad, Sprache, Demo-Modus, Cloud-Abgleich und Sicherung** einstellen.",
+    "- **Versionsnummer ganz unten:** zeigt «Was ist neu»."
+   ]
+  },
+  {
+   "t": "Daten, Sicherung und Updates",
+   "z": [
+    "- **Cloud-Abgleich:** läuft automatisch mit dem Familien-Login. Eigene Bilder und die Sprache bleiben auf dem Gerät.",
+    "- **Sicherung:** Der Cloud-Abgleich ist keine Sicherung. Ab und zu «Sicherung erstellen» und die Datei aufbewahren.",
+    "- **Updates:** kommen automatisch. Erscheint die neue Version nicht, die App ganz schliessen und neu öffnen."
+   ]
+  },
+  {
+   "t": "Häufige Fragen",
+   "z": [
+    "- **Mission lässt sich nicht starten:** Ein nötiges Gerät ist als nicht verfügbar markiert.",
+    "- **Club-Termin ohne Zeichen:** noch nicht bestätigt; im Eltern-Bereich erledigen.",
+    "- **Glücksrad fehlt:** Es erscheint nur am Sonntag, einmal pro Woche.",
+    "- **App bleibt gesperrt:** Der Zugang ist noch nicht freigeschaltet.",
+    "- **Daten fehlen auf einem Gerät:** mit demselben Familien-Login anmelden und kurz warten."
+   ]
+  }
+ ]
+};

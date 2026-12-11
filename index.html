@@ -8,6 +8,8 @@
 <script src="lang/en.js"></script>
 <script src="lang/en-missionen.js"></script>
 <script src="lang/en-rest.js"></script>
+<script src="anleitung.js"></script>
+<script src="lang/en-anleitung.js"></script>
 <script src="i18n.js"></script>
 <script src="sync.js"></script>
 <script src="rescue.js"></script>
@@ -1304,6 +1306,16 @@ html[data-theme="light"] .mc2-chips .niedrig{background:#DDF4EA;color:#0B7A59}
 #tog-theme,#tog-theme[aria-pressed]{color:var(--text)}
 #tog-theme svg{width:18px;height:18px}
 html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease!important}
+/* ---- Anleitung (APC 2.84) ---- */
+.man .fbk-card{max-width:760px;width:calc(100% - 32px);max-height:88vh;overflow:auto;text-align:left}
+.man-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.man-toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px}
+.man-toc a{color:var(--ice, #9fd3ff);font-size:14px;text-decoration:none}
+.man-k{border-top:1px solid rgba(255,255,255,.12);padding:8px 0}
+.man-k summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
+.man-b p,.man-b li{line-height:1.5;font-size:15px}
+.man-b h4{margin:12px 0 4px;font-size:15px}
+.man-b ul,.man-b ol{padding-left:22px;margin:6px 0}
 /* ---- Bericht (Eltern-Bereich): Blatt im Druckdesign, auch als Vorschau in der App ---- */
 .rp-ctl{width:100%;max-width:880px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .rp-ctl input[type=date]{min-height:40px}
@@ -1583,9 +1595,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.83';
+const APP_VERSION = '2.84';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.84', date:'11.12.2026',
+    neu:['Anleitung in der App: Knopf «Anleitung» im Eltern-Bereich mit Inhaltsverzeichnis und aufklappbaren Kapiteln, offline und in der Sprache des Geräts. Beim allerersten Start wird sie einmal angeboten.'],
+    fix:[] },
   { v:'2.83', date:'11.12.2026',
     neu:[],
     fix:['Sprachwahl: Hinweis «Vorschau» entfernt.'] },
@@ -5962,6 +5977,7 @@ function renderParents(){
   $('screen-parents').innerHTML = `
   <div class="inner trophies hub">
     <div class="tr-head"><div><p class="eyebrow">Eltern</p><h1>Eltern-Bereich</h1></div></div>
+    <button class="mc2-testdue" id="btn-manual" type="button">Anleitung <span class="arrow" aria-hidden="true"></span></button>
     ${planNextDue() ? '<button class="mc2-testdue" id="btn-plan-next">Nächste Woche planen <span class="arrow" aria-hidden="true"></span></button>' : ''}
     ${clubParentsHTML()}
     ${plannerHTML()}
@@ -6041,6 +6057,7 @@ function renderParents(){
   };
   bindBackup();
   { const b = $('btn-whatsnew'); if (b) b.onclick = () => showWhatsNew(CHANGELOG, true); }
+  { const b = $('btn-manual'); if (b) b.onclick = () => openManual(); }
   $('btn-report').onclick = openReport;
   $('btn-camps').onclick = openCamps;
   $('btn-hours').onclick = openHours;
@@ -8620,14 +8637,53 @@ function showWhatsNew(list, all){
   document.body.appendChild(ov);
   $('wn-ok').onclick = () => ov.remove();
 }
+/* ---- Anleitung (APC 2.84, Variante A): eigene Seite, offline, Sprache des Geräts ----
+   Text in anleitung.js (Deutsch), Übersetzung über APC_t (lang/xx-anleitung.js). */
+function manualHTML(){
+  const M = window.APC_MANUAL; if (!M) return '<p class="muted">Anleitung nicht verfügbar.</p>';
+  const tr = window.APC_t || (x => x);
+  const esc = x => String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fmt = x => esc(tr(x)).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const body = z => { let h = '', list = null; const close = () => { if (list){ h += `</${list}>`; list = null; } };
+    z.forEach(l => { let m;
+      if ((m = l.match(/^- (.*)/))){ if (list !== 'ul'){ close(); h += '<ul>'; list = 'ul'; } h += `<li>${fmt(m[1])}</li>`; }
+      else if ((m = l.match(/^\d+\. (.*)/))){ if (list !== 'ol'){ close(); h += '<ol>'; list = 'ol'; } h += `<li>${fmt(m[1])}</li>`; }
+      else if ((m = l.match(/^### (.*)/))){ close(); h += `<h4>${fmt(m[1])}</h4>`; }
+      else { close(); h += `<p>${fmt(l)}</p>`; } });
+    close(); return h; };
+  return `<nav class="man-toc">${M.kap.map((k, i) => `<a href="#" data-k="${i}">${i + 1}. ${fmt(k.t)}</a>`).join('')}</nav>
+    ${M.kap.map((k, i) => `<details class="man-k" id="man-k${i}"${i === 0 ? ' open' : ''}><summary>${i + 1}. ${fmt(k.t)}</summary><div class="man-b">${body(k.z)}</div></details>`).join('')}
+    <p class="pnote">${esc(APP_LABEL)} · ${esc(tr('Stand der Anleitung'))} ${esc(M.stand)}</p>`;
+}
+function openManual(){
+  document.querySelectorAll('.man').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'fbk man'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'man-h');
+  ov.innerHTML = `<div class="fbk-card"><div class="man-top"><div><p class="eyebrow" style="margin:0">APC</p><h2 id="man-h">Anleitung</h2></div><button class="btn btn-ghost" id="man-x" type="button">Schliessen</button></div>
+    <div class="man-c" data-noi18n>${manualHTML()}</div></div>`;
+  document.body.appendChild(ov);
+  $('man-x').onclick = () => ov.remove();
+  ov.querySelectorAll('.man-toc a').forEach(a => a.onclick = e => { e.preventDefault(); const d = document.getElementById('man-k' + a.dataset.k); if (d){ d.open = true; d.scrollIntoView({ behavior:'smooth', block:'start' }); } });
+}
+const MAN_KEY = 'apc.manualOffer.v1';
+function offerManual(){
+  try { if (localStorage.getItem(MAN_KEY)) return; localStorage.setItem(MAN_KEY, '1'); } catch(e){ return; }
+  const ov = document.createElement('div'); ov.className = 'fbk man-offer'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = `<div class="fbk-card"><p class="eyebrow" style="margin:0">Willkommen bei APC</p><h2>Kurze Anleitung ansehen?</h2>
+    <p class="muted">Sie erklärt die Idee hinter APC und alle Bereiche. Später jederzeit im Eltern-Bereich unter «Anleitung».</p>
+    <div class="bk-row" style="justify-content:center"><button class="btn btn-primary" id="mo-go" type="button">Anleitung öffnen</button><button class="btn btn-ghost" id="mo-later" type="button">Später</button></div></div>`;
+  document.body.appendChild(ov);
+  $('mo-later').onclick = () => ov.remove();
+  $('mo-go').onclick = () => { ov.remove(); openManual(); };
+}
 function checkWhatsNew(){
   let seen = null, hasData = false;
   try {
     seen = localStorage.getItem(WN_KEY);
-    for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('apc.') && k !== WN_KEY){ hasData = true; break; } }
+    for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('apc.') && k !== WN_KEY && !k.startsWith('apc.lang.') && k !== MAN_KEY){ hasData = true; break; } }
     localStorage.setItem(WN_KEY, APP_VERSION);
   } catch(e){ return; }
-  if (seen === APP_VERSION || (!seen && !hasData)) return;   // schon gesehen oder ganz neue Installation
+  if (!seen){ offerManual(); return; }   // erster Start auf diesem Gerät: Anleitung einmal anbieten statt «Was ist neu» (APC 2.84)
+  if (seen === APP_VERSION) return;   // schon gesehen
   const list = seen ? CHANGELOG.filter(c => vRank(c.v) > vRank(seen) && vRank(c.v) <= vRank(APP_VERSION)) : CHANGELOG.filter(c => c.v === APP_VERSION);
   if (list.length) showWhatsNew(list, false);
 }
