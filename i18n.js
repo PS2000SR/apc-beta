@@ -26,14 +26,18 @@
       var ph = lit.trim().length <= 5 ? '([0-9][0-9.,:/\'’%×x+–-]*)' : '(.+?)';
       var re = new RegExp('^' + esc(key).replace(/\\\{(\d)\\\}/g, ph) + '$');
       var pre = key.split(/\{\d\}/)[0];
-      var p = { re:re, v:v };
+      var p = { re:re, v:v, n:lit.length };
       if (pre.length >= 2){ var b = pre.slice(0, 2); (buckets[b] = buckets[b] || []).push(p); } else loose.push(p);
     });
   }
   compile();
+  // Spezifischere Muster (mehr fester Text) zuerst prüfen, z. B. «{0}× {1} Sek · Pause {2} Sek» vor «{0}× {1} Sek»
+  var byLen = function(a, b){ return b.n - a.n; };
+  loose.sort(byLen);
+  Object.keys(buckets).forEach(function(b){ buckets[b] = buckets[b].concat(loose).sort(byLen); });
   function trOne(s){
     if (s in exact) return exact[s];
-    var L = (buckets[s.slice(0, 2)] || []).concat(loose);
+    var L = buckets[s.slice(0, 2)] || loose;
     for (var i = 0; i < L.length; i++){
       var m = L[i].re.exec(s);
       if (m) return L[i].v.replace(/\{(\d)\}/g, function(_, n){ var x = m[+n + 1]; if (x === undefined) return ''; var tx = trOne(x); return tx === null ? x : tx; });

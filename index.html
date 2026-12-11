@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#09111F">
 <script src="beta.js"></script><!--NUR-BETA: diese Zeile nie in die richtige App übernehmen-->
 <script src="lang/en.js"></script>
+<script src="lang/en-missionen.js"></script>
 <script src="i18n.js"></script>
 <script src="sync.js"></script>
 <script src="rescue.js"></script>
@@ -1581,9 +1582,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.7';
+const APP_VERSION = '2.71';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.71', date:'11.12.2026',
+    neu:['Englisch, Etappe 2: Alle Übungen (Name, Ziel, Anleitung, Coach-Satz) und Missionen (Titel, Beschreibung, Tipps, Begrüssung, Tages-Challenge) sind übersetzt, dazu Briefing, Aufbau und die Texte während des Trainings.'],
+    fix:[] },
   { v:'2.7', date:'11.12.2026',
     neu:['Grundlage für Sprachen: Im Eltern-Bereich unter «Sprache» lässt sich pro Gerät zwischen Deutsch und Englisch wählen.',
          'Englisch ist eine Vorschau: Bedienung, Mission Center, Wochenplan, Eltern-Bereich, Fortschritt und Sonntags-Ritual sind übersetzt. Missionen, Übungen und Bericht/PDF folgen in den nächsten Versionen.',
