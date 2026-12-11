@@ -1583,9 +1583,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.8';
+const APP_VERSION = '2.81';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.81', date:'11.12.2026',
+    neu:[],
+    fix:['Englischer Bericht: Durchschnitt Spass, Beschreibung der Abzeichen und Feld für Eltern-Notizen übersetzt.'] },
   { v:'2.8', date:'11.12.2026',
     neu:['Englisch komplett: Bericht und PDF erscheinen in der Sprache des Geräts, inklusive Kurzfazit, Diagramm-Legenden und Dateiname («APC-Report-…»).'],
     fix:[] },
@@ -6554,7 +6557,7 @@ function reportPaperHTML(D){
       <section class="rp-sec"><h2>Häufigste Sets</h2>${setRows.length ? `<table class="rp-tab"><tbody>${setRows.map(([id, n]) => `<tr><td>${rpEsc(setName(id))}</td><td class="r">${n}×</td></tr>`).join('')}</tbody></table>` : '<p class="rp-empty">–</p>'}</section>
     </div>
     <section class="rp-sec"><h2>Feedback nach dem Training</h2>${rpFeedback(D)}
-      ${D.fbl.length ? `<p class="rp-cap">Ø Belastung ${D.aS.toFixed(1).replace('.', window.APC_LANG === 'en' ? '.' : ',')} (${STRAIN[Math.round(D.aS) - 1][0]})${D.aF !== null ? ` · Ø Spass ${D.aF >= 2.5 ? 'Mega' : D.aF >= 1.75 ? 'Okay' : 'Ging so'}` : ''} · ${D.fbl.length} Feedbacks</p>` : ''}</section>
+      ${D.fbl.length ? `<p class="rp-cap">${rpEsc((window.APC_t || (v => v))(`Ø Belastung ${D.aS.toFixed(1).replace('.', window.APC_LANG === 'en' ? '.' : ',')} (${STRAIN[Math.round(D.aS) - 1][0]})${D.aF !== null ? ` · Ø Spass ${D.aF >= 2.5 ? 'Mega' : D.aF >= 1.75 ? 'Okay' : 'Ging so'}` : ''} · ${D.fbl.length} Feedbacks`))}</p>` : ''}</section>
     <section class="rp-sec"><h2>Schmerzmodus</h2>
       ${D.pains.length ? `<table class="rp-tab rp-grid"><thead><tr><th>Datum</th><th>Körperstelle</th><th>Stärke</th><th>Gemeldet</th></tr></thead><tbody>
         ${D.pains.map(r => `<tr><td>${rpDate(r.at, { weekday:'short', day:'2-digit', month:'2-digit' })}</td><td>${rpEsc(painInfo(r.area).label)}</td><td style="color:${r.level === 'stark' ? C.red : C.warn}">${r.level === 'stark' ? 'Tut richtig weh' : 'Zwickt'}</td><td>${painSrcTxt(r.src)}</td></tr>`).join('')}</tbody></table>`
@@ -6564,10 +6567,10 @@ function reportPaperHTML(D){
       <section class="rp-sec"><h2>Rekorde &amp; Messwerte</h2>${D.recs.length ? `<table class="rp-tab rp-grid"><thead><tr><th>Messwert</th><th class="r">Davor</th><th class="r">Jetzt</th><th></th></tr></thead><tbody>
         ${D.recs.map(r => `<tr><td>${rpEsc(METRICS[r.m].name)}${rpSpark(r)}</td><td class="r">${fmtVal(r.m, r.before)}</td><td class="r"><b>${fmtVal(r.m, r.now)}</b></td><td class="r" style="color:${r.pr ? C.ok : C.grey}">${r.pr ? '▲' : r.before === null ? 'neu' : '–'}</td></tr>`).join('')}</tbody></table>
         ${D.tests.length ? `<p class="rp-cap">${D.tests.length} Testtag${D.tests.length > 1 ? 'e' : ''} im Zeitraum.</p>` : ''}` : '<p class="rp-empty">Keine Messungen im Zeitraum.</p>'}</section>
-      <section class="rp-sec"><h2>Neue Abzeichen</h2>${D.badges.length ? `<ul class="rp-badges">${D.badges.map(x => `<li><i class="rp-tier ${x.b.tier}"></i><span><b>${rpEsc(x.b.name)}</b><small>${rpEsc(x.b.desc)} · ${rpDate(x.at, { day:'numeric', month:'numeric' })}</small></span></li>`).join('')}</ul>` : '<p class="rp-empty">Keine neuen Abzeichen im Zeitraum.</p>'}</section>
+      <section class="rp-sec"><h2>Neue Abzeichen</h2>${D.badges.length ? `<ul class="rp-badges">${D.badges.map(x => `<li><i class="rp-tier ${x.b.tier}"></i><span><b>${rpEsc(x.b.name)}</b><small>${rpEsc((window.APC_t || (v => v))(x.b.desc))} · ${rpDate(x.at, { day:'numeric', month:'numeric' })}</small></span></li>`).join('')}</ul>` : '<p class="rp-empty">Keine neuen Abzeichen im Zeitraum.</p>'}</section>
     </div>
     <section class="rp-sec rp-notes"><h2>Notizen der Eltern</h2>
-      <textarea id="rp-note" rows="4" placeholder="Eigene Beobachtungen, Ziele für die nächste Zeit, Rückmeldung vom Trainer …">${rpEsc(reportState.note)}</textarea></section>
+      <textarea id="rp-note" rows="4" placeholder="${rpEsc((window.APC_t || (v => v))('Eigene Beobachtungen, Ziele für die nächste Zeit, Rückmeldung vom Trainer …'))}">${rpEsc(reportState.note)}</textarea></section>
     <footer class="rp-foot">Erstellt am ${rpDate(new Date())} mit APC ${APP_VERSION} · Alle Daten stammen nur von diesem Gerät.</footer>
   </article>`;
 }
@@ -6907,7 +6910,7 @@ async function buildReportPDF(D){
     if (!B.length) txt('Keine neuen Abzeichen im Zeitraum.', x2, t0, 9, { color:C.grey });
     B.forEach((x, i) => { const t = t0 + i * 26; dot(x2 + 5, t + 5, 5, col({ bronze:'#C27C3E', silver:'#A7B1BE', gold:'#E4B42C' }[x.b.tier] || RP_C.ice));
       txt(x.b.name, x2 + 16, t, 9, { bold:true, color:C.navy });
-      const d = wrap(`${x.b.desc} · ${rpDate(x.at, { day:'numeric', month:'numeric' })}`, 7.6, cW - 16)[0]; txt(d, x2 + 16, t + 12, 7.6, { color:C.grey }); });
+      const d = wrap(`${(window.APC_t || (v => v))(x.b.desc)} · ${rpDate(x.at, { day:'numeric', month:'numeric' })}`, 7.6, cW - 16)[0]; txt(d, x2 + 16, t + 12, 7.6, { color:C.grey }); });
     y += h + 14; }
   // Notizen
   { const L = wrap(reportState.note || '', 9.5, CW - 20), h = Math.max(70, 16 + L.length * 14 + 10); ensure(22 + h); heading('Notizen der Eltern'); y += 22;
