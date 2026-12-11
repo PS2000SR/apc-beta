@@ -1427,6 +1427,7 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .wr-steps{display:flex;gap:8px;flex-wrap:wrap}
 .wr-step{padding:7px 14px;border-radius:999px;background:#141A26;color:var(--muted);font:700 .95rem var(--f-display);letter-spacing:.08em;text-transform:uppercase}
 .wr-step.on{background:#FFC44D;color:#1A1406}
+.wr-test{margin:0;padding:8px 14px;border-radius:10px;background:#3A2A06;color:#FFC44D;font-weight:700;text-align:center}
 .wr-step.ok{color:var(--ok)}
 .wr-x{width:48px;height:48px;border-radius:12px;border:0;background:#141A26;color:#ECF1F8;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .wr-x svg{width:22px;height:22px}
@@ -1578,9 +1579,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.6';
+const APP_VERSION = '2.61';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.61', date:'11.12.2026',
+    neu:['Nur in der Beta: Im Eltern-Bereich unter «Glücksrad» startet «Ritual jetzt testen» das Sonntags-Ritual an jedem Tag. Beim Schliessen wird alles zurückgesetzt (XP, Gewinne, Joker, Avatar-Teile, eingeplante Tage); im Test lässt sich beliebig oft drehen.'],
+    fix:[] },
   { v:'2.6', date:'11.12.2026',
     neu:['Sonntags-Ritual «Neue Woche»: Am Sonntag erscheint im Mission Center eine Karte mit drei Schritten – Rückblick auf die Woche, Glücksrad und Vorschau auf die neue Woche.',
          'Glücksrad im Stil einer Arena-Anzeigetafel, einmal pro Woche und nur am Sonntag. Felder: +100 Bonus-XP, Überraschungs-Mission (doppelte XP), Rekord-Challenge, Joker für die Serie und Avatar-Teil (kleineres Feld, darum seltener). Keine Nieten, ohne Ton.',
@@ -7901,15 +7905,34 @@ function wheelNote(title, lines, after){
 
 /* ---- Das Ritual: Vollbild mit drei Schritten ---- */
 let wrState = null;
-function openRitual(){
-  if (wheelToday()){ renderCenter(); return; }
-  wrState = { step:1, rot:0, spinning:false, result:null }; wrClose.shown = false;
+/* APC 2.61 (nur Beta): Testlauf an jedem Tag. Vorher wird der Stand gesichert (WT_KEY, ohne «apc.» – darum nicht in der Cloud),
+   beim Schliessen und beim nächsten Start der App wieder hergestellt: XP, Gewinne, Joker, Avatar-Teile und eingeplante Tage bleiben unverändert. */
+const WHEEL_TEST_OK = /\/apc-beta\//.test(location.pathname) || location.hostname === 'localhost', WT_KEY = 'apcbeta-wheeltest';
+function wtRestore(){
+  let snap = null; try { snap = JSON.parse(localStorage.getItem(WT_KEY) || 'null'); } catch(e){}
+  if (!snap) return false;
+  Object.keys(progress).forEach(k => delete progress[k]); Object.assign(progress, snap.prog); saveProgress();
+  Object.keys(daysStore).forEach(k => delete daysStore[k]); Object.assign(daysStore, snap.days); saveDays();
+  try { localStorage.removeItem(WT_KEY); } catch(e){}
+  return true;
+}
+wtRestore();   // falls die App während eines Testlaufs geschlossen wurde
+function openRitual(test){
+  if (!test && wheelToday()){ renderCenter(); return; }
+  if (test){
+    if (!WHEEL_TEST_OK) return;
+    try { localStorage.setItem(WT_KEY, JSON.stringify({ prog:progress, days:daysStore })); } catch(e){ alert('Testlauf nicht möglich: zu wenig Speicher.'); return; }
+    if (progress.wheel && progress.wheel.spins) delete progress.wheel.spins[wMonKey()];
+  }
+  wrState = { step:1, rot:0, spinning:false, result:null, test:!!test }; wrClose.shown = false;
   document.querySelectorAll('.wr').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.className = 'wr'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Sonntags-Ritual');
   document.body.appendChild(ov); wrRender();
 }
 function wrClose(){
+  const test = wrState && wrState.test;
   const s = wheelToday(); document.querySelectorAll('.wr').forEach(x => x.remove()); wrState = null;
+  if (test){ wtRestore(); if (curScreen === 'parents'){ const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; } return; }
   if (curScreen === 'center') renderCenter();
   if (s && s.prize === 'avatar' && s.detail && s.detail.unlock){ const [k, v] = [s.detail.unlock.slice(0, s.detail.unlock.indexOf(':')), s.detail.unlock.slice(s.detail.unlock.indexOf(':') + 1)], u = unlockOf(k, v);
     if (u && !wrClose.shown){ wrClose.shown = true; showUnlocks([u]); } }
@@ -7929,7 +7952,7 @@ function wrDays(mon, plan){
 function wrRender(){
   const ov = document.querySelector('.wr'); if (!ov || !wrState) return;
   const st = wrState, k = wMonKey(), mon = monOf(new Date()), tgt = weekTarget(), wc = weekCount(progress), full = wGoalMet(k);
-  const head = n => `<div class="wr-head">${wrSteps(n)}<button class="wr-x" id="wr-x" aria-label="Schliessen">${ICO('M6 6l12 12M18 6L6 18')}</button></div>`;
+  const head = n => `${st.test ? '<p class="wr-test">Testlauf – beim Schliessen wird alles zurückgesetzt</p>' : ''}<div class="wr-head">${wrSteps(n)}<button class="wr-x" id="wr-x" aria-label="Schliessen">${ICO('M6 6l12 12M18 6L6 18')}</button></div>`;
   let html = '';
   if (st.step === 1){
     const streak = weekStreak(progress), wkMs = mon.getTime(), J = wheelJokers(), saved = wheelJokerWeeks(progress)[wkMs];
@@ -7950,7 +7973,7 @@ function wrRender(){
       <p class="muted" style="text-align:center">${full ? 'Wochenziel erreicht – jedes Feld ist ein Gewinn.' : 'Jedes Feld ist ein Gewinn – du holst ihn dir in der neuen Woche.'}</p>
       <div class="wr-arena">${WHEEL_LIGHT}<div class="wr-wheel" id="wr-wheel" style="transform:rotate(${st.rot}deg)">${wheelSVG(F)}</div></div>
       ${s && !st.spinning ? `<div class="wr-res ${s.mode}"><p class="eyebrow" style="margin:0;color:#FFC44D">${s.mode === 'full' ? 'Dein Gewinn' : 'Deine Challenge'}</p><h2>${rpEsc(wPrizeText(s))}</h2><p>${rpEsc(wPrizeLong(s))}</p>
-          <div class="bk-row" style="justify-content:flex-end"><button class="btn btn-primary" id="wr-next">Weiter zur Vorschau <span class="arrow" aria-hidden="true"></span></button></div></div>`
+          <div class="bk-row" style="justify-content:flex-end">${st.test ? '<button class="btn btn-ghost" id="wr-again">Nochmals drehen (Test)</button>' : ''}<button class="btn btn-primary" id="wr-next">Weiter zur Vorschau <span class="arrow" aria-hidden="true"></span></button></div></div>`
         : `<div class="wr-spin"><button class="btn btn-primary wr-spin-b" id="wr-spin" ${st.spinning ? 'disabled' : ''}>${st.spinning ? 'Das Rad dreht …' : 'Rad drehen'}</button>
           <small class="muted">Einmal pro Woche · ohne Ton · keine Nieten${F.some(f => f.id === 'avatar') && F.length > 1 ? ' · das Avatar-Feld ist kleiner und darum seltener' : ''}</small></div>`}`;
   } else {
@@ -7966,6 +7989,10 @@ function wrRender(){
   const nx = $('wr-next'); if (nx) nx.onclick = () => { st.step = Math.min(3, st.step + 1); wrRender(); ov.scrollTop = 0; };
   const jk = $('wr-joker'); if (jk) jk.onclick = () => { const W = W$(); W.jokerUse = W.jokerUse || {}; W.jokerUse['j' + Date.now()] = { at:new Date().toISOString(), kind:'serie', wk:mon.getTime() }; saveProgress(); wrRender(); };
   const sp = $('wr-spin'); if (sp) sp.onclick = () => wrSpin();
+  const ag = $('wr-again'); if (ag) ag.onclick = () => {   // Testlauf: Stand zurücksetzen und nochmals drehen
+    let snap = null; try { snap = JSON.parse(localStorage.getItem(WT_KEY) || 'null'); } catch(e){}
+    if (snap){ Object.keys(progress).forEach(k => delete progress[k]); Object.assign(progress, snap.prog); Object.keys(daysStore).forEach(k => delete daysStore[k]); Object.assign(daysStore, snap.days); }
+    delete wSpins()[wMonKey()]; saveProgress(); saveDays(); st.rot = 0; wrRender(); };
   const dn = $('wr-done'); if (dn) dn.onclick = wrClose;
   ov.querySelectorAll('[data-wr-day]').forEach(b => b.onclick = () => {
     const s = wheelToday(), id = s.detail.mission, nm = addDays(mon, 7);
@@ -8073,10 +8100,12 @@ function wheelParentsHTML(){
     <p>Jeden Sonntag: Rückblick, Glücksrad und Vorschau. Wochenziel erreicht = volles Rad, sonst Challenge-Rad. Kein Glücksspiel: jedes Feld ist ein Gewinn.</p>
     <div class="wr-tog">${WHEEL_FIELDS.map(f => `<label class="pe-tog"><input type="checkbox" data-wheel-f="${f.id}" ${wheelCfg.off[f.id] ? '' : 'checked'}> ${f.name}${f.id === 'avatar' ? ' (seltener)' : ''}</label>`).join('')}</div>
     <p class="pnote" id="wheel-msg" aria-live="polite"></p>
+    ${WHEEL_TEST_OK ? '<div class="bk-row"><button class="btn btn-ghost btn-small" id="btn-wheel-test">Ritual jetzt testen</button></div><p class="pnote" style="margin:0">Nur in der Beta: Testlauf an jedem Tag. Beim Schliessen wird alles zurückgesetzt (XP, Gewinne, Joker, Avatar-Teile, eingeplante Tage). Während des Tests die Beta nicht auf dem anderen iPad öffnen.</p>' : ''}
     ${S.length ? `<p class="muted" style="margin:0">Letzte Gewinne: ${S.map(([k, s]) => `${fmtDM(addDays(ymdDate(k), 6))} ${rpEsc(wPrizeText(s))}${s.done ? ' ✓' : ''}`).join(' · ')} · Joker: ${wheelJokers()} von ${WHEEL_JOKER_MAX}</p>` : ''}
   </div></div>`;
 }
 function bindWheelParents(){
+  { const t = $('btn-wheel-test'); if (t) t.onclick = () => openRitual(true); }
   document.querySelectorAll('[data-wheel-f]').forEach(b => b.onchange = () => {
     const id = b.dataset.wheelF;
     if (!b.checked && WHEEL_FIELDS.filter(f => !wheelCfg.off[f.id] && f.id !== id).length === 0){ b.checked = true; $('wheel-msg').textContent = 'Mindestens ein Feld muss eingeschaltet bleiben.'; return; }
