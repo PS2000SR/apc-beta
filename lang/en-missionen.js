@@ -1672,3 +1672,24 @@ Object.assign(window.APC_TEXT_EN, {
 "Durchgang {0}": "Round {0}"
 });
 Object.assign(window.APC_TEXT_EN, { 'Englisch im Training: Coach-Hinweise, die Zeile über dem Übungsnamen («Live · …»), «Danach» und die Beschriftungen unter der Figur (z. B. «Gegengleich strecken») waren noch deutsch.':'English in training: coach tips, the line above the exercise name (“Live · …”), “Next” and the captions under the figure (e.g. “Stretch opposite arm and leg”) were still German.' });
+/* APC 2.73: Vorschau und Abschluss im Training */
+Object.assign(window.APC_TEXT_EN, {
+"Trainiert": "Targets",
+"Tipp": "Tip",
+"Anpfiff": "Face-off",
+"Trinkpause": "Water break",
+"Mission erfolgreich": "Mission accomplished",
+"Als Nächstes · Durchgang {0}": "Up next · round {0}",
+"Seitenwechsel": "switch sides",
+"{0} · Seitenwechsel": "{0} · switch sides",
+"Zirkel · {0} Runden": "Circuit · {0} rounds",
+"{0} Durchgänge": "{0} rounds",
+"Zirkel · {0} Runden · Pause {1} Sek": "Circuit · {0} rounds · rest {1} sec",
+"{0} Durchgänge · Pause {1} Sek": "{0} rounds · rest {1} sec",
+"Testlauf: wird nicht gespeichert. Gleich: deine Belohnungen …": "Test run: not saved. Coming up: your rewards …",
+"Testlauf: wird nicht gespeichert. Zurück zum Mission Center …": "Test run: not saved. Back to the Mission Center …",
+"Gleich: deine Belohnungen …": "Coming up: your rewards …",
+"Zurück zum Mission Center …": "Back to the Mission Center …",
+"Wie war's?": "How was it?"
+});
+Object.assign(window.APC_TEXT_EN, { 'Englisch im Training: «Trainiert» heisst jetzt «Targets»; dazu übersetzt: Anpfiff, Tipp, Trinkpause, Seitenwechsel, Durchgänge und der Abschluss «Mission erfolgreich».':'English in training: “Trainiert” is now “Targets”; also translated: face-off, tip, water break, switch sides, rounds and the “Mission accomplished” screen.' });
