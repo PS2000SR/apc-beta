@@ -75,20 +75,21 @@ window.APC_MANUAL = {
   {
    "t": "Eltern-Bereich",
    "z": [
-    "- **Club-Trainings bestätigen:** On-Ice, Off-Ice und Matches als gemacht, ausgelassen oder ausgefallen markieren.",
-    "- **Wochenplanung:** aktuelle Woche und Folgewoche; ein Tag öffnet den Tages-Editor mit Zusatztrainings.",
-    "- **Standardwoche:** Club-Trainingstage, Startzeiten und «Gilt ab» festlegen.",
-    "- **Camps, Sauna und Trainingsstunden** erfassen und auswerten.",
-    "- **Bericht:** Zeitraum wählen, Notizen ergänzen, als PDF herunterladen.",
-    "- **Glücksrad, Sprache, Demo-Modus, Cloud-Abgleich und Sicherung** einstellen.",
-    "- **Versionsnummer ganz unten:** zeigt «Was ist neu»."
+    "Der Eltern-Bereich ist in sechs Reiter aufgeteilt. Die Zahl am Reiter «Bestätigen» zeigt offene Tage; ist etwas offen, öffnet sich dieser Reiter zuerst.",
+    "- **Bestätigen:** Club-Trainings, Matches und Turniere als gemacht, ausgelassen oder ausgefallen markieren.",
+    "- **Planung:** Wochenplan für die aktuelle Woche und die Folgewoche (ein Tag öffnet den Tages-Editor mit Zusatztrainings, Sauna und Whirlpool), Standardwoche, Ferien, Vorbereitungsphase sowie Camps, Spezialtrainings und Turniere.",
+    "- **Gesundheit:** Schmerzen und Belastung.",
+    "- **Auswertung:** Trainingsstunden, Bericht als PDF und Abstand der Testtage.",
+    "- **Motivation:** Glücksrad und eigene Bilder für die Spielerkarte.",
+    "- **App & Daten:** Cloud-Abgleich mit Geräteliste, Sicherung, Sprache, Testmodus, Fortschritt zurücksetzen und Demo-Modus.",
+    "- **Anleitung** oben rechts; die **Versionsnummer** ganz unten zeigt «Was ist neu»."
    ]
   },
   {
    "t": "Daten, Sicherung und Updates",
    "z": [
     "- **Cloud-Abgleich:** läuft automatisch mit dem Familien-Login. Eigene Bilder und die Sprache bleiben auf dem Gerät.",
-    "- **Geräte:** Ein Familien-Login funktioniert auf höchstens 3 Geräten. Die Liste steht im Eltern-Bereich unter «Cloud-Abgleich»; ein altes Gerät lässt sich dort einmal in 30 Tagen entfernen.",
+    "- **Geräte:** Ein Familien-Login funktioniert auf höchstens 3 Geräten. Die Liste steht im Eltern-Bereich unter «App & Daten» → «Cloud-Abgleich»; ein altes Gerät lässt sich dort einmal in 30 Tagen entfernen.",
     "- **Sicherung:** Der Cloud-Abgleich ist keine Sicherung. Ab und zu «Sicherung erstellen» und die Datei aufbewahren.",
     "- **Updates:** kommen automatisch. Erscheint die neue Version nicht, die App ganz schliessen und neu öffnen."
    ]
