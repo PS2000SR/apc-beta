@@ -500,6 +500,7 @@
 "Sag Mama oder Papa Bescheid, dass {0} weh tut. Wird es nicht besser, lass es von einer Ärztin, einem Arzt oder in der Physio anschauen.": "Tell Mum or Dad that {0} hurts. If it doesn’t get better, have it checked by a doctor or a physio.",
 "Tut es noch weh?": "Does it still hurt?",
 "Tut {0} noch weh?": "Does {0} still hurt?",
+"Anleitung: Linkliste oben entfernt – die Kapitel lassen sich direkt aufklappen.": "Guide: link list at the top removed – the chapters can be expanded directly.",
 "Englisch: Körperstellen im Schmerz-Dialog (z. B. «Left hip / groin») und in den Fragen danach werden jetzt übersetzt.": "English: body areas in the pain dialog (e.g. “Left hip / groin”) and in the follow-up questions are now translated.",
 "Ja, noch": "Yes, still",
 "seit {0}: {1} ({2}). Trainings sind gesperrt.": "since {0}: {1} ({2}). Training is locked.",

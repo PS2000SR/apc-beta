@@ -1309,8 +1309,6 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 /* ---- Anleitung (APC 2.84) ---- */
 .man .fbk-card{max-width:760px;width:calc(100% - 32px);max-height:88vh;overflow:auto;text-align:left}
 .man-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.man-toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 10px}
-.man-toc a{color:var(--ice, #9fd3ff);font-size:14px;text-decoration:none}
 .man-k{border-top:1px solid rgba(255,255,255,.12);padding:8px 0}
 .man-k summary{cursor:pointer;font-weight:700;font-size:17px;padding:4px 0}
 .man-b p,.man-b li{line-height:1.5;font-size:15px}
@@ -1595,9 +1593,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.85';
+const APP_VERSION = '2.86';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.86', date:'12.12.2026',
+    neu:[],
+    fix:['Anleitung: Linkliste oben entfernt – die Kapitel lassen sich direkt aufklappen.'] },
   { v:'2.85', date:'12.12.2026',
     neu:[],
     fix:['Englisch: Körperstellen im Schmerz-Dialog (z. B. «Left hip / groin») und in den Fragen danach werden jetzt übersetzt.'] },
@@ -8655,8 +8656,7 @@ function manualHTML(){
       else if ((m = l.match(/^### (.*)/))){ close(); h += `<h4>${fmt(m[1])}</h4>`; }
       else { close(); h += `<p>${fmt(l)}</p>`; } });
     close(); return h; };
-  return `<nav class="man-toc">${M.kap.map((k, i) => `<a href="#" data-k="${i}">${i + 1}. ${fmt(k.t)}</a>`).join('')}</nav>
-    ${M.kap.map((k, i) => `<details class="man-k" id="man-k${i}"${i === 0 ? ' open' : ''}><summary>${i + 1}. ${fmt(k.t)}</summary><div class="man-b">${body(k.z)}</div></details>`).join('')}
+  return `${M.kap.map((k, i) => `<details class="man-k" id="man-k${i}"${i === 0 ? ' open' : ''}><summary>${i + 1}. ${fmt(k.t)}</summary><div class="man-b">${body(k.z)}</div></details>`).join('')}
     <p class="pnote">${esc(APP_LABEL)} · ${esc(tr('Stand der Anleitung'))} ${esc(M.stand)}</p>`;
 }
 function openManual(){
@@ -8666,7 +8666,6 @@ function openManual(){
     <div class="man-c" data-noi18n>${manualHTML()}</div></div>`;
   document.body.appendChild(ov);
   $('man-x').onclick = () => ov.remove();
-  ov.querySelectorAll('.man-toc a').forEach(a => a.onclick = e => { e.preventDefault(); const d = document.getElementById('man-k' + a.dataset.k); if (d){ d.open = true; d.scrollIntoView({ behavior:'smooth', block:'start' }); } });
 }
 const MAN_KEY = 'apc.manualOffer.v1';
 function offerManual(){
