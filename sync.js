@@ -31,6 +31,8 @@
   Object.keys(meta.dirty).forEach(function(k){ if (!syncable(k)) delete meta.dirty[k]; });   // APC 2.31: z. B. eigene Bilder nie mehr hochladen
   if (meta.linked === true && !meta.status) meta.status = 'aktiv';   // Geräte, die schon vor 1.9 verbunden waren (auch offline sofort nutzbar)
   if (!meta.device) meta.device = Math.random().toString(36).slice(2, 10);
+  // APC 3.1: geheimer Geräteschlüssel (nur auf dem Gerät; die Datenbank kennt nur den Fingerabdruck)
+  if (!meta.devKey || meta.devKey.length < 32){ try { var rb = new Uint8Array(32); crypto.getRandomValues(rb); meta.devKey = Array.prototype.map.call(rb, function(x){ return ('0' + x.toString(16)).slice(-2); }).join(''); } catch(e){ meta.devKey = ''; } }
   function saveMeta(){ try { rawSet.call(LS, META, JSON.stringify(meta)); } catch(e){} }
 
   // ---- APC 2.4: zwei Vergleichsstände pro Block für das Zusammenführen ----
@@ -79,7 +81,7 @@
   function req(path, opt){
     opt = opt || {};
     var h = { 'apikey':CFG.key, 'Content-Type':'application/json' };
-    if (opt.auth){ h.Authorization = 'Bearer ' + meta.session.access_token; h['x-apc-geraet'] = meta.device; }   // APC 2.9: Geräte-Kennung für die Gerätegrenze
+    if (opt.auth){ h.Authorization = 'Bearer ' + meta.session.access_token; h['x-apc-geraet'] = meta.devMode === 'v1' ? meta.device : meta.devKey; }   // APC 2.9/3.1: Geräteschlüssel (v1 = alte Kennung, solange 05_geraeteschluessel.sql fehlt)
     Object.keys(opt.headers || {}).forEach(function(k){ h[k] = opt.headers[k]; });
     return fetch(CFG.url.replace(/\/$/, '') + path, { method:opt.method || 'GET', headers:h, body:opt.body ? JSON.stringify(opt.body) : undefined, keepalive:!!opt.keepalive })
       .catch(function(){ throw new Error('Keine Verbindung zum Internet.'); })
@@ -134,34 +136,48 @@
   function register(force){
     if (!active()) return Promise.resolve(true);
     if (!force && !meta.voll && Date.now() - devCheck < 5 * 60000) return Promise.resolve(true);   // höchstens alle 5 Min. (letzter Kontakt)
-    return api('/rest/v1/rpc/geraet_anmelden', { method:'POST', body:{ p_geraet:meta.device, p_name:meta.devName || devType(), p_typ:devType() } }).then(function(r){
-      devCheck = Date.now();
-      meta.devSql = true;
+    var done = function(r, mode){
+      devCheck = Date.now(); meta.devSql = true; meta.devMode = mode;
       meta.voll = !!(r && r.ok === false && r.grund === 'voll') ? { anzahl:r.anzahl, max:r.max } : null;
-      saveMeta();
-      return !meta.voll;
-    }, function(e){
-      if (e.status === 404){ meta.devSql = false; meta.voll = null; saveMeta(); devCheck = Date.now(); return true; }   // SQL noch nicht ausgeführt: keine Grenze
-      throw e;
+      saveMeta(); return !meta.voll;
+    };
+    var body = { p_name:meta.devName || devType(), p_typ:devType() };
+    // APC 3.1: zuerst mit Geräteschlüssel (05_geraeteschluessel.sql); fehlt das Skript, wie bisher mit der alten Kennung (03)
+    meta.devMode = 'v2';
+    return api('/rest/v1/rpc/geraet_anmelden_v2', { method:'POST', body:{ p_alt:meta.device, p_name:body.p_name, p_typ:body.p_typ } }).then(function(r){ return done(r, 'v2'); }, function(e){
+      if (e.status !== 404) throw e;
+      meta.devMode = 'v1';
+      return api('/rest/v1/rpc/geraet_anmelden', { method:'POST', body:{ p_geraet:meta.device, p_name:body.p_name, p_typ:body.p_typ } }).then(function(r){ return done(r, 'v1'); }, function(e2){
+        if (e2.status === 404){ meta.devSql = false; meta.voll = null; saveMeta(); devCheck = Date.now(); return true; }   // SQL noch nicht ausgeführt: keine Grenze
+        throw e2;
+      });
     });
   }
   var devList = null, devMax = 0, devRemovedAt = null, devErr = '', devNoSql = false;
   function loadDevices(){
     if (!logged()) return Promise.resolve(null);
+    var v2 = meta.devMode !== 'v1';
+    var v1list = function(){ v2 = false; return api('/rest/v1/geraete?select=geraet_id,name,typ,erstes_login,letzter_kontakt&order=erstes_login.asc'); };
     return Promise.all([
-      api('/rest/v1/geraete?select=geraet_id,name,typ,erstes_login,letzter_kontakt&order=erstes_login.asc'),
+      v2 ? api('/rest/v1/rpc/geraete_liste', { method:'POST', body:{} }).catch(function(e){ if (e.status === 404) return v1list(); throw e; })   // APC 3.1: ohne Kennungen, «dieses» = dieses Gerät; ohne 05 wie bisher
+         : v1list(),
       api('/rest/v1/familien?select=max_geraete,geraet_entfernt_am')
     ]).then(function(res){
-      devList = res[0] || []; var f = (res[1] || [])[0] || {};
+      devList = (res[0] || []).map(function(d){ return v2 ? d : { id:d.geraet_id, name:d.name, typ:d.typ, erstes_login:d.erstes_login, letzter_kontakt:d.letzter_kontakt, dieses:d.geraet_id === meta.device }; }); var f = (res[1] || [])[0] || {};
       devMax = f.max_geraete || 3; devRemovedAt = f.geraet_entfernt_am || null; devErr = ''; devNoSql = false;
       return devList;
     }, function(e){ devNoSql = e.status === 404 || e.status === 400; devErr = devNoSql ? '' : e.message; devList = null; return null; });
   }
   function renameDevice(id, name){
-    return api('/rest/v1/rpc/geraet_umbenennen', { method:'POST', body:{ p_geraet:id, p_name:name } }).then(function(){ if (id === meta.device){ meta.devName = name; saveMeta(); } return loadDevices(); });
+    var me = (devList || []).some(function(d){ return d.id === id && d.dieses; });
+    var call = meta.devMode === 'v1' ? api('/rest/v1/rpc/geraet_umbenennen', { method:'POST', body:{ p_geraet:id, p_name:name } })
+                                     : api('/rest/v1/rpc/geraet_umbenennen_v2', { method:'POST', body:{ p_id:id, p_name:name } });
+    return call.then(function(){ if (me){ meta.devName = name; saveMeta(); } return loadDevices(); });
   }
   function removeDevice(id){
-    return api('/rest/v1/rpc/geraet_entfernen', { method:'POST', body:{ p_geraet:id } }).then(function(r){
+    var call = meta.devMode === 'v1' ? api('/rest/v1/rpc/geraet_entfernen', { method:'POST', body:{ p_geraet:id } })
+                                     : api('/rest/v1/rpc/geraet_entfernen_v2', { method:'POST', body:{ p_id:id } });
+    return call.then(function(r){
       if (r && r.ok) return loadDevices().then(function(){ return ''; });
       if (r && r.grund === 'frist') return 'Ein Gerät kann nur einmal in 30 Tagen entfernt werden. Wieder möglich ab ' + dateCH(r.ab) + '. Sonst beim Betreiber melden.';
       if (r && r.grund === 'selbst') return 'Dieses Gerät kann hier nicht entfernt werden.';
@@ -173,17 +189,17 @@
     if (!devList || !devList.length) return '';
     var h = '<ul class="sy-devs">';
     devList.forEach(function(d){
-      var me = d.geraet_id === meta.device;
+      var me = !!d.dieses;
       h += '<li><div><b>' + esc(d.name || d.typ || 'Gerät') + '</b>' + (me ? ' <span class="sy-me">Dieses Gerät</span>' : '') +
         '<small>' + (d.typ ? '<span>' + esc(d.typ) + '</span> · ' : '') + '<span>Letzter Kontakt: ' + esc(when(d.letzter_kontakt)) + '</span></small></div>' +
-        '<span class="sy-dbtn">' + (me ? '<button type="button" class="btn btn-ghost btn-small" data-dren="' + esc(d.geraet_id) + '">Umbenennen</button>'
-          : '<button type="button" class="btn btn-ghost btn-small" data-ddel="' + esc(d.geraet_id) + '">Entfernen</button>') + '</span></li>';
+        '<span class="sy-dbtn">' + (me ? '<button type="button" class="btn btn-ghost btn-small" data-dren="' + esc(d.id) + '">Umbenennen</button>'
+          : '<button type="button" class="btn btn-ghost btn-small" data-ddel="' + esc(d.id) + '">Entfernen</button>') + '</span></li>';
     });
     return h + '</ul>';
   }
   function bindDevices(root, say, after){
     root.querySelectorAll('[data-dren]').forEach(function(b){ b.onclick = function(){
-      var cur = (devList || []).filter(function(d){ return d.geraet_id === b.dataset.dren; })[0];
+      var cur = (devList || []).filter(function(d){ return d.id === b.dataset.dren; })[0];
       var n = prompt('Name für dieses Gerät (z. B. «iPad Spieler»):', cur ? cur.name : '');
       if (n === null) return; n = n.trim().slice(0, 40); if (!n) return;
       b.disabled = true; renameDevice(b.dataset.dren, n).then(function(){ after(''); }, function(e){ b.disabled = false; say(e.message); }); }; });

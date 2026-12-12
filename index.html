@@ -1615,9 +1615,12 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.04';
+const APP_VERSION = '3.1';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.1', date:'12.12.2026',
+    neu:['Gerätegrenze abgesichert: Jedes Gerät weist sich mit einem geheimen Schlüssel aus, den nur das Gerät kennt. Kennungen lassen sich nicht mehr auf andere Geräte kopieren. Bestehende Geräte stellen beim ersten Start automatisch um.'],
+    fix:[] },
   { v:'3.04', date:'12.12.2026',
     neu:[],
     fix:['Schriften sind jetzt in die App eingebaut und werden nicht mehr von Google geladen (keine Verbindung zu Google, auch offline immer die richtige Schrift).'] },
