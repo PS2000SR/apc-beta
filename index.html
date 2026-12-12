@@ -1620,6 +1620,23 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
   .cu-tr > span:nth-child(3),.cu-tr > span:nth-child(4){display:none}
 }
 html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba(255,255,255,.85)}
+
+/* Animations-Vorschau (APC 3.3, ohne Versionsänderung) */
+.xp-b{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ice);background:rgba(127,212,255,.08);color:var(--ice);font-size:.8rem;line-height:1;cursor:pointer;display:inline-grid;place-items:center;padding:0 0 0 2px}
+.cu-row{grid-template-columns:auto minmax(0,1fr) auto auto auto}
+.cu-pirow{display:flex;gap:8px;align-items:center}.cu-pirow .cu-pi{flex:1;min-width:0}
+.plan li{position:relative;padding-right:42px;min-height:34px}
+.plan li .xp-b,.cu-ps li .xp-b{position:absolute;right:0;top:0;width:30px;height:30px}
+.cu-ps li{position:relative;padding-right:38px;min-height:32px}
+.cu-xp .fbk-card{max-width:520px}
+.xp-fig{width:min(260px,70vw);aspect-ratio:1;margin:4px auto;background:rgba(127,212,255,.05);border:1px solid var(--line);border-radius:16px}
+.xp-fig svg{width:100%;height:100%}
+.xp-goal span:first-child,.xp-gear span:first-child{font-weight:700;color:var(--ice)}
+.xp-ins{margin:6px 0;line-height:1.45}
+.xp-coach{margin:4px 0;font-style:italic;color:var(--muted)}
+.xp-coach::before{content:"«"}.xp-coach::after{content:"»"}
+html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after{content:"”"}
+@media (max-width:760px){.cu-row{grid-template-columns:auto minmax(0,1fr) auto auto}}
 </style>
 
 <script>try{if(localStorage.getItem('apc.theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}</script>
@@ -2988,7 +3005,7 @@ function custRow(list, i, s, kind){
   const nums = kind === 'single' ? custStep(`${list}.${i}.d`, 5, 5, 600, s.d, 'Arbeit') + custStep(`${list}.${i}.r`, 1, 1, CUST_ROUNDS_MAX, s.r, 'Durchg.') + custStep(`${list}.${i}.p`, 5, 0, 300, s.p, 'Pause')
     : kind === 'zitem' ? custStep(`${list}.${i}.d`, 5, 5, 600, s.d, 'Arbeit') + custStep(`${list}.${i}.r`, 1, 1, CUST_ROUNDS_MAX, s.r, 'Durchg.')
     : custStep(`${list}.${i}.d`, 5, 5, 600, s.d, 'Dauer');
-  return `<div class="cu-row${ok ? '' : ' nogear'}"><button type="button" class="cu-nm" data-cswap="${list}.${i}"><b>${custExName(s)}</b><small>${ok ? '⇄ Tauschen' : 'Gerät fehlt · ⇄ Tauschen'}${s.o && s.o.sides ? ' · Seitenwechsel' : ''}</small></button>
+  return `<div class="cu-row${ok ? '' : ' nogear'}">${exPrevBtn(`data-cprev="${list}.${i}"`)}<button type="button" class="cu-nm" data-cswap="${list}.${i}"><b>${custExName(s)}</b><small>${ok ? '⇄ Tauschen' : 'Gerät fehlt · ⇄ Tauschen'}${s.o && s.o.sides ? ' · Seitenwechsel' : ''}</small></button>
     <span class="cu-nums">${nums}</span>${custMove(list, i)}<button type="button" class="cu-x" data-cdel="${list}.${i}" aria-label="Entfernen">×</button></div>`;
 }
 function custEditorHTML(){
@@ -3059,6 +3076,7 @@ function custBindEditor(){
     D.M.blocks = D.M.blocks.filter(x => !((x.t === 'zirkel' && !x.items.length) || (x.t === 'folge' && !x.steps.some(s => s.ex)))); redraw(); });
   sc.querySelectorAll('[data-cup],[data-cdown]').forEach(b => b.onclick = () => { const [o, k] = custParent(b.dataset.cup || b.dataset.cdown), j = b.dataset.cup ? k - 1 : k + 1;
     if (j < 0 || j >= o.length) return; [o[k], o[j]] = [o[j], o[k]]; redraw(); });
+  sc.querySelectorAll('[data-cprev]').forEach(b => b.onclick = () => { const st = custGet(b.dataset.cprev); exPreview(st.ex, st.o); });
   sc.querySelectorAll('[data-cswap]').forEach(b => b.onclick = () => { const path = b.dataset.cswap, s = custGet(path), teil = path[0] === 'w' ? 'warmup' : path[0] === 'c' ? 'cooldown' : 'main';
     custPicker(teil, s.ex, ex => { s.ex = ex; s.o = custKat(ex).seiten ? { sides:true } : null; redraw(); }); });
   sc.querySelectorAll('[data-cadd]').forEach(b => b.onclick = () => { const path = b.dataset.cadd, teil = path[0] === 'w' ? 'warmup' : path[0] === 'c' ? 'cooldown' : 'main';
@@ -3140,8 +3158,9 @@ function custPicker(teil, cur, onPick){
     const L = Object.entries(LIB_UEB).filter(([id, e]) => (all || e.kat.teil.includes(teil)) && (!f || e.kat.faehigkeit.includes(f)) && (!/^np/.test(id) || D.npOk.has(id))
       && (!q || (e.name + ' ' + (e.goal || '')).toLowerCase().includes(q))).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'));
     $('cu-el').innerHTML = L.map(([id, e]) => { const ok = custGearOk(id);
-      return `<button type="button" class="cu-pi${ok ? '' : ' off'}${id === cur ? ' cur' : ''}" data-cex="${id}" ${ok ? '' : 'disabled'}><b>${e.name}</b><small>${e.goal ? `<span>${e.goal}</span>` : ''}${e.kat.geraete.map(g => ' · <span>' + g + '</span>').join('')}${ok ? '' : ' · <span>Gerät fehlt</span>'}</small></button>`; }).join('') || '<p class="muted">Keine passende Übung.</p>';
+      return `<div class="cu-pirow">${exPrevBtn(`data-xpe="${id}"`)}<button type="button" class="cu-pi${ok ? '' : ' off'}${id === cur ? ' cur' : ''}" data-cex="${id}" ${ok ? '' : 'disabled'}><b>${e.name}</b><small>${e.goal ? `<span>${e.goal}</span>` : ''}${e.kat.geraete.map(g => ' · <span>' + g + '</span>').join('')}${ok ? '' : ' · <span>Gerät fehlt</span>'}</small></button></div>`; }).join('') || '<p class="muted">Keine passende Übung.</p>';
     ov.querySelectorAll('[data-cex]').forEach(b => b.onclick = () => { ov.remove(); onPick(b.dataset.cex); });
+    bindExPreview(ov);
   };
   $('cu-eq').oninput = e => { q = e.target.value.toLowerCase().trim(); draw(); };
   $('cu-eall').onchange = e => { all = e.target.checked; draw(); };
@@ -3174,7 +3193,7 @@ const CUST_DICO = { c:'±', s:'⇄', p:'+', m:'−' };
 const custDiffHTML = (d, max) => d.lines.length ? `<ul class="cu-diff">${d.lines.slice(0, max || 99).map(l => `<li class="${l.k}"><i>${CUST_DICO[l.k]}</i><span>${l.sec ? l.sec + ': ' : ''}${rpEsc(l.t)}</span></li>`).join('')}${max && d.lines.length > max ? `<li><i></i><span class="muted">… ${d.lines.length - max} weitere</span></li>` : ''}</ul>` : '<p class="muted" style="margin:0">Keine Änderungen.</p>';
 function custPlanHTML(m){
   return m.sections.map(sec => `<div class="cu-ps"><b>${sec.title}</b><ol>${sec.blocks.map(b => (b.circuit ? `<li class="z"><span>Zirkel · ${b.repeat} Runden</span></li>` : '') + b.steps.filter(s => s.kind === 'exercise').map(s =>
-    `<li><span>${custExName({ ex:s.ex, o:s.o })}</span><small>${b.circuit ? (s.maxRound || b.repeat) + '× ' : sec.type === 'main' && b.steps.length === 1 ? b.repeat + '× ' : ''}${fmtWork(s.duration)}${!b.circuit && sec.type === 'main' && b.between && b.steps.length === 1 ? ' · Pause ' + (b.between.fixed ? b.between.duration : (m.load === 'hoch' ? PAUSE_HIGH : PAUSE_SEC)) + ' s' : ''}</small></li>`).join('')).join('')}</ol></div>`).join('');
+    `<li>${exPrevBtn(`data-xpe="${s.ex}"`)}<span>${custExName({ ex:s.ex, o:s.o })}</span><small>${b.circuit ? (s.maxRound || b.repeat) + '× ' : sec.type === 'main' && b.steps.length === 1 ? b.repeat + '× ' : ''}${fmtWork(s.duration)}${!b.circuit && sec.type === 'main' && b.between && b.steps.length === 1 ? ' · Pause ' + (b.between.fixed ? b.between.duration : (m.load === 'hoch' ? PAUSE_HIGH : PAUSE_SEC)) + ' s' : ''}</small></li>`).join('')).join('')}</ol></div>`).join('');
 }
 function custPlanOverlay(m, title){
   const T = buildTimeline(m);
@@ -3182,6 +3201,7 @@ function custPlanOverlay(m, title){
     <div class="chips cu-chips"><span>ca. ${fmtMin(T.total)} Min</span><span class="load-${m.load}">${LOAD_TXT[m.load]}</span><span>${m.pillars.join(' · ')}</span></div>
     <div class="cu-plan">${custPlanHTML(m)}</div><button type="button" class="btn btn-primary" id="cu-pok">Schliessen</button>`, 'cu-pv');
   $('cu-pok').onclick = () => ov.remove();
+  bindExPreview(ov);
 }
 
 /* ---- Eltern: Freigeben, Prüfen, Zurückweisen, Übersicht ---- */
@@ -3230,6 +3250,7 @@ function custView(id, onChange){
       <button type="button" class="btn btn-ghost btn-small" id="cv-hide">${r.hidden ? 'Einblenden' : 'Ausblenden'}</button>
       <button type="button" class="btn btn-ghost btn-small cu-bad" id="cv-del">Löschen</button>
       <button type="button" class="btn btn-ghost btn-small" id="cv-x">Schliessen</button></div>`, 'cu-view');
+  bindExPreview(ov);
   const done = () => { ov.remove(); onChange(); };
   const ok = $('cv-ok'); if (ok) ok.onclick = () => { custApprove(id); toast('Freigegeben.'); done(); };
   $('cv-edit').onclick = () => { ov.remove(); openCustEditor({ id, mode:'eltern', back:() => { renderParents(); show('parents'); } }); };
@@ -3281,6 +3302,23 @@ function bindCustTrainings(){
   document.querySelectorAll('#screen-missions [data-cfix]').forEach(x => x.onclick = () => openCustEditor({ id:x.dataset.cfix, mode:'athlet' }));
   CUSTOM.filter(m => !m.rec.deleted && !m.rec.hidden).forEach(m => { const el = $('lib-' + m.id); if (el) Anim.mount(el, m.demo, { still:.35 }); const w = $('gw-' + m.id); if (w) w.textContent = gearWarn(m); });
 }
+
+
+/* ---- Animations-Vorschau einer Übung (Editor, Übungsauswahl, Briefing, Prüfen) ---- */
+function exPreview(ex, o){
+  const e = Object.assign({}, EXERCISES[ex] || {}, o || {}), key = ANIMS[e.anim] ? e.anim : ANIMS[ex] ? ex : null, k = custKat(ex);
+  const ov = custOverlay(`<p class="eyebrow" style="margin:0">Übung</p><h2>${custExName({ ex, o })}</h2>
+    <div class="xp-fig" id="xp-fig"></div>
+    ${e.goal ? `<p class="xp-goal"><span>Ziel:</span> <span>${e.goal}</span></p>` : ''}
+    ${e.instruction ? `<p class="xp-ins">${e.instruction}</p>` : ''}
+    ${e.coach ? `<p class="xp-coach">${e.coach}</p>` : ''}
+    ${k.geraete && k.geraete.length ? `<p class="xp-gear"><span>Geräte:</span> ${k.geraete.map(g => `<span>${g}</span>`).join(', ')}</p>` : ''}
+    <button type="button" class="btn btn-primary" id="xp-ok">Schliessen</button>`, 'cu-xp');
+  if (key) Anim.mount($('xp-fig'), key); else $('xp-fig').hidden = true;
+  $('xp-ok').onclick = () => ov.remove();
+}
+const exPrevBtn = attrs => `<button type="button" class="xp-b" ${attrs} aria-label="Animation ansehen">▶</button>`;
+function bindExPreview(root){ root.querySelectorAll('[data-xpe]').forEach(b => b.onclick = e => { e.stopPropagation(); exPreview(b.dataset.xpe, null); }); }
 
 /* ---- Meldung im Mission Center (einmal) ---- */
 function checkCustNews(){
@@ -7164,12 +7202,12 @@ function openBriefing(id){
   preloadClips();
   if (settings.music) Sound.unlock();   // kein Effekt-Ton beim Öffnen einer Mission – Musik läuft weiter bis «Mission starten»
   const m = MISSION, T = buildTimeline(m);
-  const exOf = st => Object.assign({}, EXERCISES[st.ex], st.o || {}), nameOf = st => exOf(st).name;
+  const exOf = st => Object.assign({}, EXERCISES[st.ex], st.o || {}), nameOf = st => exOf(st).name, xpList = [];
   const plan = sec => sec.blocks.map(b => (b.circuit ? `<li><span>Zirkel</span><small>${b.repeat} Runden</small></li>` : '') + b.steps.filter(st => st.kind === 'exercise').map(st => {
     const info = b.circuit ? `${st.maxRound || b.repeat}× ${fmtWork(st.duration)}` : sec.type === 'main' && b.steps.length === 1
       ? `${b.repeat}× ${fmtWork(st.duration)}${b.between ? ' · Pause ' + b.between.duration + ' Sek' : ''}`
       : fmtWork(st.duration) + (b.repeat > 1 && st === b.steps.find(x => x.kind === 'exercise') ? ` · ${b.repeat} Runden` : '');
-    return `<li><span>${nameOf(st)}</span>${gearTag(exOf(st))}<small>${info}</small></li>`; }).join('')).join('');
+    xpList.push(st); return `<li>${exPrevBtn(`data-xpi="${xpList.length - 1}"`)}<span>${nameOf(st)}</span>${gearTag(exOf(st))}<small>${info}</small></li>`; }).join('')).join('');
   $('screen-briefing').innerHTML = `
   <div class="inner brief">
     <div class="actions brief-top">
@@ -7206,6 +7244,7 @@ function openBriefing(id){
   show('briefing');
   $('btn-start').onclick = () => { const e = $('elite-on'); if (e && e.checked) MISSION = eliteVersion(MISSION); startMission(); };
   $('btn-back').onclick = () => { Voice.stop(); renderCenter(); show('center'); };
+  $('screen-briefing').querySelectorAll('[data-xpi]').forEach(b => b.onclick = () => { const st = xpList[+b.dataset.xpi]; if (st) exPreview(st.ex, st.o); });
   { const e = $('btn-cust-edit'); if (e) e.onclick = () => openCustEditor({ id:m.id, mode:'athlet', back:() => openBriefing(m.id) }); }
   bindRecordInputs($('screen-briefing'), () => { const b = $('brief-best'); if (b) b.textContent = fmtVal(SET_METRIC[m.id], bestOf(SET_METRIC[m.id])); });
   bindPlanPick(m);
