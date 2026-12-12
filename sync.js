@@ -68,7 +68,7 @@
   // ---- Supabase-Zugriff (REST, ohne Zusatzbibliothek) ----
   var logged = function(){ return !!(meta.session && meta.session.refresh_token); };
   var active = function(){ return logged() && meta.status === 'aktiv'; };
-  var linked = function(){ return enabled && active() && meta.linked === true; };
+  var linked = function(){ return enabled && active() && meta.linked === true && !meta.voll && meta.nw !== false; };   // APC 2.9
   function errText(j, status){
     var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Fehler ' + status);
     var T = { 'Invalid login credentials':'E-Mail oder Passwort falsch.', 'Email not confirmed':'E-Mail-Adresse noch nicht bestätigt. Bitte den Link in der Bestätigungs-Mail öffnen.',
@@ -79,7 +79,7 @@
   function req(path, opt){
     opt = opt || {};
     var h = { 'apikey':CFG.key, 'Content-Type':'application/json' };
-    if (opt.auth) h.Authorization = 'Bearer ' + meta.session.access_token;
+    if (opt.auth){ h.Authorization = 'Bearer ' + meta.session.access_token; h['x-apc-geraet'] = meta.device; }   // APC 2.9: Geräte-Kennung für die Gerätegrenze
     Object.keys(opt.headers || {}).forEach(function(k){ h[k] = opt.headers[k]; });
     return fetch(CFG.url.replace(/\/$/, '') + path, { method:opt.method || 'GET', headers:h, body:opt.body ? JSON.stringify(opt.body) : undefined, keepalive:!!opt.keepalive })
       .catch(function(){ throw new Error('Keine Verbindung zum Internet.'); })
@@ -103,14 +103,96 @@
   function api(path, opt){ return token().then(function(){ opt = opt || {}; opt.auth = true; return req(path, opt); }); }
 
   // ---- Freigabe-Status (public.familien) ----
+  // APC 2.9: dazu die Bestätigung «Keine Weitergabe» (Spalte aus supabase/03_geraete.sql; fehlt sie noch, gilt sie als erledigt)
   function checkStatus(){
     if (!logged()) return Promise.resolve('');
-    return api('/rest/v1/familien?select=status').then(function(rows){
-      var s = (rows && rows[0] && rows[0].status) || 'wartend';
-      if (s !== meta.status){ meta.status = s; saveMeta(); }
-      return s;
+    return api('/rest/v1/familien?select=status,keine_weitergabe_am')
+      .catch(function(e){ if (e.status === 400) return api('/rest/v1/familien?select=status').then(function(r){ (r || []).forEach(function(x){ x.keine_weitergabe_am = 'ohne-sql'; }); return r; }); throw e; })
+      .then(function(rows){
+        var r = rows && rows[0], s = (r && r.status) || 'wartend';
+        if (s !== meta.status){ meta.status = s; }
+        meta.nw = !r || !!r.keine_weitergabe_am;
+        saveMeta();
+        return s;
+      });
+  }
+
+  // ---- APC 2.9: Gerätegrenze (supabase/03_geraete.sql) ----
+  // Jedes Gerät meldet sich mit seiner Kennung an. Ist die Grenze der Familie erreicht, bleibt die App gesperrt
+  // (meta.voll), und es wird weder geholt noch hochgeladen. Ohne das SQL-Skript (Funktion fehlt) gilt keine Grenze.
+  function devType(){
+    var u = navigator.userAgent || '';
+    if (/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'iPad';
+    if (/iPhone|iPod/.test(u)) return 'iPhone';
+    if (/Android/.test(u)) return 'Android';
+    if (/Macintosh|Mac OS/.test(u)) return 'Mac';
+    if (/Windows/.test(u)) return 'Windows';
+    return 'Anderes';
+  }
+  if (!meta.devName) meta.devName = devType();
+  var devCheck = 0;
+  function register(force){
+    if (!active()) return Promise.resolve(true);
+    if (!force && !meta.voll && Date.now() - devCheck < 5 * 60000) return Promise.resolve(true);   // höchstens alle 5 Min. (letzter Kontakt)
+    return api('/rest/v1/rpc/geraet_anmelden', { method:'POST', body:{ p_geraet:meta.device, p_name:meta.devName || devType(), p_typ:devType() } }).then(function(r){
+      devCheck = Date.now();
+      meta.devSql = true;
+      meta.voll = !!(r && r.ok === false && r.grund === 'voll') ? { anzahl:r.anzahl, max:r.max } : null;
+      saveMeta();
+      return !meta.voll;
+    }, function(e){
+      if (e.status === 404){ meta.devSql = false; meta.voll = null; saveMeta(); devCheck = Date.now(); return true; }   // SQL noch nicht ausgeführt: keine Grenze
+      throw e;
     });
   }
+  var devList = null, devMax = 0, devRemovedAt = null, devErr = '';
+  function loadDevices(){
+    if (!logged() || meta.devSql === false) return Promise.resolve(null);
+    return Promise.all([
+      api('/rest/v1/geraete?select=geraet_id,name,typ,erstes_login,letzter_kontakt&order=erstes_login.asc'),
+      api('/rest/v1/familien?select=max_geraete,geraet_entfernt_am')
+    ]).then(function(res){
+      devList = res[0] || []; var f = (res[1] || [])[0] || {};
+      devMax = f.max_geraete || 3; devRemovedAt = f.geraet_entfernt_am || null; devErr = '';
+      return devList;
+    }, function(e){ devErr = e.status === 404 || e.status === 400 ? '' : e.message; devList = null; return null; });
+  }
+  function renameDevice(id, name){
+    return api('/rest/v1/rpc/geraet_umbenennen', { method:'POST', body:{ p_geraet:id, p_name:name } }).then(function(){ if (id === meta.device){ meta.devName = name; saveMeta(); } return loadDevices(); });
+  }
+  function removeDevice(id){
+    return api('/rest/v1/rpc/geraet_entfernen', { method:'POST', body:{ p_geraet:id } }).then(function(r){
+      if (r && r.ok) return loadDevices().then(function(){ return ''; });
+      if (r && r.grund === 'frist') return 'Ein Gerät kann nur einmal in 30 Tagen entfernt werden. Wieder möglich ab ' + dateCH(r.ab) + '. Sonst beim Betreiber melden.';
+      if (r && r.grund === 'selbst') return 'Dieses Gerät kann hier nicht entfernt werden.';
+      return loadDevices().then(function(){ return 'Das Gerät wurde nicht gefunden.'; });
+    });
+  }
+  var dateCH = function(iso){ try { return new Date(iso).toLocaleDateString(window.APC_LOCALE || 'de-CH', { day:'2-digit', month:'2-digit', year:'numeric' }); } catch(e){ return String(iso || ''); } };
+  function devListHTML(){
+    if (!devList || !devList.length) return '';
+    var h = '<ul class="sy-devs">';
+    devList.forEach(function(d){
+      var me = d.geraet_id === meta.device;
+      h += '<li><div><b>' + esc(d.name || d.typ || 'Gerät') + '</b>' + (me ? ' <span class="sy-me">Dieses Gerät</span>' : '') +
+        '<small>' + (d.typ ? '<span>' + esc(d.typ) + '</span> · ' : '') + '<span>Letzter Kontakt: ' + esc(when(d.letzter_kontakt)) + '</span></small></div>' +
+        '<span class="sy-dbtn">' + (me ? '<button type="button" class="btn btn-ghost btn-small" data-dren="' + esc(d.geraet_id) + '">Umbenennen</button>'
+          : '<button type="button" class="btn btn-ghost btn-small" data-ddel="' + esc(d.geraet_id) + '">Entfernen</button>') + '</span></li>';
+    });
+    return h + '</ul>';
+  }
+  function bindDevices(root, say, after){
+    root.querySelectorAll('[data-dren]').forEach(function(b){ b.onclick = function(){
+      var cur = (devList || []).filter(function(d){ return d.geraet_id === b.dataset.dren; })[0];
+      var n = prompt('Name für dieses Gerät (z. B. «iPad Spieler»):', cur ? cur.name : '');
+      if (n === null) return; n = n.trim().slice(0, 40); if (!n) return;
+      b.disabled = true; renameDevice(b.dataset.dren, n).then(function(){ after(''); }, function(e){ b.disabled = false; say(e.message); }); }; });
+    root.querySelectorAll('[data-ddel]').forEach(function(b){ b.onclick = function(){
+      if (!confirm(TXT_DDEL)) return;
+      b.disabled = true; removeDevice(b.dataset.ddel).then(function(msg){ after(msg || 'Gerät entfernt.'); }, function(e){ b.disabled = false; say(e.message); }); }; });
+  }
+  var TXT_DDEL = 'Dieses Gerät entfernen? Es wird abgemeldet und braucht danach wieder einen freien Platz. Möglich ist das einmal in 30 Tagen.';
+  var TXT_NW = 'Ein Login gilt nur für eine Familie und darf nicht an Dritte weitergegeben werden.';
 
   // ---- Abgleich ----
   function localKeys(){ var out = []; for (var i = 0; i < LS.length; i++){ var k = LS.key(i); if (k && syncable(k)) out.push(k); } return out; }
@@ -217,6 +299,10 @@
       // geändert wurden und in der Cloud fehlen, werden auch hier entfernt.
       return api('/rest/v1/kv?select=key').then(function(all){
         var inCloud = {}; (all || []).forEach(function(r){ inCloud[r.key] = 1; });
+        // APC 2.9: Liefert die Cloud gar nichts, obwohl schon abgeglichen wurde (z. B. Gerät gerade abgemeldet,
+        // Zugriff verweigert), hier nichts löschen – sonst gingen Daten auf dem Gerät verloren.
+        var guard = !(all || []).length && localKeys().some(function(k){ return getBase(k) !== null; });
+        if (guard){ devCheck = 0; return changed; }
         localKeys().forEach(function(k){
           if (inCloud[k] || meta.dirty[k]) return;
           if (getBase(k) !== null){ rawRem.call(LS, k); setBase(k, null); changed++; }
@@ -248,11 +334,14 @@
     // Zuerst den Freigabe-Status prüfen (offline gilt der zuletzt bekannte Status)
     running = checkStatus().then(function(){ if (meta.err === NETERR){ meta.err = ''; saveMeta(); } }, function(){}).then(function(){   // Status erreichbar = wieder online
       if (!active()) return;
+      return register().then(function(ok){
+      if (!ok || meta.nw === false) return;   // APC 2.9: Gerätegrenze erreicht oder Bestätigung fehlt: nichts holen oder hochladen
       if (meta.linked !== true) return meta.choice ? null : firstLink();
       // Auf Seiten mit laufender Mission oder offenen Formularen nur hochladen, nicht holen
       // Eltern-Bereich (ab 2.42): holen ja, aber nie automatisch neu laden – dort erscheint der Hinweis «Aktualisieren»
       var safe = force || window.APC_screen === undefined || window.APC_screen === 'parents' || SAFE.indexOf(window.APC_screen) >= 0;
       return cleanCloud().then(function(){ return safe ? pull() : null; }).then(function(){ return push(); });
+      });
     }).catch(function(e){ meta.err = e.message; saveMeta(); }).then(function(){ busy = false; running = null; paint(); gate(); if (!(opt && opt.noReload)) maybeReload(); });
     return running;
   }
@@ -444,21 +533,21 @@
   // ---- Anmelden, Konto erstellen, erste Verknüpfung ----
   // Nach dem Anmelden: erst bei Status «aktiv» mit der Cloud verbinden
   function afterLogin(){
-    return checkStatus().then(function(s){ return s === 'aktiv' ? firstLink() : s; });
+    return checkStatus().then(function(s){ if (s !== 'aktiv') return s; return register(true).then(function(ok){ return ok && meta.nw !== false ? firstLink() : 'gesperrt'; }); });
   }
   function signIn(email, pw){
     return req('/auth/v1/token?grant_type=password', { method:'POST', body:{ email:email, password:pw } }).then(function(j){
-      setSession(j); meta.linked = false; meta.lastPull = ''; meta.status = ''; meta.choice = null; saveMeta(); return afterLogin(); });
+      setSession(j); meta.linked = false; meta.lastPull = ''; meta.status = ''; meta.choice = null; meta.voll = null; saveMeta(); return afterLogin(); });
   }
   function signUp(email, pw, vorname, nachname){
     var back = location.origin + location.pathname;
-    return req('/auth/v1/signup?redirect_to=' + encodeURIComponent(back), { method:'POST', body:{ email:email, password:pw, data:{ vorname:vorname, nachname:nachname } } })
+    return req('/auth/v1/signup?redirect_to=' + encodeURIComponent(back), { method:'POST', body:{ email:email, password:pw, data:{ vorname:vorname, nachname:nachname, keine_weitergabe:true } } })
       .then(function(j){ if (j && j.access_token){ setSession(j); meta.linked = false; meta.status = ''; saveMeta(); return afterLogin(); } return 'confirm'; });
   }
   function signOut(){
     var s = meta.session;
     if (s) req('/auth/v1/logout', { method:'POST', auth:true }).catch(function(){});
-    meta.session = null; meta.linked = false; meta.lastPull = ''; meta.choice = null; meta.status = ''; saveMeta(); paint(); gate();
+    meta.session = null; meta.linked = false; meta.lastPull = ''; meta.choice = null; meta.status = ''; meta.voll = null; meta.nw = undefined; devList = null; saveMeta(); paint(); gate();
   }
   // Beim ersten Anmelden auf einem Gerät: Cloud leer → Gerätedaten hochladen. Gerät leer → Cloud übernehmen.
   // Beide haben Daten → Eltern entscheiden (meta.choice).
@@ -510,6 +599,9 @@
         (open ? ' ' + open + ' Änderung' + (open > 1 ? 'en warten' : ' wartet') + ' auf das Hochladen.' : ' Alles abgeglichen.') + '</p>' +
         (meta.err ? '<p class="sync-err">Letzter Fehler: ' + esc(meta.err) + '</p>' : '') +
         '<div class="bk-row"><button class="btn btn-primary btn-small" id="sy-now">Jetzt abgleichen</button><button class="btn btn-ghost btn-small" id="sy-out">Abmelden</button></div>';
+      if (devList && devList.length)   // APC 2.9: Geräte mit diesem Login
+        h += '<div class="sy-devbox"><p class="eyebrow">Geräte mit diesem Login</p><p class="sy-devn">' + devList.length + ' von ' + devMax + ' Geräten</p>' + devListHTML() +
+          '<p class="muted"><span>' + TXT_NW + '</span> <span>Ein altes Gerät (z. B. nach einem Gerätewechsel) lässt sich einmal in 30 Tagen selbst entfernen.</span></p></div>';
     }
     h += '<p id="sy-msg" aria-live="polite">' + esc(note) + '</p>';
     box.innerHTML = h;
@@ -520,6 +612,7 @@
     if ($('sy-dev')) $('sy-dev').onclick = function(){ if (confirm(TXT_DEV)) run(this, useDevice(), function(){ return 'Daten hochgeladen.'; }); };
     if ($('sy-now')) $('sy-now').onclick = function(){ var b = this; b.disabled = true; say('Gleiche ab …'); pull().then(function(){ return push(); }).then(function(){ note = 'Abgeglichen.'; paint(); if (needReload){ needReload = false; location.reload(); } }, function(e){ b.disabled = false; say(e.message); }); };
     if ($('sy-out')) $('sy-out').onclick = function(){ if (confirm(TXT_OUT)){ note = ''; signOut(); } };
+    bindDevices(box, say, function(msg){ note = msg; paint(); });
   }
   var TXT_CLOUD = 'Die Daten auf diesem Gerät werden durch die Daten aus der Cloud ersetzt. Weiter?';
   var TXT_DEV = 'Die Daten in der Cloud werden durch die Daten dieses Geräts ersetzt. Das andere Gerät übernimmt sie beim nächsten Abgleich. Weiter?';
@@ -535,6 +628,8 @@
     if (meta.status === 'wartend') return 'wartend';
     if (meta.status === 'deaktiviert') return 'deaktiviert';
     if (meta.status !== 'aktiv') return 'pruefen';
+    if (meta.voll) return 'voll';              // APC 2.9: Gerätegrenze erreicht
+    if (meta.nw === false) return 'weitergabe';   // APC 2.9: Bestätigung «Keine Weitergabe» fehlt
     if (meta.choice) return 'choice';
     if (meta.linked !== true) return 'verbinden';
     return '';
@@ -555,6 +650,7 @@
       h += '<h2 id="gt-h">Registrieren</h2><p>Nach der Registrierung wird dein Zugang geprüft und freigeschaltet. Vorname und Name dienen nur der Freigabe und sind für andere Familien nicht sichtbar.</p>' +
         '<div class="gt-form">' + field('gt-vn', 'Vorname', 'text', 'given-name', ' maxlength="60"') + field('gt-nn', 'Name', 'text', 'family-name', ' maxlength="60"') +
         field('gt-mail', 'E-Mail', 'email', 'username', ' inputmode="email"') + field('gt-pw', 'Passwort (mind. 10 Zeichen)', 'password', 'new-password', ' minlength="10"') + '</div>' +
+        '<label class="gt-chk"><input type="checkbox" id="gt-nw"><span>Ich bestätige: Das Login gilt nur für unsere Familie und wird nicht an Dritte weitergegeben.</span></label>' +
         '<button class="gt-b1" id="gt-up">Registrieren</button><button class="gt-b2" id="gt-tolog">Zurück zur Anmeldung</button>';
     } else if (st === 'wartend'){
       h += '<h2 id="gt-h">Registrierung eingegangen</h2><p>Angemeldet als <b>' + mail + '</b>. Deine Registrierung wird geprüft. Sobald dein Zugang freigeschaltet ist, öffnet sich die APC.</p>' +
@@ -562,6 +658,16 @@
     } else if (st === 'deaktiviert'){
       h += '<h2 id="gt-h">Zugang deaktiviert</h2><p>Der Zugang für <b>' + mail + '</b> ist im Moment deaktiviert. Die Daten auf diesem Gerät bleiben erhalten.</p>' +
         '<button class="gt-b1" id="gt-check">Erneut prüfen</button><button class="gt-b2" id="gt-out">Abmelden</button>';
+    } else if (st === 'voll'){
+      var vm = meta.voll || {};
+      h += '<h2 id="gt-h">Zu viele Geräte</h2><p>Das Login <b>' + mail + '</b> wird schon auf ' + (vm.anzahl || 3) + ' Geräten genutzt. Mehr sind nicht möglich.</p>' +
+        '<p>' + TXT_NW + '</p>' +
+        (devList && devList.length ? '<p class="gt-muted">Ist ein altes Gerät nicht mehr in Gebrauch, kannst du es hier entfernen (einmal in 30 Tagen). Sonst beim Betreiber melden.</p>' + devListHTML() : '<p class="gt-muted">Ein altes Gerät lässt sich im Eltern-Bereich eines anderen Geräts entfernen. Sonst beim Betreiber melden.</p>') +
+        '<button class="gt-b1" id="gt-check">Erneut prüfen</button><button class="gt-b2" id="gt-out">Abmelden</button>';
+    } else if (st === 'weitergabe'){
+      h += '<h2 id="gt-h">Kurz bestätigen</h2><p>' + TXT_NW + '</p>' +
+        '<label class="gt-chk"><input type="checkbox" id="gt-nw"><span>Ich bestätige: Das Login gilt nur für unsere Familie und wird nicht an Dritte weitergegeben.</span></label>' +
+        '<button class="gt-b1" id="gt-nwok">Bestätigen</button><button class="gt-b2" id="gt-out">Abmelden</button>';
     } else if (st === 'choice'){
       h += '<h2 id="gt-h">Welche Daten sollen gelten?</h2><p>Angemeldet als <b>' + mail + '</b>. In der Cloud und auf diesem Gerät gibt es schon Daten.</p>' +
         '<p class="gt-muted">Auf einem zweiten Gerät ist «Cloud übernehmen» richtig.</p>' +
@@ -590,6 +696,7 @@
       var vn = $('gt-vn').value.trim(), nn = $('gt-nn').value.trim();
       if (!vn || !nn){ say('Bitte Vorname und Name eingeben.'); return; }
       var c = mailPw(); if (!c) return;
+      if (!$('gt-nw').checked){ say('Bitte bestätigen, dass das Login nicht an Dritte weitergegeben wird.'); return; }
       run(this, function(){ return signUp(c[0], c[1], vn, nn); }, function(r){
         if (r === 'confirm'){ gMode = 'login'; return 'Registrierung gespeichert. Bitte den Link in der Bestätigungs-Mail öffnen und dich danach hier anmelden.'; } });
     };
@@ -597,11 +704,18 @@
     if ($('gt-tolog')) $('gt-tolog').onclick = function(){ gMode = 'login'; gNote = ''; gate(); };
     if ($('gt-check')) $('gt-check').onclick = function(){ meta.err = ''; run(this, function(){ return cycle(); }, function(){
       return meta.status === 'wartend' ? 'Noch nicht freigeschaltet.' : meta.status === 'deaktiviert' ? 'Der Zugang ist weiterhin deaktiviert.' : ''; }); };
+    if ($('gt-nwok')) $('gt-nwok').onclick = function(){
+      if (!$('gt-nw').checked){ say('Bitte das Kästchen ankreuzen.'); return; }
+      run(this, function(){ return api('/rest/v1/rpc/weitergabe_bestaetigen', { method:'POST', body:{} }).then(function(){ meta.nw = true; saveMeta(); return cycle(); }); }); };
+    if (st === 'voll'){
+      if (!devList && !gBusy) loadDevices().then(function(l){ if (l && l.length) gate(); });
+      bindDevices(gEl, say, function(msg){ gNote = msg; devCheck = 0; cycle().then(function(){ gate(); }); });
+    }
     if ($('gt-cloud')) $('gt-cloud').onclick = function(){ if (confirm(TXT_CLOUD)) run(this, useCloud); };
     if ($('gt-dev')) $('gt-dev').onclick = function(){ if (confirm(TXT_DEV)) run(this, useDevice); };
     if ($('gt-out')) $('gt-out').onclick = function(){ if (confirm(TXT_OUT)){ gMode = 'login'; gNote = ''; signOut(); } };
   }
-  function mount(el){ box = el; if (!box) return; box.classList.add('sync-box'); paint(); }
+  function mount(el){ box = el; if (!box) return; box.classList.add('sync-box'); paint(); if (linked()) loadDevices().then(paint); }
   var st = document.createElement('style');
   // Hohe Spezifität, weil die App alle Eingabefelder in den Eltern-Boxen als kleine Häkchen gestaltet (.pbox input)
   st.textContent = '.pbox .sync-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}' +
@@ -633,6 +747,13 @@
     '.gt-pn button:disabled{opacity:.6}' +
     '.gt-b1{background:var(--ice,#7FD4FF);color:var(--on-ice,#061220)}' +
     '.gt-b2{background:transparent;color:var(--text,#ECF1F8);box-shadow:inset 0 0 0 1.5px var(--line,#25334E)}' +
+    '.gt-chk{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;color:var(--text,#ECF1F8);cursor:pointer}' +
+    '.gt-chk input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--ice,#7FD4FF)}' +
+    '.sy-devbox{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line,#25334E);padding-top:12px}.sy-devbox p{margin:0}.sy-devn{font-weight:700}' +
+    '.sy-devs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}' +
+    '.sy-devs li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel-2,#16223A)}' +
+    '.sy-devs li small{display:block;color:var(--muted,#8697B3);font-size:.85rem}.sy-me{font-size:.75rem;font-weight:700;color:var(--ice,#7FD4FF);text-transform:uppercase;letter-spacing:.06em;margin-left:6px}' +
+    '.gt-pn .sy-devs button{min-height:40px;padding:0 14px;background:transparent;color:var(--text,#ECF1F8);box-shadow:inset 0 0 0 1.5px var(--line,#25334E);font-size:14px}' +
     '.gt-err{color:var(--red,#FF4458)!important}#gt-msg{color:var(--ice,#7FD4FF)}#gt-msg:empty{display:none}';
   (document.head || document.documentElement).appendChild(st);
 
@@ -650,5 +771,5 @@
   window.addEventListener('online', badge);
   try { new MutationObserver(function(){ if (window.APC_screen === 'parents' && !document.getElementById('sy-banner')) banner(); })
     .observe(document.documentElement, { childList:true, subtree:true }); } catch(e){}
-  window.APCSync = { mount:mount, sync:cycle, screen:screen, status:function(){ return { enabled:enabled, logged:logged(), status:meta.status || '', linked:linked(), dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
+  window.APCSync = { mount:mount, sync:cycle, screen:screen, status:function(){ return { enabled:enabled, logged:logged(), status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
 })();

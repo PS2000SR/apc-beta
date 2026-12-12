@@ -1,6 +1,6 @@
 /* APC Anleitung (APC 2.84): Text auf Deutsch; Übersetzungen in lang/xx-anleitung.js (deutscher Text = Schlüssel). Vorlage: Dokument «APC – Bedienungsanleitung». */
 window.APC_MANUAL = {
- "stand": "11.12.2026",
+ "stand": "12.12.2026",
  "kap": [
   {
    "t": "Einstieg",
@@ -88,6 +88,7 @@ window.APC_MANUAL = {
    "t": "Daten, Sicherung und Updates",
    "z": [
     "- **Cloud-Abgleich:** läuft automatisch mit dem Familien-Login. Eigene Bilder und die Sprache bleiben auf dem Gerät.",
+    "- **Geräte:** Ein Familien-Login funktioniert auf höchstens 3 Geräten. Die Liste steht im Eltern-Bereich unter «Cloud-Abgleich»; ein altes Gerät lässt sich dort einmal in 30 Tagen entfernen.",
     "- **Sicherung:** Der Cloud-Abgleich ist keine Sicherung. Ab und zu «Sicherung erstellen» und die Datei aufbewahren.",
     "- **Updates:** kommen automatisch. Erscheint die neue Version nicht, die App ganz schliessen und neu öffnen."
    ]
@@ -99,7 +100,9 @@ window.APC_MANUAL = {
     "- **Club-Termin ohne Zeichen:** noch nicht bestätigt; im Eltern-Bereich erledigen.",
     "- **Glücksrad fehlt:** Es erscheint nur am Sonntag, einmal pro Woche.",
     "- **App bleibt gesperrt:** Der Zugang ist noch nicht freigeschaltet.",
-    "- **Daten fehlen auf einem Gerät:** mit demselben Familien-Login anmelden und kurz warten."
+    "- **Daten fehlen auf einem Gerät:** mit demselben Familien-Login anmelden und kurz warten.",
+    "- **Darf ich das Login weitergeben?** Nein. Ein Login gilt nur für die eigene Familie und darf nicht an Dritte weitergegeben werden. Andere Familien registrieren sich selbst.",
+    "- **«Zu viele Geräte»:** Das Login wird schon auf 3 Geräten genutzt. Ein altes Gerät im Eltern-Bereich eines anderen Geräts entfernen (einmal in 30 Tagen) oder beim Betreiber melden. Auch eine neu installierte App zählt als neues Gerät."
    ]
   }
  ]
