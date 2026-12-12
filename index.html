@@ -1606,9 +1606,12 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.02';
+const APP_VERSION = '3.03';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.03', date:'12.12.2026',
+    neu:[],
+    fix:['Sicherheit: Der Offline-Speicher legt keine Antworten der Datenbank mehr ab (nur noch die Dateien der App). Beim Update wird der alte Speicher gelöscht.', 'Name des Spielers ohne HTML-Zeichen; beschädigter alter Wochenplan-Block verhindert den Start nicht mehr; Englisch: Geräte einer Mission im Mission Center übersetzt.'] },
   { v:'3.02', date:'12.12.2026',
     neu:[],
     fix:['Eltern-Bereich: Testmodus und «Fortschritt zurücksetzen» gibt es nur noch in der Beta (Kasten «Testen (nur Beta)»), in der richtigen App nicht mehr.'] },
@@ -1815,15 +1818,17 @@ const CHANGELOG = [
 ];
 const APP_LABEL = 'APC ' + APP_VERSION + (/\/apc-beta\//.test(location.pathname) ? ' Beta' : '');
 { const b = document.querySelector('.brand b'), t = b && [...b.childNodes].find(n => n.nodeType === 3); if (t) t.nodeValue = 'APC ' + APP_VERSION; }   // Nummer im Kopf immer aus APP_VERSION
+function cleanName(v){ return String(v || '').replace(/[<>&"'`]/g, '').trim().slice(0, 20); }
 const PROFILE = (() => {   // Name wird nur lokal auf dem Gerät gespeichert, nicht im Code
   let n = ''; try { n = localStorage.getItem('apc.name') || ''; } catch(e){}
-  if (!n){ n = ((window.prompt && prompt('Wie heisst du? (Name für die App)')) || '').trim().slice(0, 20) || 'Champ';
+  n = cleanName(n);   // APC 3.03: keine HTML-Zeichen im Namen
+  if (!n){ n = cleanName((window.prompt && prompt('Wie heisst du? (Name für die App)')) || '') || 'Champ';
     try { localStorage.setItem('apc.name', n); } catch(e){} }
   return { name:n };
 })();
 document.addEventListener('click', e => {   // Name ändern: auf den Namen der Profikarte tippen
   if (!e.target.closest || !e.target.closest('.pc-name')) return;
-  const n = ((prompt('Neuer Name:', PROFILE.name)) || '').trim().slice(0, 20); if (!n) return;
+  const n = cleanName(prompt('Neuer Name:', PROFILE.name)); if (!n) return;
   try { localStorage.setItem('apc.name', n); } catch(e){} location.reload();
 });
 
@@ -4059,7 +4064,8 @@ if (!progress.clubSince){ progress.clubSince = ymd(new Date()); saveProgress(); 
   const now = new Date(), since = ymdDate(progress.clubSince), start = addDays(since < now ? since : now, -14), end = addDays(monOf(addDays(now, 14)), 6);
   for (let d = start; d <= end; d = addDays(d, 1)) dayEntry(d);
   const old = store.get('apc.planx.v1', null);
-  if (old){ Object.entries(old).forEach(([k, x]) => { const e = dayEntry(ymdDate(k)); CLUB_KEYS.forEach(c => { if (x[c] !== undefined) e[c] = x[c]; }); if (x.note) e.note = x.note; e.edited = true; });
+  if (old){ Object.entries(old).forEach(([k, x]) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !x || typeof x !== 'object' || isNaN(ymdDate(k))) return;   // APC 3.03: ungültige Einträge überspringen
+    const e = dayEntry(ymdDate(k)); CLUB_KEYS.forEach(c => { if (x[c] !== undefined) e[c] = x[c]; }); if (x.note) e.note = x.note; e.edited = true; });
     try { localStorage.removeItem('apc.planx.v1'); } catch(e){} }
   saveDays();
 })();
@@ -5017,7 +5023,7 @@ function missionCard(m, opt){
         <li><b>+${m.completionXP}</b> XP</li>
         <li><b>${done}×</b> geschafft</li>
       </ul>
-      ${m.equipment.length ? `<p class="equip-line"><b>Equipment</b> ${m.equipment.join(' · ')}</p>` : ''}
+      ${m.equipment.length ? `<p class="equip-line"><b>Equipment</b> ${m.equipment.map(x => APC_t(x)).join(' · ')}</p>` : ''}
       <button class="btn ${opt.primary ? 'btn-primary' : 'btn-ghost'}" data-open="${m.id}">${opt.cta || 'Mission öffnen'} <span class="arrow" aria-hidden="true"></span></button>
     </div>
   </article>`;
@@ -5520,7 +5526,7 @@ function renderCenter(){
           <h2>${m.title}</h2>
           <div class="mc2-chips"><span>${fmtMin(buildTimeline(m).total)} Min</span><span class="${m.load}">Belastung ${LOADNAME[m.load] || m.load}</span><span class="xp">+${m.completionXP} XP</span>${questDone ? '' : '<span class="xp">Quest +25</span>'}</div>
           <p class="mc2-why">${r.why}</p>
-          ${m.equipment.length ? `<p class="equip-line"><b>Equipment</b> ${m.equipment.join(' · ')}</p>` : ''}
+          ${m.equipment.length ? `<p class="equip-line"><b>Equipment</b> ${m.equipment.map(x => APC_t(x)).join(' · ')}</p>` : ''}
           ${r.none ? `<p class="gear-warn">${gearWarn(m)}. Unter Trainings lassen sich die verfügbaren Geräte anpassen.</p>` : ''}
           <div class="mc2-act">${r.none ? '' : `<button class="btn btn-primary" data-open="${m.id}">Los geht's <span class="arrow" aria-hidden="true"></span></button>`}
             <button class="mc2-link" id="mc2-other">Anderes Training wählen</button></div>
