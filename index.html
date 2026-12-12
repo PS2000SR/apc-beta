@@ -1595,9 +1595,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.84';
+const APP_VERSION = '2.85';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.85', date:'12.12.2026',
+    neu:[],
+    fix:['Englisch: Körperstellen im Schmerz-Dialog (z. B. «Left hip / groin») und in den Fragen danach werden jetzt übersetzt.'] },
   { v:'2.84', date:'11.12.2026',
     neu:['Anleitung in der App: Knopf «Anleitung» im Eltern-Bereich mit Inhaltsverzeichnis und aufklappbaren Kapiteln, offline und in der Sprache des Geräts. Beim allerersten Start wird sie einmal angeboten.'],
     fix:[] },
@@ -5162,10 +5165,11 @@ function painInfo(key){
 }
 function painPhrase(key, cap){
   const a = painInfo(key); if (a.g === 'x') return cap ? 'Etwas' : 'etwas';
+  if (window.APC_LANG === 'en'){ const t = APC_t(a.label); return (cap ? 'Your ' : 'your ') + t[0].toLowerCase() + t.slice(1); }   // APC 2.85: englisch «your left hip / groin»
   const art = a.g === 'f' ? 'Deine' : 'Dein';
   return (cap ? art : art.toLowerCase()) + ' ' + (a.sideW ? a.sideW + ' ' : '') + a.noun;
 }
-const painListText = keys => keys.map(k => painInfo(k).label).join(', ');
+const painListText = keys => keys.map(k => APC_t(painInfo(k).label)).join(', ');   // APC 2.85: jede Stelle einzeln übersetzen
 const dayOf = t => new Date(t).toDateString();
 const painList = () => progress.pain || (progress.pain = []);
 function addPain(area, level, src){
@@ -5254,7 +5258,7 @@ function feedbackFlow(o){
     if (st === 'pain'){ h = head('Tut dir etwas weh?'); body = `<div class="fbk-opts" style="--n:2">${opt('no', 'Nein, alles gut', 'ok')}${opt('yes', 'Ja, etwas tut weh', 'bad')}</div>`; }
     if (st === 'area'){ h = head('Wo tut es weh?', 'Tippe auf die Stelle. Mehrere sind möglich.');
       body = `<div class="fbk-body">${bodySVG(res.sel)}<div class="fbk-side">
-        <div class="pchips">${res.sel.filter(k => k !== 'ruecken').map(k => `<button class="pchip" data-tg="${k}">${painInfo(k).label} ×</button>`).join('') || '<span class="muted">Noch nichts ausgewählt</span>'}</div>
+        <div class="pchips">${res.sel.filter(k => k !== 'ruecken').map(k => `<button class="pchip" data-tg="${k}">${painInfo(k).label} <span aria-hidden="true">×</span></button>`).join('') || '<span class="muted">Noch nichts ausgewählt</span>'}</div>
         <button class="fbk-o pback${res.sel.includes('ruecken') ? ' on bad' : ''}" data-tg="ruecken">Rücken</button>
         <button class="btn btn-primary" data-next${res.sel.length ? '' : ' disabled'}>Weiter</button></div></div>`; }
     if (st === 'level'){ h = head(res.sel.length > 1 ? 'Wie stark tut es weh?' : `Wie stark tut ${painPhrase(res.sel[0], false)} weh?`, res.sel.length > 1 ? 'Für jede Stelle einzeln.' : '');
