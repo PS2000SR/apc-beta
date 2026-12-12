@@ -80,6 +80,7 @@ body.training #bg::after{background:var(--veil-train)}
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px));
   padding-block:10px 14px;
+  padding-top:calc(env(safe-area-inset-top, 0px) + 10px);   /* Kopfzeile unter der Statusleiste (iPadOS 26 macht Inhalt darunter unscharf) */
 }
 main{flex:1;min-height:0;display:flex}
 
