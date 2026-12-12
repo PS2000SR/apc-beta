@@ -1681,6 +1681,48 @@ html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba
 .sl-x{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 0 0 4px}
 .sl-addn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sl-addn input{max-width:180px}
 @media (max-width:620px){.amp-kpis{grid-template-columns:1fr}.akku-why{padding-left:16px}.sl-dates{grid-template-columns:1fr}}
+/* APC 3.51: Mission Center auf dem iPad kompakter, damit der Wochenplan sichtbar wird */
+.mc2-akrow{display:flex;gap:12px;align-items:flex-start}
+.mc2-akrow .akku{flex:1 1 auto;margin:0;min-width:0}
+.mc2-akrow .mc2-sleep{margin:0;flex:0 0 auto}
+.mc2-akrow:empty{display:none}
+@media (min-width:621px){
+  .mc2-main{gap:12px}
+  .mc2-coach .mc2-bubble{padding:10px 22px;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:14px;row-gap:2px}
+  #screen-center .inner{gap:12px}
+  #screen-center .mc2-week .cab-head{margin-bottom:6px}
+  #screen-center .mc2-week h3{font-size:1.5rem}
+  .mc2-act .btn{min-height:46px;padding-block:0}
+  .mc2-side{gap:10px}
+  .mc2-box{padding:12px 16px;gap:6px;border-radius:18px}
+  .mc2-goal svg{width:80px;height:80px}
+  .mc2-goal p{font-size:.92rem}
+  .mc2-testdue{padding:11px 16px;font-size:1.2rem}
+  .mc2-bubble h1{font-size:clamp(1.5rem,2.7vw,1.95rem)}
+  .akku summary{padding:8px 14px;gap:12px}
+  .akku-bat{width:44px;height:22px}.akku-bat::after{top:5px;height:7px}
+  .akku-t b{font-size:1.15rem}.akku-t span{font-size:.9rem}
+  .akku-why{padding:0 14px 10px 70px}
+  .mc2-akrow .mc2-sleep{min-height:52px;max-width:200px;line-height:1.2}
+  .mc2-feels{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .mc2-feel{min-height:54px;flex-direction:row;gap:7px;font-size:1.12rem;line-height:1.05;padding:6px 8px;border-radius:14px;text-align:left}
+  .mc2-feel svg{width:22px;height:22px;flex:none}
+  .mc2-feel:last-child:nth-child(odd){grid-column:auto}
+  .mc2-rec{padding:14px 22px;gap:14px;grid-template-columns:minmax(0,1fr) 150px}
+  .mc2-rec-txt{gap:6px}
+  .mc2-rec h2{font-size:clamp(2rem,3.6vw,2.6rem)}
+  .mc2-chips span{padding:3px 10px}
+  .mc2-art .demo{width:150px}
+  .mc2-why{font-size:1.02rem}
+  .mc2-act{margin-top:2px}
+}
+@media (min-width:621px) and (max-width:900px){   /* iPad hochkant: Wochenplan direkt nach dem Training, rechte Spalte danach */
+  #screen-center .mc2{display:contents}
+  #screen-center .mc2-main{order:1;width:100%}
+  #screen-center .mc2 ~ *{order:2}
+  #screen-center .mc2-side{order:3;width:100%}
+}
+@media (max-width:620px){.mc2-akrow{flex-direction:column;align-items:stretch}.mc2-akrow .mc2-sleep{width:100%}}
 /* APC 3.4: Missions-Mixer */
 .mx-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .mx-ch{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--panel-2);border:1.5px solid var(--line);border-radius:16px;padding:14px;color:var(--text);font:inherit;cursor:pointer;min-height:130px}
@@ -1841,9 +1883,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.5';
+const APP_VERSION = '3.51';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.51', date:'13.12.2026',
+    neu:[],
+    fix:['Mission Center auf dem iPad kompakter: Akku und «Kurz / schlecht geschlafen» in einer Zeile, flachere Befinden-Knöpfe, kleinere Abstände und Kästen rechts – der Wochenplan ist ohne Scrollen sichtbar. Hochkant steht der Wochenplan direkt unter dem Training.'] },
   { v:'3.5', date:'12.12.2026',
     neu:['Belastungsampel: Die App rechnet die Belastung aus Dauer × Anstrengung – ohne neue Pflicht-Eingaben, mit Standardwerten für Club-Trainings, Matches (60 Min), Turniere (45 Min pro Spiel), Zusatztrainings, Camps und APC-Missionen. Verglichen werden die letzten 7 Tage mit dem Schnitt der letzten 4 Wochen.', 'Für den Spieler: Akku im Mission Center («Akku voll», «Akku halb», «Heute Akku laden»); die Empfehlung, der Mixer und das Briefing harter Missionen passen sich an.', 'Anstrengung anpassen: Unter Trainings und im Eltern-Bereich lässt sich die Anstrengung jeder Einheit der letzten 7 Tage von Hand ändern, z. B. ein lockeres oder ein «Hammer»-Match.', 'Wenig Schlaf: Knopf «Kurz / schlecht geschlafen» im Mission Center; Eltern legen Phasen mit wenig Schlaf (Turnier, Reise, Prüfungen, krank) an.', 'Eltern-Bereich → Gesundheit: Ampel mit Wert, Gründen und Kennzahlen; bei Rot einmal pro Tag eine Meldung.'],
     fix:[] },
@@ -5898,7 +5943,7 @@ function renderCenter(){
     mainHTML = `
       <div class="mc2-coach"><div class="mc2-bubble"><small>Coach</small><h1>Stark, ${PROFILE.name}! Heute ist erledigt.</h1></div></div>
       ${dayContextHTML()}
-      ${akkuHTML()}${sleepTogHTML()}
+      <div class="mc2-akrow">${akkuHTML()}${sleepTogHTML()}</div>
       <article class="mc2-rec done">
         <div class="mc2-rec-txt">
           <p class="eyebrow" style="color:var(--ok)">Heute geschafft · ${today.m.label}</p>
@@ -5922,12 +5967,11 @@ function renderCenter(){
     mainHTML = `
       <div class="mc2-coach"><div class="mc2-bubble"><small>Coach · ${DAYS[(new Date().getDay() + 6) % 7][1]}</small><h1>${hello} ${PROFILE.name}! Wie fühlst du dich heute?</h1></div></div>
       ${dayContextHTML()}
-      ${akkuHTML()}
+      <div class="mc2-akrow">${akkuHTML()}${sleepTogHTML()}</div>
       ${ps.mode === 'nachfragen' ? painFollowHTML(ps) : ''}
       <div class="mc2-feels" role="group" aria-label="Wie fühlst du dich?">
         ${FEELS.map(f => `<button class="mc2-feel" data-feel="${f.id}" aria-pressed="${f.id === feel}">${ICO(f.icon)}<span>${f.label}</span></button>`).join('')}
       </div>
-      ${sleepTogHTML()}
       <article class="mc2-rec">
         <div class="mc2-rec-txt">
           <p class="eyebrow red">Dein Training heute · ${m.label}</p>
