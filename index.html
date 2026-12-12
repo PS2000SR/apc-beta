@@ -1622,6 +1622,65 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
 html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba(255,255,255,.85)}
 
 
+/* APC 3.5: Belastungsampel */
+.akku{border:1.5px solid var(--line);border-radius:16px;background:var(--panel);margin:10px 0 0}
+.akku summary{list-style:none;display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer}
+.akku summary::-webkit-details-marker{display:none}
+.akku-bat{flex:none;width:52px;height:26px;border:2.5px solid currentColor;border-radius:6px;position:relative;padding:2px;color:var(--text)}
+.akku-bat::after{content:"";position:absolute;right:-7px;top:7px;width:4px;height:8px;background:currentColor;border-radius:0 2px 2px 0}
+.akku-bat i{display:block;height:100%;border-radius:3px}
+.akku-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.akku-t b{font:800 1.35rem var(--f-display);text-transform:uppercase;letter-spacing:.03em}
+.akku-t span{font-size:.95rem}
+.akku-more{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--muted);font-weight:700}
+.akku-why{padding:0 16px 12px 82px}.akku-why ul{margin:4px 0 0;padding-left:18px}
+.akku-g{border-color:color-mix(in srgb,var(--ok) 60%,transparent);background:color-mix(in srgb,var(--ok) 8%,var(--panel))}.akku-g b{color:var(--ok)}.akku-g .akku-bat i{background:var(--ok)}
+.akku-y{border-color:color-mix(in srgb,var(--gold) 60%,transparent);background:color-mix(in srgb,var(--gold) 8%,var(--panel))}.akku-y b{color:var(--gold)}.akku-y .akku-bat i{background:var(--gold)}
+.akku-r{border-color:color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 8%,var(--panel))}.akku-r b{color:var(--red)}.akku-r .akku-bat i{background:var(--red)}
+.mc2-sleep{margin-top:10px;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--text);font:600 .95rem var(--f-body);cursor:pointer}
+.mc2-sleep[aria-pressed="true"]{border-color:var(--ice);color:var(--ice);background:color-mix(in srgb,var(--ice) 14%,var(--panel))}
+.amp-brief{margin:8px 0 0;padding:10px 12px;border-radius:10px;border-left:4px solid var(--gold);background:color-mix(in srgb,var(--gold) 9%,transparent);font-size:.95rem}
+.amp-brief.amp-r{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
+.amp-row{display:flex;gap:16px;align-items:flex-start}
+.amp-lights{flex:none;display:flex;flex-direction:column;gap:5px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--panel-2)}
+.amp-lights.row{flex-direction:row}
+.amp-lights i{width:20px;height:20px;border-radius:50%;opacity:.2}
+.amp-lights .r{background:var(--red)}.amp-lights .y{background:var(--gold)}.amp-lights .g{background:var(--ok)}
+.amp-lights i.on{opacity:1;box-shadow:0 0 12px currentColor}
+.amp-main{flex:1;min-width:0}
+.amp-st{margin:0;font:700 .8rem var(--f-display);letter-spacing:.14em;text-transform:uppercase}
+.amp-st.amp-g{color:var(--ok)}.amp-st.amp-y{color:var(--gold)}.amp-st.amp-r{color:var(--red)}
+.amp-val{margin:2px 0}.amp-val b{font:800 2.1rem var(--f-display)}
+.amp-why{margin:4px 0 0;padding-left:18px}
+.amp-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.amp-kpis div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel-2)}
+.amp-kpis small{display:block;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+.amp-kpis b{font:800 1.3rem var(--f-display)}
+.amp-alert{width:100%;max-width:880px;align-self:center;display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--red) 55%,transparent);background:color-mix(in srgb,var(--red) 8%,var(--panel))}
+.amp-alert>div:nth-child(2){flex:1;min-width:200px}.amp-alert b{color:var(--red);font:800 1.15rem var(--f-display);text-transform:uppercase}.amp-alert p{margin:2px 0 0}
+.ld-wrap{width:100%}
+.ld-box{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0}
+.ld-box summary{cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ld-box>.pnote,.ld-box>.ld-list,.ld-box>p.muted{margin:0 14px 12px}
+.ld-list{display:flex;flex-direction:column;gap:6px}
+.ld-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.ld-row.open{border-color:var(--ice)}
+.ld-txt b{display:block}.ld-txt .muted{font-size:.85rem}
+.ld-btn{border:0;background:none;padding:0;cursor:pointer}
+.ld-chip{display:inline-block;border:1.5px solid var(--c);color:var(--c);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.85rem;white-space:nowrap}
+.ld-pick{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.ld-opts{display:flex;gap:6px;flex-wrap:wrap}
+.ld-opt{min-height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;cursor:pointer;box-shadow:inset 4px 0 0 var(--c,transparent)}
+.ld-opt[aria-pressed="true"]{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+.ld-opt.rs{box-shadow:none;color:var(--muted)}
+.sl-form{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--ice);border-radius:12px}
+.sl-dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sl-dates label,.sl-form>label{display:flex;flex-direction:column;gap:4px}
+.sl-list{display:flex;flex-direction:column;gap:6px}
+.sl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.sl-row b{display:block}.sl-row .muted{font-size:.85rem}.sl-acts{display:flex;gap:6px}
+.sl-x{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 0 0 4px}
+.sl-addn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sl-addn input{max-width:180px}
+@media (max-width:620px){.amp-kpis{grid-template-columns:1fr}.akku-why{padding-left:16px}.sl-dates{grid-template-columns:1fr}}
 /* APC 3.4: Missions-Mixer */
 .mx-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .mx-ch{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--panel-2);border:1.5px solid var(--line);border-radius:16px;padding:14px;color:var(--text);font:inherit;cursor:pointer;min-height:130px}
@@ -1782,9 +1841,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.4';
+const APP_VERSION = '3.5';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.5', date:'12.12.2026',
+    neu:['Belastungsampel: Die App rechnet die Belastung aus Dauer × Anstrengung – ohne neue Pflicht-Eingaben, mit Standardwerten für Club-Trainings, Matches (60 Min), Turniere (45 Min pro Spiel), Zusatztrainings, Camps und APC-Missionen. Verglichen werden die letzten 7 Tage mit dem Schnitt der letzten 4 Wochen.', 'Für den Spieler: Akku im Mission Center («Akku voll», «Akku halb», «Heute Akku laden»); die Empfehlung, der Mixer und das Briefing harter Missionen passen sich an.', 'Anstrengung anpassen: Unter Trainings und im Eltern-Bereich lässt sich die Anstrengung jeder Einheit der letzten 7 Tage von Hand ändern, z. B. ein lockeres oder ein «Hammer»-Match.', 'Wenig Schlaf: Knopf «Kurz / schlecht geschlafen» im Mission Center; Eltern legen Phasen mit wenig Schlaf (Turnier, Reise, Prüfungen, krank) an.', 'Eltern-Bereich → Gesundheit: Ampel mit Wert, Gründen und Kennzahlen; bei Rot einmal pro Tag eine Meldung.'],
+    fix:[] },
   { v:'3.4', date:'12.12.2026',
     neu:['Missions-Mixer: «Neue Mission» → «Mixer». Vier Fragen (was trainieren, wie lange, wie hart, wo) – die App stellt eine passende, sichere Mission zusammen. «Neu mischen», «Vorheriger» und einzelne Übungen neu ziehen; «Übernehmen» oder «Anpassen» im Editor.', 'Animations-Vorschau (▶) für jede Übung im Editor, in der Übungsauswahl, im Briefing und im Mixer.'],
     fix:[] },
@@ -3458,7 +3520,7 @@ function mixRerollOne(idx){
 }
 function openMixer(opts){
   const back = opts.back || (() => openMissions());
-  MIX = { a:{ f:['Schnelligkeit', 'Kraft'], dur:35, load:'mittel', ort:'garage', mode:opts.mode || 'athlet' }, cur:null, prev:[], step:0, back, nameEdited:false };
+  MIX = { a:{ f:['Schnelligkeit', 'Kraft'], dur:35, load:mixLoadDefault(), ort:'garage', mode:opts.mode || 'athlet' }, cur:null, prev:[], step:0, back, nameEdited:false };
   MIX.cur = mixGenerate(MIX.a);
   mixRender(); show('editor'); $('screen-editor').scrollTop = 0;
 }
@@ -3467,7 +3529,7 @@ function mixQuestionsHTML(only){
   const A = MIX.a, q = (n, html) => (only === undefined || only === n) ? html : '';
   return q(0, `<div class="mx-q"><p class="mx-qh">1 · ${APC_t('Was trainieren?')} <small>${APC_t('1 bis 2 wählen')}</small></p><div class="cu-seg wrap">${MIX_SKILLS.map(f => `<button type="button" data-mxf="${f}" aria-pressed="${A.f.includes(f)}">${f}</button>`).join('')}</div></div>`)
     + q(1, `<div class="mx-q"><p class="mx-qh">2 · ${APC_t('Wie lange?')} <b class="mx-dur">${A.dur} Min</b></p><input type="range" id="mx-dur" min="20" max="60" step="5" value="${A.dur}" aria-label="Dauer in Minuten"><div class="mx-ticks"><span>20</span><span>30</span><span>40</span><span>50</span><span>60 Min</span></div></div>`)
-    + q(2, `<div class="mx-q"><p class="mx-qh">3 · ${APC_t('Wie hart?')}</p><div class="cu-seg wrap">${MIX_LOADS.map(([k, t, s]) => `<button type="button" data-mxl="${k}" aria-pressed="${A.load === k}">${t} · <span>${s}</span></button>`).join('')}</div></div>`)
+    + q(2, `<div class="mx-q"><p class="mx-qh">3 · ${APC_t('Wie hart?')}</p><div class="cu-seg wrap">${MIX_LOADS.map(([k, t, s]) => `<button type="button" data-mxl="${k}" aria-pressed="${A.load === k}">${t} · <span>${s}</span></button>`).join('')}</div>${mixAmpHint()}</div>`)
     + q(3, `<div class="mx-q"><p class="mx-qh">4 · ${APC_t('Wo?')}</p><div class="cu-seg wrap">${MIX_ORT.map(([k, t]) => `<button type="button" data-mxo="${k}" aria-pressed="${A.ort === k}">${t}</button>`).join('')}</div></div>`)
     + (only === undefined || only === 3 ? `<p class="pnote mx-gear"><span>Geräte: aus «Trainings-Equipment»</span> – ${GEAR_ALL.filter(([k]) => hasGear(k)).length} / ${GEAR_ALL.length}. <span>Übungen mit fehlenden Geräten werden nicht gewählt.</span></p>` : '');
 }
@@ -5197,6 +5259,7 @@ function openMissions(){
     <p class="muted">${SETS.length} Übungssets für eine starke athletische Grundlage, angepasst für 11 bis 13 Jahre. Neben dem Eistraining 2 bis 3 Sets pro Woche, nicht zwei Sets mit hoher Belastung an aufeinanderfolgenden Tagen.</p>
     <p class="muted">Öffne ein Set, um es im Briefing per Tipp auf einen Wochentag in den Wochenplan zu übernehmen.</p>
     ${gearHTML()}
+    <div class="ld-wrap" id="ld-wrap">${loadEditHTML()}</div>
     ${custTrainingsHTML(t)}
     <div class="lib-grid">${tiles}</div>
     <button class="btn btn-primary" id="btn-ms-back2"><span class="arrow back" aria-hidden="true"></span> Zurück zum Mission Center</button>
@@ -5205,6 +5268,7 @@ function openMissions(){
   bindMissionButtons($('screen-missions'));
   bindCustTrainings();
   bindGear();
+  { const w = $('ld-wrap'), redraw = () => { w.innerHTML = loadEditHTML(); bindLoadEdit(w, redraw); }; bindLoadEdit(w, redraw); }
   const back = () => { renderCenter(); show('center'); };
   $('btn-ms-back').onclick = back; $('btn-ms-back2').onclick = back;
   show('missions');
@@ -5493,6 +5557,207 @@ document.addEventListener('click', e => {
   progress.painPause = null; progress.painOk = new Date().toISOString(); saveProgress(); renderParents();
 });
 const feelStore = () => { const f = store.get('apc.feel.v1', null); return f && f.day === new Date().toDateString() ? f.id : null; };
+/* ---- Belastungsampel (APC 3.5) ----
+   Belastungspunkte = Minuten × Anstrengung (Locker 2 · Leicht 4 · Mittel 6 · Streng 8 · Hammer 10). Keine Pflicht-Eingaben:
+   Standardwerte – Club On-/Off-Ice Mittel (Dauer aus den Stunden-Einstellungen, ohne Angabe 60 / 45 Min), Match Streng 60 Min,
+   Turnier Streng 45 Min pro Spiel (Club-Turniertag 2 Spiele; externes Turnier: erfasste Spiele, sonst 2 pro Tag), Zusatztraining und Camps Mittel,
+   APC-Mission: Feedback nach der Mission, ohne Feedback nach Set (niedrig 4 · mittel 6 · hoch 8).
+   Von Hand angepasst (letzte 7 Tage, Spieler und Eltern): apc.load.v1 { Schlüssel: 1–5 }.
+   Wenig Schlaf (freiwillig): apc.sleep.v1 { 'n|JJJJ-MM-TT':1 (kurze Nacht), 'p|<id>':{ name, art, from, to } (Phase; to leer = läuft) }.
+   Befinden-Verlauf: apc.feelh.v1 { 'JJJJ-MM-TT': id } (30 Tage), für «2× müde in 3 Tagen».
+   Ampel: Verhältnis = Punkte der letzten 7 Tage ÷ Wochenschnitt der letzten 28 Tage (erst ab 21 Tagen Daten); bis 1,3 grün, bis 1,5 gelb, darüber rot.
+   Warnzeichen: Schmerzen gemeldet · 2× «Etwas müde» in 3 Tagen · 2× «Hammer» hintereinander · 2 kurze Nächte in 7 Tagen ·
+   Phase mit wenig Schlaf (wirkt nach dem Ende 2 Tage nach). 1 Warnzeichen = mindestens gelb, 2 = rot.
+   Spieler: Akku (voll / halb / laden), Empfehlung und Mixer passen sich an; harte Missionen bleiben mit Hinweis möglich. */
+const LOAD_KEY = 'apc.load.v1', SLEEP_KEY = 'apc.sleep.v1', FEELH_KEY = 'apc.feelh.v1', AMP_SEEN = 'apc.xseen.ampel';
+const loadOv = store.get(LOAD_KEY, {}), sleepStore = store.get(SLEEP_KEY, {}), feelHist = store.get(FEELH_KEY, {});
+let AMP_C = null;
+const ampDirty = () => { AMP_C = null; };
+const saveLoadOv = () => { store.set(LOAD_KEY, loadOv); ampDirty(); };
+const saveSleep = () => { store.set(SLEEP_KEY, sleepStore); ampDirty(); };
+function feelLog(id){ const lim = ymd(addDays(new Date(), -30)); feelHist[ymd(new Date())] = id; Object.keys(feelHist).forEach(k => { if (k < lim) delete feelHist[k]; }); store.set(FEELH_KEY, feelHist); ampDirty(); }
+const LOAD_MATCH = 60, LOAD_GAME = 45, LOAD_TOUR_GAMES = 2, LOAD_EDIT_DAYS = 7;
+const LOAD_SET = { niedrig:2, mittel:3, hoch:4 };
+const ampDM = d => { const p = String(d || '').split('-'); return p.length === 3 ? `${+p[2]}.${+p[1]}.` : ''; };
+const ampNum = v => (Math.round(v * 100) / 100).toFixed(2).replace('.', window.APC_LANG === 'en' ? '.' : ',');
+const ampPts = v => Math.round(v).toLocaleString('de-CH');
+/* Alle Einheiten mit Belastung im Zeitraum (inkl., höchstens bis heute): [{ key, day, t, cat, label, min, def, s, manual, pts }] */
+function loadItems(from, to){
+  const today = ymd(new Date()), end = to < today ? to : today, out = [], inR = d => d >= from && d <= end;
+  const add = (key, day, t, cat, label, min, def, noi) => { if (!(min > 0)) return; const ov = +loadOv[key], man = ov >= 1 && ov <= 5, s = man ? ov : def;
+    out.push({ key, day, t, cat, label, min:Math.round(min), def, s, manual:man, pts:min * s * 2, noi:!!noi }); };
+  const own = id => !!(findM(id) || {}).custom;
+  const setLoad = id => LOAD_SET[(findM(id) || {}).load] || 3;
+  (progress.log || []).forEach(e => { const day = ymd(new Date(e.at)); if (!inR(day)) return;
+    add('apc|' + e.at, day, e.at, 'apc', hrSetTitle(e.mission), e.sec > 0 ? e.sec / 60 : (e.dur || hrPlanMin(e.mission)), e.fb && e.fb.strain >= 1 && e.fb.strain <= 5 ? e.fb.strain : setLoad(e.mission), own(e.mission)); });
+  (progress.partLog || []).forEach(e => { const day = ymd(new Date(e.at)); if (inR(day)) add('part|' + e.at, day, e.at, 'apc', hrSetTitle(e.mission) + ' (abgebrochen)', e.sec / 60, setLoad(e.mission), own(e.mission)); });
+  const L = clubLog();
+  Object.keys(L).forEach(day => { if (!inR(day)) return; const e = L[day];
+    if (e.on && e.on.s === 'done') add(day + '|on', day, day + 'T17:00', 'clubOn', 'Club-Training On-Ice', hrSet.on === null ? 60 : hrSet.on, 3);
+    if (e.off && e.off.s === 'done') add(day + '|off', day, day + 'T17:30', 'clubOff', 'Club-Training Off-Ice', hrSet.off === null ? 45 : hrSet.off, 3);
+    if (e.game && e.game.s === 'done'){ const p = planFor(ymdDate(day)), tour = !!p.tour && !p.match;
+      add(day + '|game', day, day + 'T19:00', 'game', tour ? 'Turnier' : 'Match', tour ? LOAD_GAME * LOAD_TOUR_GAMES : LOAD_MATCH, 4); } });
+  Object.keys(zusatz).forEach(day => { if (inR(day)) (zusatz[day] || []).forEach(z => { if (z.s === 'done') add('zt|' + z.id, day, day + 'T16:00', 'zt', ztArt(z.art), z.min || 0, 3); }); });
+  camps.filter(c => c.booked && c.from && c.to).forEach(c => { const D = campDayList(c), label = `${CAMP_KIND[c.kind]}: ${c.name || ''}`.trim();
+    if (isTour(c)){ const n = tourStat(c.id).n, per = n ? n / Math.max(1, D.length) : LOAD_TOUR_GAMES;
+      D.forEach(day => { if (inR(day)) add('tour|' + c.id + '|' + day, day, day + 'T12:00', 'game', label, per * LOAD_GAME, 4, true); }); return; }
+    D.forEach(day => { if (!inR(day)) return; const x = campDay(c, day); if (x.x) return; add('camp|' + c.id + '|' + day, day, day + 'T10:00', 'camp', label, (x.on || 0) + (x.off || 0), 3, true); }); });
+  return out.sort((a, b) => a.t < b.t ? -1 : a.t > b.t ? 1 : 0);
+}
+const SLEEP_ART = [['reise', 'Turnier / Reise'], ['pruef', 'Prüfungen'], ['krank', 'Krank'], ['andere', 'Anderes']];
+const sleepNights = (from, to) => Object.keys(sleepStore).filter(k => k.indexOf('n|') === 0 && sleepStore[k]).map(k => k.slice(2)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= from && d <= to).sort();
+const SL_D = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '') && !isNaN(ymdDate(v));
+const sleepPhases = () => Object.keys(sleepStore).filter(k => { const p = sleepStore[k]; return k.indexOf('p|') === 0 && p && typeof p === 'object' && SL_D(p.from) && (!p.to || SL_D(p.to)); }).map(k => Object.assign({ id:k.slice(2) }, sleepStore[k], { to:sleepStore[k].to || '' })).sort((a, b) => a.from < b.from ? 1 : -1);
+const phaseUntil = p => p.to ? ymd(addDays(ymdDate(p.to), 2)) : null;   // wirkt 2 Tage nach
+const phaseActive = (p, t) => p.from <= t && (!p.to || t <= phaseUntil(p));
+const sleepToday = () => !!sleepStore['n|' + ymd(new Date())];
+function ampelState(){
+  const now = new Date(), t = ymd(now), day = n => ymd(addDays(now, -n)), sum = L => L.reduce((a, x) => a + x.pts, 0);
+  const I = loadItems(day(120), t), first = I.length ? I[0].day : null;
+  const win = (back) => { const L = I.filter(x => x.day >= day(back + 27) && x.day <= day(back)); return { ac:sum(L.filter(x => x.day >= day(back + 6))), ch:sum(L) / 4 }; };
+  const W = win(0), start = first ? ymd(addDays(ymdDate(first), 21)) : null, ready = !!first && start <= t && W.ch > 0;
+  const ratio = ready ? W.ac / W.ch : null;
+  let low = false;
+  if (ready && ratio < 0.8 && ymd(addDays(ymdDate(first), 28)) <= t){ const P = win(7); low = P.ch > 0 && P.ac / P.ch < 0.8; }
+  const I7 = I.filter(x => x.day >= day(6)), warn = [];
+  if (painState().mode !== 'none') warn.push({ k:'pain', p:'Schmerzen gemeldet', a:'Etwas tut weh' });
+  const tired = [0, 1, 2].filter(n => feelHist[day(n)] === 'tired').length;
+  if (tired >= 2) warn.push({ k:'tired', p:'2× «Etwas müde» in 3 Tagen', a:'Du warst öfter müde' });
+  const l2 = I7.slice(-2); if (l2.length === 2 && l2.every(x => x.s === 5)) warn.push({ k:'hammer', p:'2× «Hammer» hintereinander', a:'Zwei «Hammer»-Einheiten hintereinander' });
+  const N = sleepNights(day(6), t); if (N.length >= 2) warn.push({ k:'nights', p:`${N.length} kurze Nächte in 7 Tagen`, a:'Kurze Nächte' });
+  const ph = sleepPhases().find(p => phaseActive(p, t)); if (ph) warn.push({ k:'phase', p:`Phase mit wenig Schlaf seit ${ampDM(ph.from)}`, a:'Wenig Schlaf' });
+  const lvl = (ratio !== null && ratio > 1.5) || warn.length >= 2 ? 'r' : (ratio !== null && ratio > 1.3) || warn.length ? 'y' : 'g';
+  return { lvl, ratio, acute:W.ac, chronic:W.ch, ready, start, first, warn, low, I7, manual:I7.filter(x => x.manual).length, show:ready || warn.length > 0 };
+}
+const ampel = () => (AMP_C && Date.now() - AMP_C.t < 1500) ? AMP_C.v : (AMP_C = { t:Date.now(), v:ampelState() }).v;
+const AMP_ST = { g:'Grün · alles gut', y:'Gelb · aufpassen', r:'Rot · Erholung nötig' };
+const AMP_REC = { g:'Akku voll – normale Empfehlung, alle Missionen.', y:'Akku halb – Empfehlung mit niedriger oder mittlerer Belastung, Mixer eine Stufe leichter.', r:'Heute Akku laden – Erholung vorgeschlagen; harte Missionen gehen mit Hinweis.' };
+const ampSleepy = A => A.warn.some(w => w.k === 'nights' || w.k === 'phase');
+function akkuHTML(){
+  const A = ampel(); if (!A.show) return '';
+  const T = { g:['Akku voll', 'Bereit für alles – gib Gas!', 90], y:['Akku halb', ampSleepy(A) ? 'Wenig Schlaf – heute etwas ruhiger.' : 'Viel los diese Woche – heute etwas ruhiger.', 50], r:['Heute Akku laden', 'Dein Körper braucht Erholung – so kommst du stärker zurück.', 18] }[A.lvl];
+  const why = [];
+  if (A.ratio !== null && A.ratio > 1.3) why.push('Viel Training in den letzten 7 Tagen');
+  A.warn.forEach(w => why.push(w.a));
+  if (!why.length) why.push('Training und Erholung sind im Gleichgewicht.');
+  return `<details class="akku akku-${A.lvl}"><summary><span class="akku-bat" aria-hidden="true"><i style="width:${T[2]}%"></i></span><span class="akku-t"><b>${T[0]}</b><span>${T[1]}</span></span><span class="akku-more" aria-hidden="true">?</span></summary>
+    <div class="akku-why"><p class="eyebrow">Warum?</p><ul>${why.map(x => `<li>${x}</li>`).join('')}</ul></div></details>`;
+}
+const sleepTogHTML = () => `<button type="button" class="mc2-sleep" id="mc2-sleep" aria-pressed="${sleepToday()}"><span aria-hidden="true">☾</span> <span>Kurz / schlecht geschlafen</span></button>`;
+function bindSleepTog(redraw){ const b = $('mc2-sleep'); if (!b) return; b.onclick = () => { const k = 'n|' + ymd(new Date()); if (sleepStore[k]) delete sleepStore[k]; else sleepStore[k] = 1; saveSleep(); redraw(); }; }
+/* Empfehlung an die Ampel anpassen (Schmerzmodus hat Vorrang) */
+function ampelAdjust(r){
+  const ps = painState(); if (ps.mode === 'schonung' || ps.mode === 'nachfragen' || !r || !r.m) return r;
+  const A = ampel(); if (!A.show || A.lvl === 'g') return r;
+  const AV = MISSIONS.filter(m => !isLocked(m) && !m.addon);
+  if (A.lvl === 'r'){
+    if (RECOVERY_IDS.includes(r.m.id)) return r;
+    const rec = leastDone(AV.filter(m => RECOVERY_IDS.includes(m.id))) || leastDone(AV.filter(m => m.load === 'niedrig'));
+    return rec ? { m:rec, why:'Dein Akku lädt – heute Erholung, damit du stärker zurückkommst. Harte Missionen gehen trotzdem, hör aber auf deinen Körper.' } : r;
+  }
+  if (r.m.load !== 'hoch') return r;
+  const alt = leastDone(AV.filter(m => m.load !== 'hoch' && !RECOVERY_IDS.includes(m.id)));
+  return alt ? { m:alt, why:ampSleepy(A) ? 'Wenig Schlaf – heute eine Stufe ruhiger, damit du frisch bleibst.' : 'Viel los diese Woche – heute eine Stufe ruhiger, damit du stärker zurückkommst.' } : r;
+}
+function ampBriefHTML(m){
+  if (!m || m.load !== 'hoch') return '';
+  const A = ampel(); if (!A.show || A.lvl === 'g') return '';
+  return `<p class="amp-brief amp-${A.lvl}">${A.lvl === 'r' ? 'Dein Akku lädt heute. Diese Mission ist hart – du darfst sie machen, aber hör auf deinen Körper und brich ab, wenn etwas weh tut.' : 'Akku halb: Diese Mission ist hart. Eine ruhigere wäre heute besser – entscheide selbst.'}</p>`;
+}
+const mixLoadDefault = () => { const A = ampel(); return A.show && A.lvl !== 'g' ? 'niedrig' : 'mittel'; };
+function mixAmpHint(){ const A = ampel(); if (!A.show || A.lvl === 'g') return ''; return `<p class="amp-brief amp-${A.lvl}">${A.lvl === 'r' ? 'Heute Akku laden – am besten «niedrig».' : 'Akku halb – heute eher eine Stufe leichter.'}</p>`; }
+/* Anstrengung der letzten 7 Tage anpassen (Trainings und Eltern-Bereich) */
+let loadOpenKey = null, loadBoxOpen = false;
+function loadEditHTML(){
+  const now = new Date(), I = loadItems(ymd(addDays(now, -(LOAD_EDIT_DAYS - 1))), ymd(now)).slice().reverse();
+  const n = I.filter(x => x.manual).length, chip = (s, man) => `<span class="ld-chip" style="--c:${STRAIN[s - 1][1]}"><span>${STRAIN[s - 1][0]}</span>${man ? ' ✎' : ''}</span>`;
+  return `<details class="ld-box" id="ld-box" ${loadBoxOpen ? 'open' : ''}><summary><b>Anstrengung der letzten 7 Tage</b><span class="muted"><span>${I.length} ${I.length === 1 ? 'Einheit' : 'Einheiten'}</span>${n ? ` · <span>${n} angepasst</span>` : ''}</span></summary>
+    ${I.length ? `<p class="pnote">Jede Einheit zählt automatisch mit einem Standardwert. War eine Einheit aussergewöhnlich locker oder hart, tippe auf die Anstrengung. ✎ = von Hand angepasst.</p>
+    <div class="ld-list">${I.map(x => `<div class="ld-row${loadOpenKey === x.key ? ' open' : ''}"><div class="ld-txt"><b ${x.noi ? 'data-noi18n' : ''}>${rpEsc(x.label)}</b><span class="muted"><span>${DAYS[(ymdDate(x.day).getDay() + 6) % 7][1]}</span> <span>${ampDM(x.day)}</span> · <span>${x.min} Min</span></span></div>
+      <button type="button" class="ld-btn" data-ldk="${rpEsc(x.key)}" aria-expanded="${loadOpenKey === x.key}" aria-label="Anstrengung ändern">${chip(x.s, x.manual)}</button>
+      ${loadOpenKey === x.key ? `<div class="ld-pick"><span class="muted"><span>Wie streng war es?</span> <span>Standard: ${STRAIN[x.def - 1][0]}</span></span><div class="ld-opts">${STRAIN.map(([nm, c], i) => `<button type="button" class="ld-opt" style="--c:${c}" data-lds="${rpEsc(x.key)}|${i + 1}" aria-pressed="${x.s === i + 1}">${nm}</button>`).join('')}${x.manual ? `<button type="button" class="ld-opt rs" data-lds="${rpEsc(x.key)}|0">Zurück zum Standard</button>` : ''}</div></div>` : ''}
+    </div>`).join('')}</div>` : '<p class="muted">Noch keine Einheiten in den letzten 7 Tagen.</p>'}</details>`;
+}
+function bindLoadEdit(host, redraw){
+  const box = host.querySelector('#ld-box'); if (box) box.ontoggle = () => { loadBoxOpen = box.open; };
+  host.querySelectorAll('[data-ldk]').forEach(b => b.onclick = () => { loadOpenKey = loadOpenKey === b.dataset.ldk ? null : b.dataset.ldk; redraw(); });
+  host.querySelectorAll('[data-lds]').forEach(b => b.onclick = () => { const i = b.dataset.lds.lastIndexOf('|'), k = b.dataset.lds.slice(0, i), s = +b.dataset.lds.slice(i + 1);
+    const it = loadItems(ymd(addDays(new Date(), -(LOAD_EDIT_DAYS - 1))), ymd(new Date())).find(x => x.key === k);
+    if (!s || (it && it.def === s)) delete loadOv[k]; else loadOv[k] = s;
+    { const cut = ymd(addDays(new Date(), -60)); Object.keys(loadOv).forEach(x => { const m = /(\d{4}-\d{2}-\d{2})/.exec(x); if (m && m[1] < cut) delete loadOv[x]; }); }   // alte Anpassungen aufräumen
+    saveLoadOv(); loadOpenKey = null; redraw(); });
+}
+/* Eltern-Bereich → Gesundheit: Ampel, Anstrengung, Wenig Schlaf */
+let sleepForm = null;
+function ampelParentsHTML(){
+  const A = ampel(), on = k => A.show && A.lvl === k ? ' on' : '';
+  const why = [];
+  if (A.ready){ if (A.ratio > 1.3) why.push(`Belastung ${Math.round((A.ratio - 1) * 100)} % über dem Schnitt`); else if (A.ratio >= 0.8) why.push('Belastung im Rahmen'); else why.push('Wenig Belastung'); }
+  A.warn.forEach(w => why.push(w.p));
+  if (!A.warn.length) why.push('Keine Warnzeichen');
+  return `<div class="parents"><div class="pbox amp-box">
+    <p class="eyebrow">Belastungsampel</p>
+    <div class="amp-row"><div class="amp-lights" aria-hidden="true"><i class="r${on('r')}"></i><i class="y${on('y')}"></i><i class="g${on('g')}"></i></div>
+      <div class="amp-main">${A.show ? `<p class="amp-st amp-${A.lvl}">${AMP_ST[A.lvl]}</p>` : '<p class="amp-st">Noch keine Ampel</p>'}
+        ${A.ready ? `<p class="amp-val"><b>${ampNum(A.ratio)}</b> <span class="muted">letzte 7 Tage ÷ Schnitt 4 Wochen</span></p>` : `<p class="muted">${A.start ? `Ampel startet am ${ampDM(A.start)}${A.start.slice(0, 4)}` : 'Die Ampel startet, sobald Trainings erfasst sind.'}</p>`}
+        <ul class="amp-why">${why.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
+    <div class="amp-kpis"><div><small>Letzte 7 Tage</small><b>${ampPts(A.acute)}</b> <span>Punkte</span></div><div><small>Schnitt 4 Wochen</small><b>${ampPts(A.chronic)}</b> <span>Punkte / Woche</span></div><div><small>Von Hand angepasst</small><b>${A.manual}</b> <span>${A.manual === 1 ? 'Einheit' : 'Einheiten'}</span></div></div>
+    <p class="pnote amp-rec"><span>Empfehlung für den Spieler:</span> <span>${A.show ? AMP_REC[A.lvl] : 'Der Spieler sieht noch keine Anzeige.'}</span></p>
+    ${A.low ? '<p class="pnote">Seit 2 Wochen wenig Belastung (unter 0,8). Kein Problem, nur zur Info.</p>' : ''}
+    ${loadEditHTML()}
+    <p class="pnote">Punkte = Minuten × Anstrengung (Locker 2 bis Hammer 10). Grün bis 1,3, gelb bis 1,5, darüber rot; ein Warnzeichen = mindestens gelb, zwei = rot. Übliche Richtwerte, keine medizinische Beurteilung.</p>
+  </div></div>`;
+}
+function sleepParentsHTML(){
+  const t = ymd(new Date()), P = sleepPhases().filter(p => !p.to || phaseUntil(p) >= ymd(addDays(new Date(), -30))), N = sleepNights(ymd(addDays(new Date(), -13)), t).reverse(), F = sleepForm;
+  const st = p => p.from > t ? 'geplant' : phaseActive(p, t) ? (p.to && p.to < t ? `wirkt bis ${ampDM(phaseUntil(p))} nach` : 'aktiv') : 'vorbei';
+  const artName = a => (SLEEP_ART.find(x => x[0] === a) || SLEEP_ART[3])[1];
+  return `<div class="parents"><div class="pbox sl-box" id="box-sleep">
+    <div class="cu-sh"><p class="eyebrow" style="margin:0">☾ Wenig Schlaf</p>${F ? '' : '<button type="button" class="btn btn-primary btn-small" id="sl-add">+ Phase</button>'}</div>
+    <p class="muted">Freiwillig: Phasen mit wenig Schlaf (Turnier, Reise, Prüfungen, krank) und kurze Nächte. Eine aktive Phase oder 2 kurze Nächte in 7 Tagen zählen als Warnzeichen.</p>
+    ${F ? `<div class="sl-form">
+      <label><span class="pe-lbl">Bezeichnung</span><input type="text" id="sl-name" class="pselect" maxlength="40" value="${rpEsc(F.name)}" placeholder="z. B. Turnierreise"></label>
+      <div class="cu-seg wrap">${SLEEP_ART.map(([k, n]) => `<button type="button" data-sla="${k}" aria-pressed="${F.art === k}">${n}</button>`).join('')}</div>
+      <div class="sl-dates"><label><span class="pe-lbl">Von</span><input type="date" id="sl-from" class="pselect" value="${F.from}"></label><label><span class="pe-lbl">Bis (leer = läuft)</span><input type="date" id="sl-to" class="pselect" value="${F.to || ''}"></label></div>
+      <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="sl-save">Speichern</button><button type="button" class="btn btn-ghost btn-small" id="sl-cancel">Abbrechen</button></div></div>` : ''}
+    ${P.length ? `<div class="sl-list">${P.map(p => `<div class="sl-row"><div>${p.name ? `<b data-noi18n>${rpEsc(p.name)}</b>` : `<b>${artName(p.art)}</b>`}<span class="muted"><span>${artName(p.art)}</span> · <span>${ampDM(p.from)}${p.to ? '–' + ampDM(p.to) : ' – offen'}</span> · <span>${st(p)}</span></span></div>
+      <span class="sl-acts">${phaseActive(p, t) && (!p.to || p.to >= t) ? `<button type="button" class="btn btn-ghost btn-small" data-sle="${p.id}">Beenden</button>` : ''}<button type="button" class="btn btn-ghost btn-small" data-sld="${p.id}" aria-label="Phase löschen">✕</button></span></div>`).join('')}</div>` : ''}
+    <p class="pe-lbl" style="margin-top:6px">Kurze Nächte (14 Tage)</p>
+    <div class="chips sl-nights">${N.length ? N.map(d => `<span class="chip"><span>${DAYS[(ymdDate(d).getDay() + 6) % 7][1]}</span> <span>${ampDM(d)}</span> <button type="button" class="sl-x" data-sln="${d}" aria-label="Entfernen">✕</button></span>`).join('') : '<span class="muted">Keine vermerkt.</span>'}</div>
+    <div class="sl-addn"><input type="date" id="sl-nd" class="pselect" value="${t}" max="${t}"><button type="button" class="btn btn-ghost btn-small" id="sl-nadd">Kurze Nacht vermerken</button></div>
+  </div></div>`;
+}
+function ampAlertHTML(){
+  const A = ampel(); if (!A.show || A.lvl !== 'r') return '';
+  let seen = null; try { seen = localStorage.getItem(AMP_SEEN); } catch(e){}
+  if (seen === ymd(new Date())) return '';
+  return `<div class="amp-alert" role="alert"><div class="amp-lights row" aria-hidden="true"><i class="r on"></i><i class="y"></i><i class="g"></i></div>
+    <div><b>Ampel auf Rot</b><p>${A.warn.map(w => w.p).concat(A.ready && A.ratio > 1.5 ? [`Belastung ${Math.round((A.ratio - 1) * 100)} % über dem Schnitt`] : []).map(x => `<span>${x}</span>`).join(' · ')}</p><p class="muted">Der Spieler sieht «Heute Akku laden» und bekommt Erholung vorgeschlagen.</p></div>
+    <div class="bk-row"><button type="button" class="btn btn-ghost btn-small" data-amp="later">Später</button><button type="button" class="btn btn-primary btn-small" data-amp="go">Details ansehen</button></div></div>`;
+}
+function bindAmpelParents(redraw){
+  const host = $('screen-parents'); if (!host) return;
+  host.querySelectorAll('[data-amp]').forEach(b => b.onclick = () => { try { localStorage.setItem(AMP_SEEN, ymd(new Date())); } catch(e){}
+    if (b.dataset.amp === 'go'){ pTab = 'gesundheit'; redraw(); const bx = document.querySelector('#screen-parents .amp-box'); if (bx) bx.scrollIntoView({ block:'start' }); } else redraw(); });
+  bindLoadEdit(host, redraw);
+  const F = () => sleepForm;
+  { const b = $('sl-add'); if (b) b.onclick = () => { sleepForm = { name:'', art:'reise', from:ymd(new Date()), to:'' }; redraw(); }; }
+  host.querySelectorAll('[data-sla]').forEach(b => b.onclick = () => { const n = $('sl-name'); if (n) F().name = n.value; F().art = b.dataset.sla; redraw(); });
+  { const n = $('sl-name'); if (n) n.oninput = () => { F().name = n.value; }; }
+  { const f = $('sl-from'); if (f) f.onchange = () => { F().from = f.value; }; }
+  { const f = $('sl-to'); if (f) f.onchange = () => { F().to = f.value; }; }
+  { const b = $('sl-cancel'); if (b) b.onclick = () => { sleepForm = null; redraw(); }; }
+  { const b = $('sl-save'); if (b) b.onclick = () => { const D = F(), ok = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
+      if (!ok(D.from)){ alert('Bitte ein Startdatum wählen.'); return; }
+      if (D.to && (!ok(D.to) || D.to < D.from)){ alert('Das Ende-Datum liegt vor dem Startdatum.'); return; }
+      sleepStore['p|' + Date.now().toString(36)] = { name:String(D.name || '').replace(/[<>"'`]/g, '').trim().slice(0, 40), art:D.art, from:D.from, to:D.to || '' };
+      sleepForm = null; saveSleep(); redraw(); }; }
+  host.querySelectorAll('[data-sle]').forEach(b => b.onclick = () => { const k = 'p|' + b.dataset.sle, p = sleepStore[k]; if (!p) return;
+    const t = ymd(new Date()); sleepStore[k] = Object.assign({}, p, { to:t < p.from ? p.from : t }); saveSleep(); redraw(); });
+  host.querySelectorAll('[data-sld]').forEach(b => b.onclick = () => { if (!confirm('Diese Phase löschen?')) return; delete sleepStore['p|' + b.dataset.sld]; saveSleep(); redraw(); });
+  host.querySelectorAll('[data-sln]').forEach(b => b.onclick = () => { delete sleepStore['n|' + b.dataset.sln]; saveSleep(); redraw(); });
+  { const b = $('sl-nadd'); if (b) b.onclick = () => { const v = ($('sl-nd') || {}).value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '') || v > ymd(new Date())) return; sleepStore['n|' + v] = 1; saveSleep(); redraw(); }; }
+}
 function gameSoon(){ const t = new Date(), tm = new Date(Date.now() + 864e5); return { today:isGame(planFor(t)), tomorrow:isGame(planFor(tm)) }; }
 /* Match heute schon vorbei? Nur wenn eine Spielzeit eingetragen ist: ab 2 Stunden nach Spielbeginn */
 function matchOver(){
@@ -5573,7 +5838,8 @@ function bindGear(){
   gearRefresh();
 }
 const leastDone = list => list.slice().sort((a, b) => timesDone(a) - timesDone(b) || MISSIONS.indexOf(a) - MISSIONS.indexOf(b))[0];
-function recommend(feel, today){
+const recommend = (feel, today) => ampelAdjust(recommendBase(feel, today));   // APC 3.5: Belastungsampel
+function recommendBase(feel, today){
   const AV = MISSIONS.filter(m => !isLocked(m) && !m.addon), low = AV.filter(m => m.load === 'niedrig' && !RECOVERY_IDS.includes(m.id)), g = gameSoon();
   const ps = painState();
   if (ps.mode === 'schonung' || ps.mode === 'nachfragen'){
@@ -5632,6 +5898,7 @@ function renderCenter(){
     mainHTML = `
       <div class="mc2-coach"><div class="mc2-bubble"><small>Coach</small><h1>Stark, ${PROFILE.name}! Heute ist erledigt.</h1></div></div>
       ${dayContextHTML()}
+      ${akkuHTML()}${sleepTogHTML()}
       <article class="mc2-rec done">
         <div class="mc2-rec-txt">
           <p class="eyebrow" style="color:var(--ok)">Heute geschafft · ${today.m.label}</p>
@@ -5655,10 +5922,12 @@ function renderCenter(){
     mainHTML = `
       <div class="mc2-coach"><div class="mc2-bubble"><small>Coach · ${DAYS[(new Date().getDay() + 6) % 7][1]}</small><h1>${hello} ${PROFILE.name}! Wie fühlst du dich heute?</h1></div></div>
       ${dayContextHTML()}
+      ${akkuHTML()}
       ${ps.mode === 'nachfragen' ? painFollowHTML(ps) : ''}
       <div class="mc2-feels" role="group" aria-label="Wie fühlst du dich?">
         ${FEELS.map(f => `<button class="mc2-feel" data-feel="${f.id}" aria-pressed="${f.id === feel}">${ICO(f.icon)}<span>${f.label}</span></button>`).join('')}
       </div>
+      ${sleepTogHTML()}
       <article class="mc2-rec">
         <div class="mc2-rec-txt">
           <p class="eyebrow red">Dein Training heute · ${m.label}</p>
@@ -5713,13 +5982,14 @@ function renderCenter(){
   document.querySelectorAll('[data-feel]').forEach(b => b.onclick = () => {
     if (b.dataset.feel === 'pain'){
       feedbackFlow({ steps:['area', 'level'], title:'Etwas tut weh', onDone:res => {
-        if (res.areas && res.areas.length){ res.areas.forEach(a => addPain(a.area, a.level, 'checkin')); store.set('apc.feel.v1', { day:new Date().toDateString(), id:'pain' }); }
+        if (res.areas && res.areas.length){ res.areas.forEach(a => addPain(a.area, a.level, 'checkin')); store.set('apc.feel.v1', { day:new Date().toDateString(), id:'pain' }); feelLog('pain'); }
         renderCenter(); } });
       return;
     }
-    store.set('apc.feel.v1', { day:new Date().toDateString(), id:b.dataset.feel });
+    store.set('apc.feel.v1', { day:new Date().toDateString(), id:b.dataset.feel }); feelLog(b.dataset.feel);
     renderCenter();
   });
+  bindSleepTog(renderCenter);
   document.querySelectorAll('[data-follow]').forEach(b => b.onclick = () => {
     if (b.dataset.follow === 'no'){ progress.painOk = new Date().toISOString(); saveProgress(); renderCenter(); return; }
     feedbackFlow({ steps:['area', 'level'], preset:{ sel:(ps.areas || [ps.area]).slice() }, title:'Tut noch weh', onDone:res => { (res.areas || []).forEach(a => addPain(a.area, a.level, 'checkin')); if (!(res.areas || []).length){ progress.painOk = new Date().toISOString(); saveProgress(); } renderCenter(); } });
@@ -6170,6 +6440,7 @@ function renderParents(){
   $('screen-parents').innerHTML = `
   <div class="inner trophies hub">
     <div class="tr-head ptab-head"><div><p class="eyebrow">Eltern</p><h1>Eltern-Bereich</h1></div><button class="btn btn-ghost btn-small" id="btn-manual" type="button">Anleitung</button></div>
+    ${ampAlertHTML()}
     <div class="ptabs" role="tablist" aria-label="Bereiche">${P_TABS.map(([k, t]) => `<button type="button" role="tab" class="ptab" data-ptab="${k}" aria-selected="${pTab === k}">${t}${k === 'bestaetigen' && nOpen ? ` <span class="ptab-n">${nOpen}</span>` : ''}</button>`).join('')}</div>
     <div class="ptab-panel" data-ppanel="bestaetigen" ${pTab === 'bestaetigen' ? '' : 'hidden'}>
     ${custParentsHTML()}
@@ -6188,6 +6459,8 @@ function renderParents(){
     </div></div>
     </div>
     <div class="ptab-panel" data-ppanel="gesundheit" ${pTab === 'gesundheit' ? '' : 'hidden'}>
+    ${ampelParentsHTML()}
+    ${sleepParentsHTML()}
     ${painParentsHTML()}
     </div>
     <div class="ptab-panel" data-ppanel="auswertung" ${pTab === 'auswertung' ? '' : 'hidden'}>
@@ -6275,6 +6548,7 @@ function renderParents(){
   $('btn-report').onclick = openReport;
   $('btn-camps').onclick = openCamps;
   bindCustParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
+  bindAmpelParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   $('btn-hours').onclick = openHours;
   { const redraw = () => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; };
     bindCardImgInput($('btn-img-add'), redraw, $('img-msg'));
@@ -7430,6 +7704,7 @@ function openBriefing(id){
       <span><small>Belastung</small><b class="load load-${m.load}">${LOAD_TXT[m.load]}</b></span>
     </div>
     <p class="load-note">${LOAD_NOTE[m.load]}</p>
+    ${ampBriefHTML(m)}
     ${m.equipment.length ? `<div class="equip"><small>Equipment</small><div class="chips">${m.equipment.map(e => `<span>${e}</span>`).join('')}</div></div>` : ''}
     ${m.why ? `<div class="why"><b>Warum diese Mission?</b><p>${m.why}</p></div>` : ''}
     <div class="plan-grid">

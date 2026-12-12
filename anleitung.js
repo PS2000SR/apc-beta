@@ -29,6 +29,8 @@ window.APC_MANUAL = {
    "z": [
     "Im Mission Center startet der Spieler die Mission des Tages und sieht die Woche auf einen Blick.",
     "- **Mission des Tages:** «Mission starten» beginnt das Training.",
+    "- **Akku:** Unter der Coach-Begrüssung zeigt der Akku, wie viel Energie für heute da ist: «Akku voll», «Akku halb» oder «Heute Akku laden». Antippen erklärt kurz, warum. Bei halbem oder leerem Akku schlägt der Coach ein ruhigeres Training vor; harte Missionen bleiben mit Hinweis möglich.",
+    "- **Kurz / schlecht geschlafen:** freiwilliger Knopf unter «Wie fühlst du dich heute?». Gilt nur für den Tag; zwei kurze Nächte in 7 Tagen zählen als Warnzeichen für die Belastungsampel.",
     "- **Wochenplan:** APC-Missionen, Club-Trainings, Matches und Zusatztrainings pro Tag.",
     "- **Status der Club-Termine:** ✓ gemacht, ✗ ausgelassen, – ausgefallen, ohne Zeichen = offen. Bestätigt wird im Eltern-Bereich.",
     "- **Rechte Spalte:** Serie, Wochenziel und am Sonntag «Gewinn der Woche»."
@@ -54,6 +56,7 @@ window.APC_MANUAL = {
    "- **Eigene Missionen:** Unter Trainings → «Neue Mission» ein Training als Vorlage wählen, Übungen tauschen, hinzufügen, entfernen oder verschieben und Arbeitszeit, Durchgänge und Pausen mit Plus/Minus einstellen. Der Hauptteil läuft nacheinander oder als Zirkel. Dauer, Belastung, Schwerpunkt und Equipment rechnet die App selbst aus.",
    "- **Sicherheitscheck:** Gespeichert werden kann nur, wenn Warm-up (mind. 5 Min) und Cool-down (mind. 3 Min) dabei sind, die Mission höchstens 60 Minuten dauert, höchstens 8 Übungen im Hauptteil und 8 Durchgänge pro Übung hat. Zirkel gibt es nur bei Kraft, Stabilität, Koordination oder Ausdauer.",
    "- **Missions-Mixer:** «Neue Mission» → «Mixer»: vier Fragen (was trainieren, wie lange, wie hart, wo), die App stellt eine passende Mission aus der Übungsbibliothek zusammen. Geräte kommen aus «Trainings-Equipment». «Neu mischen» ergibt einen anderen Vorschlag (Übungen der letzten 7 Tage seltener), «Vorheriger» holt den letzten zurück, ⟳ zieht eine einzelne Übung neu. «Übernehmen» speichert, «Anpassen» öffnet den Editor.",
+    "- **Anstrengung der letzten 7 Tage:** Jede Einheit (Club-Training, Match, Turnier, Zusatztraining, Camp, APC-Mission) zählt automatisch mit einem Standardwert. War eine Einheit aussergewöhnlich locker oder hart, die Anstrengung antippen und eine der 5 Stufen wählen (✎ = angepasst). Ampel und Akku rechnen sofort neu.",
    "- **Sofort trainieren, später freigeben:** Eine selbst erstellte oder geänderte Mission ist sofort nutzbar und trägt bis zur Freigabe der Eltern das Etikett «Noch nicht freigegeben». Sie zählt normal für XP, Wochenziel und Serie. Im Mission Center wird sie nicht vorgeschlagen."
    ]
   },
@@ -82,7 +85,9 @@ window.APC_MANUAL = {
     "Der Eltern-Bereich ist in sechs Reiter aufgeteilt. Die Zahl am Reiter «Bestätigen» zeigt offene Tage; ist etwas offen, öffnet sich dieser Reiter zuerst.",
     "- **Bestätigen:** Club-Trainings, Matches und Turniere als gemacht, ausgelassen oder ausgefallen markieren.",
     "- **Planung:** Wochenplan für die aktuelle Woche und die Folgewoche (ein Tag öffnet den Tages-Editor mit Zusatztrainings, Sauna und Whirlpool), Standardwoche, Ferien, Vorbereitungsphase sowie Camps, Spezialtrainings und Turniere.",
-    "- **Gesundheit:** Schmerzen und Belastung.",
+    "- **Gesundheit:** Belastungsampel, Anstrengung der letzten 7 Tage, wenig Schlaf und Schmerzen.",
+    "- **Belastungsampel:** Punkte = Minuten × Anstrengung. Verglichen werden die letzten 7 Tage mit dem Wochenschnitt der letzten 4 Wochen: bis 1,3 grün, bis 1,5 gelb, darüber rot. Warnzeichen: Schmerzen, 2× «Etwas müde» in 3 Tagen, 2× «Hammer» hintereinander, 2 kurze Nächte in 7 Tagen, Phase mit wenig Schlaf; eines = mindestens gelb, zwei = rot. Die Ampel startet nach 3 Wochen mit Daten. Bei Rot erscheint beim Öffnen des Eltern-Bereichs einmal pro Tag eine Meldung.",
+    "- **Wenig Schlaf:** Phasen (Turnier, Reise, Prüfungen, krank) mit Zeitraum anlegen oder beenden; eine Phase wirkt nach dem Ende noch 2 Tage nach. Kurze Nächte vermerken oder entfernen.",
     "- **Auswertung:** Trainingsstunden, Bericht als PDF und Abstand der Testtage.",
     "- **Motivation:** Glücksrad und eigene Bilder für die Spielerkarte.",
    "- **Eigene Missionen freigeben:** Im Reiter «Bestätigen» stehen neue und geänderte eigene Missionen mit den Änderungen zur Vorlage. «Freigeben», «Prüfen» (ganze Mission mit Sicherheitscheck), «Anpassen» (selbst ändern und freigeben) oder «Zurückweisen» mit Notiz – dann ist die Mission gesperrt, bis der Athlet sie anpasst. Im Reiter «Planung» zeigt die Box «Eigene Missionen» alle Missionen; dort lassen sich auch eigene Missionen der Eltern erstellen (sofort freigegeben), ausblenden oder löschen.",
