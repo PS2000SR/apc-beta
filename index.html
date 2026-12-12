@@ -20,9 +20,18 @@
 </head><body>
 <title>APC</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@500;600;700&display=swap">
+<!-- APC 3.04: Schriften liegen in der App (fonts/, Lizenz SIL OFL 1.1 in fonts/OFL.txt) – keine Verbindung zu Google -->
+<style>
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/BarlowCondensed-SemiBold.woff) format('woff')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/BarlowCondensed-Bold.woff) format('woff')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:swap;src:url(fonts/BarlowCondensed-ExtraBold.woff) format('woff')}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:swap;src:url(fonts/BarlowCondensed-ExtraBoldItalic.woff) format('woff')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/Barlow-Medium.woff) format('woff')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/Barlow-SemiBold.woff) format('woff')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/Barlow-Bold.woff) format('woff')}
+</style>
+<link rel="preload" href="fonts/BarlowCondensed-ExtraBold.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="fonts/Barlow-SemiBold.woff" as="font" type="font/woff" crossorigin>
 <style>
 /* Layout: Arena bei Nacht. Ein-Bildschirm-App, pro Screen eine dominante Aufgabe; Eisfeld-Markierungen (Blaue Linie, Rote Linie, Bully-Kreis) als Gestaltungssprache. */
 :root{
@@ -1606,9 +1615,12 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.03';
+const APP_VERSION = '3.04';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.04', date:'12.12.2026',
+    neu:[],
+    fix:['Schriften sind jetzt in die App eingebaut und werden nicht mehr von Google geladen (keine Verbindung zu Google, auch offline immer die richtige Schrift).'] },
   { v:'3.03', date:'12.12.2026',
     neu:[],
     fix:['Sicherheit: Der Offline-Speicher legt keine Antworten der Datenbank mehr ab (nur noch die Dateien der App). Beim Update wird der alte Speicher gelöscht.', 'Name des Spielers ohne HTML-Zeichen; beschädigter alter Wochenplan-Block verhindert den Start nicht mehr; Englisch: Geräte einer Mission im Mission Center übersetzt.'] },
