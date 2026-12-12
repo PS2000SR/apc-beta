@@ -1621,6 +1621,37 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
 }
 html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba(255,255,255,.85)}
 
+
+/* APC 3.4: Missions-Mixer */
+.mx-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.mx-ch{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--panel-2);border:1.5px solid var(--line);border-radius:16px;padding:14px;color:var(--text);font:inherit;cursor:pointer;min-height:130px}
+.mx-ch.hl{border-color:var(--ice);background:rgba(127,212,255,.07)}
+.mx-ic{font:800 2rem/1 var(--f-display);color:var(--ice)}
+.mx-ch b{font-family:var(--f-display);font-weight:800;font-size:1.3rem;text-transform:uppercase}
+.mx-ch span:last-child{color:var(--muted);font-size:.9rem}
+.mx-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:start}
+.mx-q{margin-bottom:14px}
+.mx-qh{margin:0 0 6px;font:800 1rem var(--f-display);letter-spacing:.06em;text-transform:uppercase}
+.mx-qh small{font:500 .8rem var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted);margin-left:6px}
+.mx-qh b{color:var(--ice);margin-left:6px}
+.mx-q input[type=range]{width:100%;accent-color:var(--ice);min-height:36px}
+.mx-ticks{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem}
+.mx-gear{margin:4px 0 0}
+.mx-acts{display:flex;gap:6px;flex-wrap:wrap}
+.mx-list{display:flex;flex-direction:column;margin:6px 0}
+.mx-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.mx-it:last-child{border:0}
+.mx-it small{color:var(--muted);white-space:nowrap}
+.mx-ib{display:flex;gap:6px}
+.cu-lab.mx-w{background:#1E3A5C;color:#CFE6FF}.cu-lab.mx-m{background:#5A2230;color:#FFD3DA}.cu-lab.mx-c{background:#1F4A3E;color:#C9F5E5}
+.cu-chips .ok{color:var(--ok);border-color:rgba(63,224,165,.45)}
+.mx-name{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+.mx-name input{width:100%;min-height:44px;box-sizing:border-box}
+.mx-why{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.82rem;border-top:1px dashed var(--line);padding-top:8px}
+.mx-steps{display:flex;gap:4px;margin:4px 0 10px}.mx-steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.mx-steps i.on{background:var(--ice)}
+.mx-from{margin:2px 0 0;font-size:.9rem}
+.mx .tr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+@media (max-width:760px){.mx-cols{grid-template-columns:minmax(0,1fr)}.mx-choice{grid-template-columns:1fr}.mx .cu-seg.wrap button{min-height:44px}}
 /* Animations-Vorschau (APC 3.3, ohne Versionsänderung) */
 .xp-b{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ice);background:rgba(127,212,255,.08);color:var(--ice);font-size:.8rem;line-height:1;cursor:pointer;display:inline-grid;place-items:center;padding:0 0 0 2px}
 .cu-row{grid-template-columns:auto minmax(0,1fr) auto auto auto}
@@ -1751,9 +1782,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.3';
+const APP_VERSION = '3.4';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.4', date:'12.12.2026',
+    neu:['Missions-Mixer: «Neue Mission» → «Mixer». Vier Fragen (was trainieren, wie lange, wie hart, wo) – die App stellt eine passende, sichere Mission zusammen. «Neu mischen», «Vorheriger» und einzelne Übungen neu ziehen; «Übernehmen» oder «Anpassen» im Editor.', 'Animations-Vorschau (▶) für jede Übung im Editor, in der Übungsauswahl, im Briefing und im Mixer.'],
+    fix:[] },
   { v:'3.3', date:'12.12.2026',
     neu:['Eigene Missionen: Unter Trainings → «Neue Mission» ein Training als Vorlage wählen, Übungen tauschen, hinzufügen oder entfernen, Zeiten, Durchgänge und Pausen einstellen und einen eigenen Namen geben. Ein Sicherheitscheck prüft Warm-up, Cool-down, Dauer und Umfang.', 'Selbst erstellte Missionen sind sofort trainierbar und tragen bis zur Freigabe das Etikett «Noch nicht freigegeben».', 'Eltern-Bereich: eigene Missionen im Reiter «Bestätigen» prüfen, freigeben, anpassen oder mit Notiz zurückweisen; Übersicht und eigene Missionen der Eltern im Reiter «Planung».'],
     fix:[] },
@@ -2910,7 +2944,7 @@ const custOpen = () => CUST_RECS.filter(r => !r.deleted && r.status === 'offen')
 const custNextId = () => { let n = 0; CUST_RECS.forEach(r => { const k = parseInt(r.id.slice(3), 10); if (k > n) n = k; }); return 'my-' + String(n + 1).padStart(3, '0'); };
 const custLabel = r => r.deleted ? '' : r.status === 'zurueck' ? '<span class="cu-lab no">Braucht Anpassung</span>'
   : r.status === 'offen' ? '<span class="cu-lab wait">● Noch nicht freigegeben</span>' : '<span class="cu-lab own">Eigene Mission</span>';
-const custBaseTitle = r => { const b = findM(r.base) || CUSTOM.find(x => x.id === r.base); return b ? (b.custom ? b.title : 'Übungsset ' + b.n) : ''; };
+const custBaseTitle = r => { if (r.base === 'mixer') return 'Mixer'; const b = findM(r.base) || CUSTOM.find(x => x.id === r.base); return b ? (b.custom ? b.title : 'Übungsset ' + b.n) : ''; };
 
 /* ---- Vorlage (Datenform mit $W/$B/$Z/$RF/$brk) <-> Editor-Modell ---- */
 const custTplData = id => { const o = (window.APC_MISSIONEN || []).find(x => 'set-' + String(x.n).padStart(2, '0') === id); if (o) return o; const r = custRec(id); return r ? r.data : null; };
@@ -2947,7 +2981,8 @@ const custGearOk = ex => custKat(ex).geraete.every(g => { const hit = GEAR_MAP.f
 function custDerive(D){
   const tpl = D.tplModel, ids = custMainEx(D.M).map(s => s.ex).join(), same = tpl && ids === custMainEx(tpl).map(s => s.ex).join();
   let load = D.tplMeta.load || 'mittel', pillars = D.tplMeta.pillars || [];
-  if (!same){
+  if (D.mix){ load = D.mix.load; pillars = D.mix.f.slice(); }
+  else if (!same){
     const L = { niedrig:1, mittel:2, hoch:3 }, xs = custMainEx(D.M).map(s => L[custKat(s.ex).belastung] || 2), avg = xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
     load = avg >= 2.5 ? 'hoch' : avg >= 1.6 ? 'mittel' : 'niedrig';
     const F = {}; custMainEx(D.M).forEach(s => custKat(s.ex).faehigkeit.forEach(f => { F[f] = (F[f] || 0) + 1; }));
@@ -3101,6 +3136,7 @@ function custCommit(D){
   if (!r){ r = { id:custNextId(), base:D.base, by:D.mode, created:now }; CUST_RECS.push(r); }
   const wasFree = r.status === 'frei';
   Object.assign(r, { name, sub:custClean(D.sub), data, changed:now, deleted:false });
+  if (D.mix && !r.mix) r.mix = D.mix;
   if (D.mode === 'eltern'){
     Object.assign(r, { status:'frei', approvedAt:now, approved:{ name, data }, note:custClean2(D.note), reasons:[] });
     if (r.by === 'athlet' && (D.id)) { r.notice = 'frei'; r.noticeSeen = false; r.byParent = true; }
@@ -3214,10 +3250,11 @@ function custParentsHTML(){
   return `<div class="parents"><div class="pbox cu-pbox" id="box-cust"><p class="eyebrow">Eigene Missionen freigeben</p>
     <p class="pnote" style="margin-top:0">Der Athlet hat diese Missionen erstellt oder geändert. Er kann sie schon trainieren – mit «Freigeben» bestätigt ihr sie.</p>
     ${L.map(r => { const m = CUSTOM.find(x => x.id === r.id), T = m ? buildTimeline(m) : null, d = custDiff(r);
-      return `<div class="cu-req"><div class="cu-rq-a">${r.approved ? '<span class="cu-lab wait">● Geändert</span>' : '<span class="cu-lab wait">● Neu</span>'}<b class="cu-rn" data-noi18n>${rpEsc(r.name)}</b>
+      const mixTxt = r.mix && !r.approved ? `<small class="muted">Gemischt aus</small><p class="mx-from">${r.mix.f.map(f => `<span>${f}</span>`).join(' · ')} · <span>${r.mix.dur} Min</span> · <span>${LOAD_TXT[r.mix.load]}</span> · <span>${(MIX_ORT.find(o => o[0] === r.mix.ort) || ['', ''])[1]}</span></p>` : '';
+      return `<div class="cu-req"><div class="cu-rq-a">${r.approved ? '<span class="cu-lab wait">● Geändert</span>' : r.mix ? '<span class="cu-lab wait">● Neu · Mixer</span>' : '<span class="cu-lab wait">● Neu</span>'}<b class="cu-rn" data-noi18n>${rpEsc(r.name)}</b>
         <div class="chips cu-chips">${T ? `<span>${fmtMin(T.total)} Min</span>` : ''}<span class="load-${r.data.load}">${LOAD_TXT[r.data.load] || ''}</span>${r.data.equipment && r.data.equipment.length ? `<span>${r.data.equipment.slice(0, 3).join(' · ')}</span>` : ''}</div>
         <small class="muted">${fmtDate(r.changed || r.created)} · ${custTimes(r.id)}× trainiert · Vorlage ${rpEsc(custBaseTitle(r))}</small></div>
-        <div class="cu-rq-b"><small class="muted">Änderungen ${d.ref}</small>${custDiffHTML(d, 4)}</div>
+        <div class="cu-rq-b">${mixTxt || `<small class="muted">Änderungen ${d.ref}</small>${custDiffHTML(d, 4)}`}</div>
         <div class="cu-rq-c"><button type="button" class="btn btn-primary btn-small" data-cfree="${r.id}">✓ Freigeben</button><button type="button" class="btn btn-ghost btn-small" data-cview="${r.id}">Prüfen</button></div></div>`; }).join('')}
   </div></div>`;
 }
@@ -3276,7 +3313,7 @@ function custReject(id, onChange){
 function bindCustParents(redraw){
   document.querySelectorAll('#screen-parents [data-cfree]').forEach(b => b.onclick = () => { custApprove(b.dataset.cfree); toast('Freigegeben.'); redraw(); });
   document.querySelectorAll('#screen-parents [data-cview]').forEach(b => b.onclick = () => custView(b.dataset.cview, redraw));
-  { const b = $('btn-cust-new'); if (b) b.onclick = () => openCustEditor({ mode:'eltern', back:() => { renderParents(); show('parents'); } }); }
+  { const b = $('btn-cust-new'); if (b) b.onclick = () => custStartChoice('eltern', () => { renderParents(); show('parents'); }); }
 }
 
 /* ---- Trainings: Rubrik «Eigene Missionen» ---- */
@@ -3284,7 +3321,7 @@ function custTrainingsHTML(t){
   const L = CUSTOM.filter(m => !m.rec.deleted && !m.rec.hidden), log = progress.log || [];
   const nOpen = L.filter(m => m.rec.status === 'offen').length;
   return `<div class="cu-head"><h2>Eigene Missionen</h2><small class="muted">${L.length ? `${L.length} ${L.length === 1 ? 'Mission' : 'Missionen'}${nOpen ? ` · ${nOpen} noch nicht freigegeben` : ''}` : 'Stell dein eigenes Training zusammen'}</small></div>
-    <div class="lib-grid cu-grid"><button class="lib-tile cu-new" id="btn-cust-add"><span class="cu-plus">+</span><b>Neue Mission</b><small>Vorlage wählen und anpassen</small></button>
+    <div class="lib-grid cu-grid"><button class="lib-tile cu-new" id="btn-cust-add"><span class="cu-plus">+</span><b>Neue Mission</b><small>Mixer oder Vorlage</small></button>
     ${L.map(m => { const r = m.rec, done = log.filter(e => e.mission === m.id).length, isToday = t && m === t.m;
       const cls = r.status === 'offen' ? ' cu-wait' : r.status === 'zurueck' ? ' cu-no' : ' cu-own';
       return `<button class="lib-tile${cls}${isToday ? ' today' : ''}${done ? ' done' : ''}" ${r.status === 'zurueck' ? `data-cfix="${m.id}"` : `data-open="${m.id}"`}>
@@ -3292,13 +3329,13 @@ function custTrainingsHTML(t){
         <span class="lt-txt">${custLabel(r)}
           <b data-noi18n>${rpEsc(m.title)}</b>
           ${r.status === 'zurueck' ? `<small class="cu-note">${r.note ? 'Eltern: «' + rpEsc(r.note) + '»' : 'Bitte anpassen.'} Antippen zum Anpassen.</small>` : m.tagline ? `<small data-noi18n>${rpEsc(m.tagline)}</small>` : ''}
-          <span class="lt-meta">${fmtMin(buildTimeline(m).total)} Min · <span class="load-${m.load}">Belastung ${m.load}</span>${done ? ' · ' + done + '× geschafft' : ''}</span>
+          <span class="lt-meta">${fmtMin(buildTimeline(m).total)} Min · <span class="load-${m.load}">Belastung ${m.load}</span>${r.mix ? ' · <span>aus dem Mixer</span>' : ''}${done ? ' · ' + done + '× geschafft' : ''}</span>
           <span class="gear-warn" id="gw-${m.id}"></span>
         </span></button>`; }).join('')}</div>
     <div class="cu-head"><h2>Übungssets</h2></div>`;
 }
 function bindCustTrainings(){
-  const b = $('btn-cust-add'); if (b) b.onclick = () => openCustEditor({ mode:'athlet' });
+  const b = $('btn-cust-add'); if (b) b.onclick = () => custStartChoice('athlet', () => openMissions());
   document.querySelectorAll('#screen-missions [data-cfix]').forEach(x => x.onclick = () => openCustEditor({ id:x.dataset.cfix, mode:'athlet' }));
   CUSTOM.filter(m => !m.rec.deleted && !m.rec.hidden).forEach(m => { const el = $('lib-' + m.id); if (el) Anim.mount(el, m.demo, { still:.35 }); const w = $('gw-' + m.id); if (w) w.textContent = gearWarn(m); });
 }
@@ -3334,6 +3371,167 @@ function checkCustNews(){
   const seen = () => { r.noticeSeen = true; custSave(); ov.remove(); };
   $('cn-ok').onclick = () => { seen(); setTimeout(checkCustNews, 300); };
   const f = $('cn-fix'); if (f) f.onclick = () => { seen(); openCustEditor({ id:r.id, mode:'athlet', back:() => { renderCenter(); show('center'); } }); };
+}
+
+
+/* =====================================================================
+   APC 3.4 – Missions-Mixer (Missionen-Konfigurator, Etappe 3)
+   4 Fragen (Fähigkeit, Dauer, Belastung, Ort) → Vorschlag aus der Übungsbibliothek; Geräte aus «Trainings-Equipment».
+   «Neu mischen», «Vorheriger», einzelne Übung neu ziehen; Übernehmen (speichern) oder Anpassen (Editor).
+   ===================================================================== */
+const MIX_SKILLS = ['Schnelligkeit', 'Kraft', 'Stabilität', 'Koordination', 'Ausdauer', 'Reaktion', 'Beweglichkeit'];
+const MIX_SHORT = { Schnelligkeit:'Speed', Kraft:'Kraft', Stabilität:'Stabilität', Koordination:'Koordination', Ausdauer:'Ausdauer', Reaktion:'Reaktion', Beweglichkeit:'Mobility' };
+const MIX_ORT = [['garage', 'Garage'], ['strasse', 'Strasse / Steigung'], ['treppe', 'Treppe']];
+const MIX_LOADS = [['niedrig', 'Niedrig', 'locker'], ['mittel', 'Mittel', 'fordernd'], ['hoch', 'Hoch', 'alles geben']];
+const MIX_PAUSE = { niedrig:30, mittel:45, hoch:60 };
+let MIX = null;
+const mixCount = dur => Math.max(3, Math.min(CUST_MAIN_MAX, Math.round(3 + (dur - 20) * 5 / 40)));
+const mixOutdoor = e => e.kat.platz.length && e.kat.platz.every(p => /Draussen/.test(p));
+function mixPool(A, exclude){
+  const L = { niedrig:1, mittel:2, hoch:3 }, want = L[A.load];
+  const recent = new Set(); const since = Date.now() - 7 * 864e5;
+  (progress.log || []).filter(e => Date.parse(e.at) >= since).forEach(e => { const m = findM(e.mission); if (m) m.sections.forEach(s => { if (s.type === 'main') s.blocks.forEach(b => b.steps.forEach(st => { if (st.ex) recent.add(st.ex); })); }); });
+  return Object.entries(LIB_UEB).filter(([id, e]) => {
+    const k = e.kat; if (!k.teil.includes('main') || /^np/.test(id) || (exclude && exclude.has(id))) return false;
+    if (k.platz.some(p => /Partner/.test(p))) return false;
+    if (!custGearOk(id)) return false;
+    if (!k.faehigkeit.some(f => A.f.includes(f))) return false;
+    const nogear = !k.geraete.length && !k.platz.some(p => /Wand/.test(p));
+    if (A.ort === 'garage' && mixOutdoor(e)) return false;
+    if (A.ort === 'strasse' && !(/^hill/.test(id) || (nogear && !mixOutdoor(e)))) return false;
+    if (A.ort === 'treppe' && !(/^stair/.test(id) || (nogear && !mixOutdoor(e)))) return false;
+    return Math.abs((L[k.belastung] || 2) - want) <= 1;
+  }).map(([id, e]) => { const k = e.kat, d = Math.abs((L[k.belastung] || 2) - want);
+    let w = d === 0 ? 3 : 1; if (recent.has(id)) w *= 0.3; if ((A.ort === 'strasse' && /^hill/.test(id)) || (A.ort === 'treppe' && /^stair/.test(id))) w *= 4;
+    return { id, w, f:k.faehigkeit, recent:recent.has(id) }; });
+}
+const mixPick = (list, rnd) => { const sum = list.reduce((a, x) => a + x.w, 0); let r = rnd() * sum; for (const x of list){ r -= x.w; if (r <= 0) return x; } return list[list.length - 1]; };
+function mixItem(id, A){ const st = custKat(id).standard || {}; return { ex:id, d:Math.min(60, st.arbeit || st.dauer || 30), o:custKat(id).seiten ? { sides:true } : null, r:Math.max(2, Math.min(5, st.durchgaenge || 3)) }; }
+function mixDraft(A, items, name){
+  const circuit = (A.f.includes('Kraft') || A.f.includes('Ausdauer')) && !A.f.includes('Schnelligkeit');
+  const blocks = circuit ? [{ t:'zirkel', items:items.map(i => ({ ex:i.ex, d:i.d, o:i.o, r:i.r })) }] : items.map(i => ({ t:'single', ex:i.ex, d:i.d, o:i.o, r:i.r, p:MIX_PAUSE[A.load] }));
+  const M = { warm:WARM_STD().map(s => ({ ex:s.ex, d:s.duration, o:s.o })), cool:COOL_STD().map(s => ({ ex:s.ex, d:s.duration, o:s.o })), blocks };
+  return { id:null, base:'mixer', mode:A.mode, M, tplModel:null, mix:{ f:A.f.slice(), dur:A.dur, load:A.load, ort:A.ort },
+    tplMeta:{ load:A.load, pillars:A.f.slice(), equipment:[], desc:'', ort:A.ort === 'garage' ? 'Home / Garage' : 'Draussen', mSub:'Gemischt vom Mixer – gib alles!' },
+    name:name || custClean(A.f.map(f => MIX_SHORT[f] || f).join(' & ') + ' ' + A.dur), sub:'', note:'', npOk:new Set(), dirty:true };
+}
+function mixFit(D, A){   // Durchgänge so anpassen, dass die Dauer ungefähr stimmt und alle Regeln erfüllt sind
+  const items = D.M.blocks.flatMap(b => b.t === 'zirkel' ? b.items : [b]), total = () => { const m = custPreviewMission(D); return m ? buildTimeline(m).total : 0; };
+  for (let n = 0; n < 30; n++){
+    const t = total(), goal = A.dur * 60, diff = t - goal; if (Math.abs(diff) < 150) break;
+    const cand = items.filter(i => diff > 0 ? i.r > 2 : i.r < 6); if (!cand.length) break;
+    const i = cand.reduce((a, b) => diff > 0 ? (b.r > a.r ? b : a) : (b.r < a.r ? b : a)); i.r += diff > 0 ? -1 : 1;
+  }
+  for (let n = 0; n < 20 && custCheck(D).length; n++){ const big = items.filter(i => i.r > 2).sort((a, b) => b.r - a.r)[0]; if (!big) break; big.r -= 1; }
+  return D;
+}
+function mixGenerate(A, keep){
+  const seed = Date.now() % 1e9 + Math.floor(Math.random() * 1e6); let s = seed; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  for (let tries = 0; tries < 6; tries++){
+    const N = mixCount(A.dur), pool = mixPool(A), used = new Set(), out = [];
+    if (A.ort !== 'garage'){ const sp = pool.filter(x => A.ort === 'strasse' ? /^hill/.test(x.id) : /^stair/.test(x.id)); for (let i = 0; i < Math.min(2, sp.length); i++){ const x = mixPick(sp.filter(y => !used.has(y.id)), rnd); if (x){ used.add(x.id); out.push(x.id); } } }
+    let fi = 0;
+    while (out.length < N){
+      const f = A.f[fi++ % A.f.length], c = pool.filter(x => !used.has(x.id) && x.f.includes(f)), c2 = c.length ? c : pool.filter(x => !used.has(x.id));
+      if (!c2.length) break; const x = mixPick(c2, rnd); used.add(x.id); out.push(x.id);
+    }
+    if (!out.length) return null;
+    const sig = out.slice().sort().join();
+    if (keep && keep.sig === sig && tries < 5) continue;
+    const D = mixFit(mixDraft(A, out.map(id => mixItem(id, A))), A); D.sig = sig;
+    D.recent = new Set(pool.filter(x => x.recent).map(x => x.id));
+    return D;
+  }
+  return null;
+}
+function mixRerollOne(idx){
+  const A = MIX.a, D = MIX.cur, items = D.M.blocks.flatMap(b => b.t === 'zirkel' ? b.items : [b]), cur = new Set(items.map(i => i.ex));
+  const f = custKat(items[idx].ex).faehigkeit.find(x => A.f.includes(x)) || A.f[0];
+  const pool = mixPool(A, cur), c = pool.filter(x => x.f.includes(f)), c2 = c.length ? c : pool;
+  if (!c2.length){ toast('Keine andere passende Übung gefunden.'); return; }
+  const x = mixPick(c2, Math.random), it = mixItem(x.id, A), old = items[idx];
+  MIX.prev.push(JSON.stringify({ M:D.M, name:D.name }));
+  Object.assign(old, { ex:it.ex, d:it.d, o:it.o, r:old.r }); D.sig = items.map(i => i.ex).sort().join();
+  mixRender();
+}
+function openMixer(opts){
+  const back = opts.back || (() => openMissions());
+  MIX = { a:{ f:['Schnelligkeit', 'Kraft'], dur:35, load:'mittel', ort:'garage', mode:opts.mode || 'athlet' }, cur:null, prev:[], step:0, back, nameEdited:false };
+  MIX.cur = mixGenerate(MIX.a);
+  mixRender(); show('editor'); $('screen-editor').scrollTop = 0;
+}
+const mixPhone = () => window.innerWidth < 760;
+function mixQuestionsHTML(only){
+  const A = MIX.a, q = (n, html) => (only === undefined || only === n) ? html : '';
+  return q(0, `<div class="mx-q"><p class="mx-qh">1 · ${APC_t('Was trainieren?')} <small>${APC_t('1 bis 2 wählen')}</small></p><div class="cu-seg wrap">${MIX_SKILLS.map(f => `<button type="button" data-mxf="${f}" aria-pressed="${A.f.includes(f)}">${f}</button>`).join('')}</div></div>`)
+    + q(1, `<div class="mx-q"><p class="mx-qh">2 · ${APC_t('Wie lange?')} <b class="mx-dur">${A.dur} Min</b></p><input type="range" id="mx-dur" min="20" max="60" step="5" value="${A.dur}" aria-label="Dauer in Minuten"><div class="mx-ticks"><span>20</span><span>30</span><span>40</span><span>50</span><span>60 Min</span></div></div>`)
+    + q(2, `<div class="mx-q"><p class="mx-qh">3 · ${APC_t('Wie hart?')}</p><div class="cu-seg wrap">${MIX_LOADS.map(([k, t, s]) => `<button type="button" data-mxl="${k}" aria-pressed="${A.load === k}">${t} · <span>${s}</span></button>`).join('')}</div></div>`)
+    + q(3, `<div class="mx-q"><p class="mx-qh">4 · ${APC_t('Wo?')}</p><div class="cu-seg wrap">${MIX_ORT.map(([k, t]) => `<button type="button" data-mxo="${k}" aria-pressed="${A.ort === k}">${t}</button>`).join('')}</div></div>`)
+    + (only === undefined || only === 3 ? `<p class="pnote mx-gear"><span>Geräte: aus «Trainings-Equipment»</span> – ${GEAR_ALL.filter(([k]) => hasGear(k)).length} / ${GEAR_ALL.length}. <span>Übungen mit fehlenden Geräten werden nicht gewählt.</span></p>` : '');
+}
+function mixProposalHTML(){
+  const D = MIX.cur;
+  if (!D) return `<div class="pbox mx-res"><p class="muted">${APC_t('Mit diesen Antworten gibt es zu wenige passende Übungen. Wähle eine andere Fähigkeit, Belastung oder einen anderen Ort.')}</p></div>`;
+  const m = custPreviewMission(D), T = m ? buildTimeline(m) : null, errs = custCheck(D), items = D.M.blocks.flatMap(b => b.t === 'zirkel' ? b.items : [b]);
+  const zirkel = D.M.blocks.length === 1 && D.M.blocks[0].t === 'zirkel', sum = L => L.reduce((a, s) => a + (+s.d || 0), 0);
+  return `<div class="pbox mx-res">
+    <div class="cu-sh"><b>${APC_t('Vorschlag')}</b><span class="mx-acts"><button type="button" class="btn btn-ghost btn-small" id="mx-prev" ${MIX.prev.length ? '' : 'disabled'}>← ${APC_t('Vorheriger')}</button><button type="button" class="btn btn-ghost btn-small" id="mx-new">⟳ ${APC_t('Neu mischen')}</button></span></div>
+    <div class="chips cu-chips">${T ? `<span>ca. ${fmtMin(T.total)} Min</span>` : ''}<span class="load-${D.mix.load}">${LOAD_TXT[D.mix.load]}</span><span>${zirkel ? APC_t('Zirkel') : APC_t('Nacheinander')}</span>${errs.length ? '' : `<span class="ok">✓ ${APC_t('Sicherheitscheck')}</span>`}</div>
+    <div class="mx-list">
+      <div class="mx-it"><span class="cu-lab mx-w">Warm-up</span><span>${APC_t('Standard-Warm-up')}</span><small>${fmtMin(sum(D.M.warm))} Min</small><span></span></div>
+      ${items.map((it, i) => `<div class="mx-it"><span class="cu-lab mx-m">${APC_t('Haupt')}</span><span><b>${custExName(it)}</b>${D.recent && !D.recent.has(it.ex) ? '' : ''}</span><small>${it.r}× ${fmtWork(it.d)}</small><span class="mx-ib">${exPrevBtn(`data-xpe="${it.ex}"`)}<button type="button" class="xp-b" data-mxr="${i}" aria-label="Diese Übung neu ziehen">⟳</button></span></div>`).join('')}
+      <div class="mx-it"><span class="cu-lab mx-c">Cool-down</span><span>${APC_t('Standard-Cool-down')}</span><small>${fmtMin(sum(D.M.cool))} Min</small><span></span></div>
+    </div>
+    ${errs.length ? errs.map(e => `<p class="cu-chk bad">✗ ${e}</p>`).join('') : ''}
+    <label class="mx-name"><span class="pe-lbl">${APC_t('Name (änderbar)')}</span><input type="text" id="mx-nm" class="pselect" maxlength="${CUST_MAX_NAME}" value="${rpEsc(D.name)}"></label>
+    <div class="bk-row"><button type="button" class="btn btn-primary" id="mx-ok" ${errs.length ? 'disabled' : ''}>${D.mode === 'eltern' ? APC_t('Übernehmen und freigeben') : APC_t('Übernehmen')}</button><button type="button" class="btn btn-ghost" id="mx-edit">${APC_t('Anpassen')}</button></div>
+    <ul class="mx-why"><li>${items.length} ${APC_t('Übungen für')} ${MIX.a.dur} Min${zirkel ? '' : ' · ' + APC_t('Pausen') + ' ' + MIX_PAUSE[D.mix.load] + ' s'}</li><li>${zirkel ? APC_t('Zirkel, weil Kraft oder Ausdauer ohne Schnelligkeit') : APC_t('Nacheinander, weil Schnelligkeit dabei ist oder kein Kraft-/Ausdauer-Schwerpunkt')}</li><li>${APC_t('Übungen der letzten 7 Tage kommen seltener dran')}</li></ul>
+  </div>`;
+}
+function mixRender(){
+  const sc = $('screen-editor'), phone = mixPhone(), A = MIX.a;
+  const head = `<div class="tr-head"><div><p class="eyebrow">${APC_t('Neue Mission · Mixer')}${A.mode === 'eltern' ? ' · <span class="cu-lab own">Eltern-Modus</span>' : ''}</p><h1>${phone && MIX.step < 4 ? APC_t(['Was trainieren?', 'Wie lange?', 'Wie hart?', 'Wo?'][MIX.step]) : APC_t('Was soll trainiert werden?')}</h1></div><button type="button" class="btn btn-ghost btn-small" id="mx-x">${APC_t('Abbrechen')}</button></div>`;
+  if (phone && MIX.step < 4){
+    sc.innerHTML = `<div class="inner cu-ed mx">${head}<div class="mx-steps">${[0, 1, 2, 3].map(i => `<i class="${i <= MIX.step ? 'on' : ''}"></i>`).join('')}</div>
+      <p class="eyebrow">${APC_t('Frage')} ${MIX.step + 1} / 4</p><div class="pbox">${mixQuestionsHTML(MIX.step)}</div>
+      <div class="bk-row">${MIX.step ? `<button type="button" class="btn btn-ghost" id="mx-back">${APC_t('Zurück')}</button>` : ''}<button type="button" class="btn btn-primary" id="mx-next" ${A.f.length ? '' : 'disabled'}>${MIX.step === 3 ? APC_t('Vorschlag zeigen') : APC_t('Weiter')}</button></div></div>`;
+  } else {
+    sc.innerHTML = `<div class="inner cu-ed mx">${head}<div class="mx-cols">${phone ? '' : `<div class="pbox">${mixQuestionsHTML()}</div>`}${mixProposalHTML()}</div>
+      ${phone ? `<button type="button" class="btn btn-ghost btn-small" id="mx-ask">← ${APC_t('Antworten ändern')}</button>` : ''}</div>`;
+  }
+  mixBind();
+}
+function mixBind(){
+  const sc = $('screen-editor'), A = MIX.a, regen = () => { if (MIX.cur) MIX.prev.push(JSON.stringify({ M:MIX.cur.M, name:MIX.cur.name, sig:MIX.cur.sig, mix:MIX.cur.mix })); MIX.cur = mixGenerate(A); mixRender(); };
+  const live = !mixPhone();
+  sc.querySelectorAll('[data-mxf]').forEach(b => b.onclick = () => { const f = b.dataset.mxf, i = A.f.indexOf(f);
+    if (i >= 0){ if (A.f.length > 1) A.f.splice(i, 1); } else { A.f.push(f); if (A.f.length > 2) A.f.shift(); }
+    if (live) regen(); else mixRender(); });
+  { const r = $('mx-dur'); if (r){ r.oninput = () => { A.dur = +r.value; sc.querySelector('.mx-dur').textContent = A.dur + ' Min'; }; r.onchange = () => { A.dur = +r.value; if (live) regen(); }; } }
+  sc.querySelectorAll('[data-mxl]').forEach(b => b.onclick = () => { A.load = b.dataset.mxl; if (live) regen(); else mixRender(); });
+  sc.querySelectorAll('[data-mxo]').forEach(b => b.onclick = () => { A.ort = b.dataset.mxo; if (live) regen(); else mixRender(); });
+  { const b = $('mx-next'); if (b) b.onclick = () => { MIX.step++; if (MIX.step === 4){ MIX.prev = []; MIX.cur = mixGenerate(A); } mixRender(); }; }
+  { const b = $('mx-back'); if (b) b.onclick = () => { MIX.step--; mixRender(); }; }
+  { const b = $('mx-ask'); if (b) b.onclick = () => { MIX.step = 0; mixRender(); }; }
+  $('mx-x').onclick = () => { const back = MIX.back; MIX = null; back(); };
+  { const b = $('mx-new'); if (b) b.onclick = () => { if (!MIX.cur) return; MIX.prev.push(JSON.stringify({ M:MIX.cur.M, name:MIX.cur.name, sig:MIX.cur.sig, mix:MIX.cur.mix }));
+      const keep = MIX.cur; MIX.cur = mixGenerate(A, keep) || keep; if (!MIX.nameEdited) MIX.cur.name = mixDraft(A, []).name; else MIX.cur.name = keep.name; mixRender(); }; }
+  { const b = $('mx-prev'); if (b) b.onclick = () => { const p = MIX.prev.pop(); if (!p) return; const o = JSON.parse(p), D = mixDraft(o.mix || A, []);
+      D.M = o.M; D.name = o.name; D.sig = o.sig; if (o.mix) D.mix = o.mix; D.recent = MIX.cur ? MIX.cur.recent : null; MIX.cur = D; mixRender(); }; }
+  sc.querySelectorAll('[data-mxr]').forEach(b => b.onclick = () => mixRerollOne(+b.dataset.mxr));
+  bindExPreview(sc);
+  { const n = $('mx-nm'); if (n) n.oninput = () => { MIX.cur.name = n.value; MIX.nameEdited = true; const ok = $('mx-ok'); if (ok) ok.disabled = custCheck(MIX.cur).length > 0; }; }
+  { const b = $('mx-ok'); if (b) b.onclick = () => { const D = MIX.cur; if (!D || custCheck(D).length) return; D.back = MIX.back; MIX = null; custCommit(D); }; }
+  { const b = $('mx-edit'); if (b) b.onclick = () => { const D = MIX.cur; if (!D) return; D.back = MIX.back; D.dirty = true; MIX = null; CUST_D = D; custRender(); $('screen-editor').scrollTop = 0; }; }
+}
+function custStartChoice(mode, back){
+  const ov = custOverlay(`<p class="eyebrow" style="margin:0">${APC_t('Neue Mission')}</p><h2>${APC_t('Wie willst du starten?')}</h2>
+    <div class="mx-choice"><button type="button" class="mx-ch hl" id="ch-mix"><span class="mx-ic">⟳</span><b>${APC_t('Mixer')}</b><span>${APC_t('Ein paar Fragen beantworten – die App stellt die Mission zusammen.')}</span></button>
+      <button type="button" class="mx-ch" id="ch-tpl"><span class="mx-ic">✎</span><b>${APC_t('Vorlage anpassen')}</b><span>${APC_t('Ein Training wählen und Übung für Übung selbst gestalten.')}</span></button></div>
+    <button type="button" class="fbk-skip" id="ch-x">${APC_t('Abbrechen')}</button>`, 'cu-pick');
+  $('ch-mix').onclick = () => { ov.remove(); openMixer({ mode, back }); };
+  $('ch-tpl').onclick = () => { ov.remove(); openCustEditor({ mode, back }); };
+  $('ch-x').onclick = () => ov.remove();
 }
 
 const toast = t => gameToast(rpEsc(APC_t(t)));

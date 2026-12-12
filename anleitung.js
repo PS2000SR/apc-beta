@@ -53,6 +53,7 @@ window.APC_MANUAL = {
     "- **Missionsliste:** alle Missionen nach Bereich, mit Dauer und Inhalt, inklusive Ersatztrainings.",
    "- **Eigene Missionen:** Unter Trainings → «Neue Mission» ein Training als Vorlage wählen, Übungen tauschen, hinzufügen, entfernen oder verschieben und Arbeitszeit, Durchgänge und Pausen mit Plus/Minus einstellen. Der Hauptteil läuft nacheinander oder als Zirkel. Dauer, Belastung, Schwerpunkt und Equipment rechnet die App selbst aus.",
    "- **Sicherheitscheck:** Gespeichert werden kann nur, wenn Warm-up (mind. 5 Min) und Cool-down (mind. 3 Min) dabei sind, die Mission höchstens 60 Minuten dauert, höchstens 8 Übungen im Hauptteil und 8 Durchgänge pro Übung hat. Zirkel gibt es nur bei Kraft, Stabilität, Koordination oder Ausdauer.",
+   "- **Missions-Mixer:** «Neue Mission» → «Mixer»: vier Fragen (was trainieren, wie lange, wie hart, wo), die App stellt eine passende Mission aus der Übungsbibliothek zusammen. Geräte kommen aus «Trainings-Equipment». «Neu mischen» ergibt einen anderen Vorschlag (Übungen der letzten 7 Tage seltener), «Vorheriger» holt den letzten zurück, ⟳ zieht eine einzelne Übung neu. «Übernehmen» speichert, «Anpassen» öffnet den Editor.",
    "- **Sofort trainieren, später freigeben:** Eine selbst erstellte oder geänderte Mission ist sofort nutzbar und trägt bis zur Freigabe der Eltern das Etikett «Noch nicht freigegeben». Sie zählt normal für XP, Wochenziel und Serie. Im Mission Center wird sie nicht vorgeschlagen."
    ]
   },
