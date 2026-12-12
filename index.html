@@ -1505,6 +1505,121 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
 .wr-list b.ok{color:var(--ok)}
 .wr-tog{display:flex;flex-direction:column;gap:6px}
 @media (max-width:760px){.wr-week{grid-template-columns:1fr}.wr-week .pday{min-height:0;flex-direction:row;align-items:center}.wr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- APC 3.3: Eigene Missionen ---------- */
+.cu-lab{display:inline-flex;align-items:center;gap:4px;width:max-content;font:700 .72rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;border-radius:6px;padding:2px 7px}
+.cu-lab.own{background:rgba(127,212,255,.14);color:var(--ice)}
+.cu-lab.wait{background:rgba(244,198,78,.16);color:var(--gold);border:1px solid rgba(244,198,78,.5)}
+.cu-lab.ok{background:rgba(63,224,165,.14);color:var(--ok)}
+.cu-lab.no{background:rgba(255,68,88,.14);color:#FF9AA6;border:1px solid rgba(255,68,88,.45)}
+.cu-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:6px}
+.cu-head h2{margin:0;font-family:var(--f-display);font-weight:800;font-size:1.5rem;text-transform:uppercase;letter-spacing:.04em}
+.lib-tile.cu-new{border:1.5px dashed var(--ice);background:rgba(127,212,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;color:var(--ice);min-height:120px}
+.cu-new .cu-plus{font:800 2.4rem/1 var(--f-display)}
+.cu-new b{font-family:var(--f-display);font-size:1.25rem;text-transform:uppercase;color:var(--ice)}
+.cu-new small{color:var(--muted)}
+.lib-tile.cu-wait{border-color:rgba(244,198,78,.6)!important;box-shadow:inset 0 0 0 1px rgba(244,198,78,.18),var(--e2)}
+.lib-tile.cu-no{border-color:rgba(255,68,88,.55)!important}
+.lib-tile.cu-no .lt-fig{opacity:.4}
+.lib-tile.cu-own{border-color:rgba(127,212,255,.4)}
+.cu-note{display:block;color:#FF9AA6;background:rgba(255,68,88,.08);border-radius:8px;padding:6px 8px;margin:4px 0;font-size:.85rem}
+.cu-banner{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;background:rgba(244,198,78,.10);border:1px solid rgba(244,198,78,.5);border-radius:12px;padding:10px 14px;margin:8px 0;color:var(--text)}
+.cu-banner b{color:var(--gold)}
+#btn-cust-edit{margin-top:6px}
+/* Editor */
+#screen-editor > .inner{margin:0 0 auto;justify-content:flex-start}
+.cu-ed{width:100%;max-width:1120px}
+.cu-cols{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:14px;align-items:start}
+.cu-side{position:sticky;top:0;display:flex;flex-direction:column;gap:4px}
+.cu-kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:5px 0;font-size:.92rem}.cu-kv span{color:var(--muted)}.cu-kv b{text-align:right}
+.cu-chk{margin:3px 0;font-size:.9rem}.cu-chk.ok{color:var(--ok)}.cu-chk.bad{color:#FF9AA6}
+.cu-acts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.cu-names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cu-names label,.cu-side label{display:flex;flex-direction:column;gap:4px}
+.cu-names input,.cu-side textarea,.cu-ov textarea,.cu-flt input{width:100%;min-height:44px;box-sizing:border-box}
+.cu-rn{color:var(--text)}
+.cu-sec summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;padding:2px 0}
+.cu-sec summary::-webkit-details-marker{display:none}
+.cu-sec summary b,.cu-sh b{font-family:var(--f-display);font-weight:800;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase}
+.cu-sec summary small{color:var(--muted)}
+.cu-sec summary::after{content:"▾";color:var(--ice);margin-left:8px}
+.cu-sec[open] summary{margin-bottom:8px}
+.cu-sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.cu-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:7px 9px;margin-bottom:6px}
+.cu-row.nogear{border-color:rgba(244,198,78,.5)}
+.cu-row.pause{opacity:.85}
+.cu-nm{display:flex;flex-direction:column;align-items:flex-start;gap:1px;background:none;border:0;color:var(--text);text-align:left;font:inherit;cursor:pointer;min-width:0;padding:0}
+.cu-nm b{font-weight:700;font-size:.98rem;line-height:1.2}
+.cu-nm small{color:var(--ice);font-size:.78rem}
+.cu-row.nogear .cu-nm small{color:var(--gold)}
+.cu-nums{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cu-st{display:flex;flex-direction:column;align-items:center;gap:1px}
+.cu-st small{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.cu-pm{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--ink)}
+.cu-pm button{width:30px;height:32px;border:0;background:none;color:var(--ice);font:700 1.05rem var(--f-body);cursor:pointer}
+.cu-pm em{font-style:normal;min-width:46px;text-align:center;font-weight:700;font-size:.88rem}
+.cu-mv{display:flex;flex-direction:column}
+.cu-mv button,.cu-x{background:none;border:0;color:var(--muted);font-size:1rem;cursor:pointer;min-width:30px;min-height:22px}
+.cu-x{font-size:1.3rem;color:#FF9AA6;min-height:34px}
+.cu-grp{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;background:rgba(127,212,255,.03)}
+.cu-gh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.cu-gh b{font-family:var(--f-display);font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.cu-gh small{color:var(--muted);flex:1}
+.cu-add{display:block;width:100%;border:1.5px dashed var(--line);border-radius:12px;padding:9px;background:none;color:var(--ice);font:700 .9rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;min-height:44px}
+.cu-add.sm{min-height:38px;padding:6px}
+.cu-seg{display:inline-flex;gap:2px;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:2px}
+.cu-seg.wrap{display:flex;flex-wrap:wrap;gap:6px;background:none;border:0;padding:0}
+.cu-seg button{border:0;background:none;color:var(--muted);font:700 .82rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;border-radius:7px;cursor:pointer;min-height:34px}
+.cu-seg.wrap button{border:1px solid var(--line);background:var(--panel-2)}
+.cu-seg button[aria-pressed="true"]{background:var(--ice);color:var(--on-ice)}
+/* Auswahl, Prüfen */
+.cu-ov .fbk-card{max-width:760px;width:calc(100% - 24px);max-height:calc(100vh - 40px);overflow:auto;text-align:left}
+.cu-flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.cu-flt input{flex:1;min-width:160px}
+.cu-all{display:flex;gap:6px;align-items:center;font-size:.88rem;color:var(--muted);margin:4px 0}
+.cu-plist{display:flex;flex-direction:column;gap:6px;max-height:48vh;overflow:auto;margin:6px 0}
+.cu-pi{display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.cu-pi small{color:var(--muted)}
+.cu-pi.off{opacity:.45;cursor:not-allowed}
+.cu-pi.cur{border-color:var(--ice)}
+.cu-chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.cu-chips span{background:var(--panel-2);border:1px solid var(--line);border-radius:7px;padding:3px 8px;font-size:.85rem}
+.cu-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:6px 0}
+.cu-ps{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.cu-ps b{font-family:var(--f-display);text-transform:uppercase;letter-spacing:.06em}
+.cu-ps ol{margin:4px 0 0;padding-left:18px;font-size:.88rem}
+.cu-ps li small{display:block;color:var(--muted)}
+.cu-ps li.z{list-style:none;margin-left:-18px;color:var(--ice);font-weight:700}
+.cu-diff{list-style:none;margin:4px 0 0;padding:0;font-size:.88rem}
+.cu-diff li{display:flex;gap:6px;padding:3px 0;border-bottom:1px dashed var(--line)}
+.cu-diff li:last-child{border:0}
+.cu-diff i{font-style:normal;font-weight:800;width:14px;text-align:center;flex:none}
+.cu-diff .p i{color:var(--ok)}.cu-diff .m i{color:#FF9AA6}.cu-diff .c i,.cu-diff .s i{color:var(--gold)}
+.cu-vw{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px;margin-top:6px}
+.cu-vacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cu-bad{color:#FF9AA6!important;border-color:rgba(255,68,88,.45)!important}
+.cu-badfill{background:#FF4458!important;color:#fff!important}
+.cu-req{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--panel-2);border:1px solid rgba(244,198,78,.45);border-radius:12px;padding:10px 12px;margin-top:8px}
+.cu-rq-a{display:flex;flex-direction:column;gap:3px}
+.cu-rn{font-family:var(--f-display);font-weight:800;font-size:1.2rem;text-transform:uppercase}
+.cu-rq-c{display:flex;flex-direction:column;gap:6px}
+.cu-tbl{display:flex;flex-direction:column;gap:5px;margin:6px 0}
+.cu-tr{display:grid;grid-template-columns:minmax(0,2fr) auto .8fr .8fr .5fr auto;gap:8px;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);text-align:left;font:inherit;cursor:pointer}
+.cu-tr small{display:block;color:var(--muted)}
+.cu-go{color:var(--ice);font-weight:800}
+@media (max-width:760px){
+  .cu-cols,.cu-vw{grid-template-columns:minmax(0,1fr)}
+  .cu-side{position:static}
+  .cu-names{grid-template-columns:1fr}
+  .cu-row{grid-template-columns:minmax(0,1fr) auto auto}
+  .cu-row .cu-nums{grid-column:1 / -1;justify-content:flex-start;order:5}
+  .cu-mv{flex-direction:row}
+  .cu-req{grid-template-columns:minmax(0,1fr)}
+  .cu-rq-c{flex-direction:row}
+  .cu-tr{grid-template-columns:minmax(0,1fr) auto auto}
+  .cu-tr > span:nth-child(3),.cu-tr > span:nth-child(4){display:none}
+}
+html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba(255,255,255,.85)}
 </style>
 
 <script>try{if(localStorage.getItem('apc.theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}</script>
@@ -1576,6 +1691,7 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
     <section id="screen-report" class="screen" hidden></section>
     <section id="screen-camps" class="screen" hidden></section>
     <section id="screen-hours" class="screen" hidden></section>
+    <section id="screen-editor" class="screen" hidden></section>
     <section id="screen-games" class="screen" hidden></section>
     <section id="screen-setup" class="screen" hidden></section>
     <section id="screen-player" class="screen" hidden>
@@ -1618,9 +1734,12 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.2';
+const APP_VERSION = '3.3';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.3', date:'12.12.2026',
+    neu:['Eigene Missionen: Unter Trainings → «Neue Mission» ein Training als Vorlage wählen, Übungen tauschen, hinzufügen oder entfernen, Zeiten, Durchgänge und Pausen einstellen und einen eigenen Namen geben. Ein Sicherheitscheck prüft Warm-up, Cool-down, Dauer und Umfang.', 'Selbst erstellte Missionen sind sofort trainierbar und tragen bis zur Freigabe das Etikett «Noch nicht freigegeben».', 'Eltern-Bereich: eigene Missionen im Reiter «Bestätigen» prüfen, freigeben, anpassen oder mit Notiz zurückweisen; Übersicht und eigene Missionen der Eltern im Reiter «Planung».'],
+    fix:[] },
   { v:'3.2', date:'12.12.2026',
     neu:['Grundlage für den Missionen-Konfigurator: Übungen und Übungssets sind jetzt eine eigene Übungsbibliothek mit Kategorien (Teil, Fähigkeit, Belastung, Geräte, Standardzeiten). Trainings laufen genau gleich wie bisher.'],
     fix:['Kopfzeile liegt unter der Statusleiste des iPads und ist nicht mehr unscharf; BETA-Zeichen auf Höhe der Kopfzeile.', 'Trainings, Abzeichen, Rekorde und Saison: doppelter Knopf «Mission Center» entfernt (oben bleibt er).'] },
@@ -2727,7 +2846,7 @@ Object.assign(ANIMS, {
    abgeleitet vom Standardwert, bei Standardwert «null» aus STORE_SHAPE). Ein beschädigter Block (kein gültiges
    JSON oder falsche Art, z. B. nach einer fehlerhaften Sicherung) wird vor dem Ersetzen unverändert als
    «apc.defekt.<name>» aufbewahrt (nur auf dem Gerät, nicht in der Cloud) – die App startet dann mit dem Standardwert. */
-const STORE_SHAPE = { 'apc.week.v1':'obj', 'apc.planx.v1':'obj', 'apc.feel.v1':'obj' };
+const STORE_SHAPE = { 'apc.week.v1':'obj', 'apc.planx.v1':'obj', 'apc.feel.v1':'obj', 'apc.custom.v1':'list' };
 const store = {
   shape(x){ return Array.isArray(x) ? 'list' : x === null ? 'null' : typeof x === 'object' ? 'obj' : typeof x; },
   keep(k, v){ try{ const d = 'apc.defekt.' + String(k).replace(/^apc\./, ''); if (localStorage.getItem(d) === null) localStorage.setItem(d, v);
@@ -2743,6 +2862,443 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
 const settings = Object.assign({ music:true, sfx:true, voice:true, musicStyle:'track:face-off', voiceName:'' }, store.get('apc.settings.v1', {}));
+
+/* =====================================================================
+   APC 3.3 – Eigene Missionen (Missionen-Konfigurator, Etappe 2, Variante A)
+   Athlet erstellt und nutzt sofort, Eltern geben nachträglich frei («Noch nicht freigegeben»).
+   Daten pro Familie in apc.custom.v1 (Cloud-Abgleich, Sicherung). Format der Mission wie lib/missionen.js.
+   ===================================================================== */
+const CUST_KEY = 'apc.custom.v1';
+const CUST_MAX_NAME = 30, CUST_MAIN_MAX = 8, CUST_ROUNDS_MAX = 8, CUST_WARM_MIN = 300, CUST_COOL_MIN = 180, CUST_TOTAL_MAX = 3600;
+const CUST_CIRCUIT_OK = ['Kraft', 'Stabilität', 'Koordination', 'Ausdauer'];
+const custClean = v => String(v || '').replace(/[<>"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, CUST_MAX_NAME);
+let CUST_RECS = (() => { const L = store.get(CUST_KEY, []); return Array.isArray(L) ? L.filter(r => r && typeof r === 'object' && /^my-\d{3,}$/.test(r.id || '') && r.data && typeof r.data === 'object') : []; })();
+function custBuild(r){
+  try {
+    const m = makeSet(expandSet({ ...r.data, n:0, playable:true }));
+    if (!m.sections.length || !m.sections[1].blocks.length) return null;
+    Object.assign(m, { id:r.id, n:0, label:'Eigene Mission', title:r.name || 'Eigene Mission', tagline:r.sub || '', custom:true, rec:r,
+      greeting:`Hallo ${PROFILE.name}! Eigene Mission: ${r.name}. Bereit?`, playable:r.status !== 'zurueck' && !r.deleted });
+    return m;
+  } catch(e){ console.warn('APC: eigene Mission nicht lesbar', r && r.id, e); return null; }
+}
+let CUSTOM = [];
+const custRebuild = () => { CUSTOM = CUST_RECS.map(custBuild).filter(Boolean); };
+custRebuild();
+const custSave = () => { store.set(CUST_KEY, CUST_RECS); custRebuild(); };
+const custRec = id => CUST_RECS.find(r => r.id === id);
+const findM = id => SETS.find(x => x.id === id) || CUSTOM.find(x => x.id === id);
+const custVisible = () => CUSTOM.filter(m => !m.rec.deleted && !m.rec.hidden);
+const custOpen = () => CUST_RECS.filter(r => !r.deleted && r.status === 'offen');
+const custNextId = () => { let n = 0; CUST_RECS.forEach(r => { const k = parseInt(r.id.slice(3), 10); if (k > n) n = k; }); return 'my-' + String(n + 1).padStart(3, '0'); };
+const custLabel = r => r.deleted ? '' : r.status === 'zurueck' ? '<span class="cu-lab no">Braucht Anpassung</span>'
+  : r.status === 'offen' ? '<span class="cu-lab wait">● Noch nicht freigegeben</span>' : '<span class="cu-lab own">Eigene Mission</span>';
+const custBaseTitle = r => { const b = findM(r.base) || CUSTOM.find(x => x.id === r.base); return b ? (b.custom ? b.title : 'Übungsset ' + b.n) : ''; };
+
+/* ---- Vorlage (Datenform mit $W/$B/$Z/$RF/$brk) <-> Editor-Modell ---- */
+const custTplData = id => { const o = (window.APC_MISSIONEN || []).find(x => 'set-' + String(x.n).padStart(2, '0') === id); if (o) return o; const r = custRec(id); return r ? r.data : null; };
+const custLoadOf = id => { const m = findM(id); return m ? m.load : 'mittel'; };
+function custToModel(data, load){
+  const hi = load === 'hoch', W = x => x && x.$W ? { ex:x.$W[0], d:+x.$W[1] || 30, o:x.$W[2] || null } : null;
+  const eff = b => !b ? 0 : b.$RF ? +b.$RF[0] : b.$brk ? (b.$brk[0] === 'rest' ? (hi ? PAUSE_HIGH : PAUSE_SEC) : +b.$brk[1]) : b.fixed ? b.duration : (hi ? PAUSE_HIGH : PAUSE_SEC);
+  const warm = (data.warmup || []).map(W).filter(Boolean);
+  const cool = data.cooldown ? data.cooldown.map(W).filter(Boolean) : COOL_STD().map(s => ({ ex:s.ex, d:s.duration, o:s.o }));
+  const blocks = (data.main || []).map(x => {
+    if (x.$B){ const [ex, w, r, p, o] = x.$B; return { t:'single', ex, d:+w, o:o || null, r:+r || 1, p: p ? (hi ? PAUSE_HIGH : PAUSE_SEC) : 0 }; }
+    if (x.$Z) return { t:'zirkel', items:x.$Z.filter(b => b.$B).map(b => ({ ex:b.$B[0], d:+b.$B[1], o:b.$B[4] || null, r:+b.$B[2] || 1 })) };
+    if (x.steps && x.steps.length === 1 && x.steps[0].$W && !x.circuit){ const s = W(x.steps[0]); return { t:'single', ...s, r:+x.repeat || 1, p:eff(x.between) }; }
+    if (x.steps) return { t:'folge', r:+x.repeat || 1, p:eff(x.between), circuit:!!x.circuit,
+      steps:x.steps.map(s => s.$W ? W(s) : s.$RF ? { pause:+s.$RF[0] } : s.$brk ? { pause:eff(s) } : null).filter(Boolean) };
+    return { t:'raw', raw:x };
+  });
+  return { warm, cool, blocks };
+}
+function custFromModel(M){
+  const W = s => ({ $W:[s.ex, s.d, s.o || null] }), RF = p => p ? { $RF:[p] } : null;
+  return {
+    warmup: M.warm.map(W), cooldown: M.cool.map(W),
+    main: M.blocks.map(b => b.t === 'single' ? { repeat:b.r, between:RF(b.p), proAfter:true, steps:[W(b)] }
+      : b.t === 'zirkel' ? { $Z:b.items.map(i => ({ $B:[i.ex, i.d, i.r, 0, i.o || null] })) }
+      : b.t === 'folge' ? { repeat:b.r, between:RF(b.p), proAfter:true, ...(b.circuit ? { circuit:true } : {}), steps:b.steps.map(s => s.pause != null ? { $RF:[s.pause] } : W(s)) }
+      : b.raw)
+  };
+}
+const custMainEx = M => M.blocks.flatMap(b => b.t === 'single' ? [b] : b.t === 'zirkel' ? b.items : b.t === 'folge' ? b.steps.filter(s => s.ex) : []);
+const custExName = s => (s.o && s.o.name) || (EXERCISES[s.ex] && EXERCISES[s.ex].name) || s.ex;
+const custKat = ex => (LIB_UEB[ex] && LIB_UEB[ex].kat) || { teil:[], faehigkeit:[], geraete:[] };
+const custGearOk = ex => custKat(ex).geraete.every(g => { const hit = GEAR_MAP.find(([re]) => re.test(g)); return !hit || hit[1].some(hasGear); });
+function custDerive(D){
+  const tpl = D.tplModel, ids = custMainEx(D.M).map(s => s.ex).join(), same = tpl && ids === custMainEx(tpl).map(s => s.ex).join();
+  let load = D.tplMeta.load || 'mittel', pillars = D.tplMeta.pillars || [];
+  if (!same){
+    const L = { niedrig:1, mittel:2, hoch:3 }, xs = custMainEx(D.M).map(s => L[custKat(s.ex).belastung] || 2), avg = xs.reduce((a, b) => a + b, 0) / Math.max(1, xs.length);
+    load = avg >= 2.5 ? 'hoch' : avg >= 1.6 ? 'mittel' : 'niedrig';
+    const F = {}; custMainEx(D.M).forEach(s => custKat(s.ex).faehigkeit.forEach(f => { F[f] = (F[f] || 0) + 1; }));
+    const top = Object.entries(F).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]); if (top.length) pillars = top;
+  }
+  const tplEx = new Set(tpl ? [...tpl.warm, ...tpl.cool, ...custMainEx(tpl)].map(s => s.ex) : []), eq = (D.tplMeta.equipment || []).slice();
+  [...D.M.warm, ...D.M.cool, ...custMainEx(D.M)].forEach(s => { if (!tplEx.has(s.ex)) custKat(s.ex).geraete.forEach(g => { if (!eq.includes(g)) eq.push(g); }); });
+  return { load, pillars, equipment:eq };
+}
+function custData(D){
+  const der = custDerive(D), meta = D.tplMeta;
+  const data = { title:custClean(D.name) || 'Eigene Mission', tagline:custClean(D.sub), desc:meta.desc || '', load:der.load, pillars:der.pillars, equipment:der.equipment,
+    ort:meta.ort || 'Home / Garage', wSub:meta.wSub, wTip:meta.wTip, mSub:meta.mSub || 'Deine eigene Mission – gib alles!', tip:meta.tip, cSub:meta.cSub, cTip:meta.cTip, ...custFromModel(D.M) };
+  Object.keys(data).forEach(k => { if (data[k] === undefined) delete data[k]; });
+  return data;
+}
+function custPreviewMission(D){ return custBuild({ id:'my-000', name:custClean(D.name) || 'Eigene Mission', sub:custClean(D.sub), status:'offen', data:custData(D) }); }
+function custCheck(D){
+  const out = [], sum = L => L.reduce((a, s) => a + (+s.d || 0), 0), main = custMainEx(D.M), mn = x => String(Math.round(x / 60 * 10) / 10).replace('.', window.APC_LANG === 'en' ? '.' : ',');
+  if (!custClean(D.name)) out.push('Name fehlt.');
+  if (sum(D.M.warm) < CUST_WARM_MIN) out.push(`Warm-up mindestens 5 Minuten (jetzt ${mn(sum(D.M.warm))} Min).`);
+  if (sum(D.M.cool) < CUST_COOL_MIN) out.push(`Cool-down mindestens 3 Minuten (jetzt ${mn(sum(D.M.cool))} Min).`);
+  if (!main.length) out.push('Der Hauptteil braucht mindestens eine Übung.');
+  if (main.length > CUST_MAIN_MAX) out.push(`Höchstens ${CUST_MAIN_MAX} Übungen im Hauptteil (jetzt ${main.length}).`);
+  if (D.M.blocks.some(b => (b.r || 1) > CUST_ROUNDS_MAX || (b.items || []).some(i => i.r > CUST_ROUNDS_MAX))) out.push(`Höchstens ${CUST_ROUNDS_MAX} Durchgänge pro Übung.`);
+  const der = custDerive(D);
+  if (D.M.blocks.some(b => b.t === 'zirkel' || b.circuit) && !der.pillars.some(p => CUST_CIRCUIT_OK.includes(p))) out.push('Zirkel nur bei Kraft, Rumpf/Stabilität, Koordination oder Ausdauer.');
+  if ([...D.M.warm, ...D.M.cool, ...main].some(s => /^np/.test(s.ex) && !D.npOk.has(s.ex))) out.push('Nackenübungen mit Partner nur aus der Vorlage.');
+  const m = custPreviewMission(D); if (m && buildTimeline(m).total > CUST_TOTAL_MAX) out.push(`Höchstens 60 Minuten (jetzt ${fmtMin(buildTimeline(m).total)} Min).`);
+  if (!m) out.push('Die Mission lässt sich so nicht zusammenstellen.');
+  return out;
+}
+
+/* ---- Editor (Variante A: Liste mit Plus/Minus) ---- */
+let CUST_D = null;
+function custNewDraft(tplId, mode, rec){
+  const data = rec ? rec.data : custTplData(tplId); if (!data) return null;
+  const load = rec ? rec.data.load : custLoadOf(tplId), M = custToModel(data, load);
+  const base = rec ? rec.base : tplId, tplData = custTplData(base) || data;
+  const tplModel = custToModel(tplData, custLoadOf(base));
+  const meta = rec ? rec.data : data;
+  const b = findM(tplId);
+  return { id:rec ? rec.id : null, base, mode, M, tplModel, tplMeta:{ load:meta.load || load, pillars:meta.pillars || (b && b.pillars) || [], equipment:meta.equipment || (b && b.equipment) || [],
+      desc:meta.desc, ort:meta.ort, wSub:meta.wSub, wTip:meta.wTip, mSub:meta.mSub, tip:meta.tip, cSub:meta.cSub, cTip:meta.cTip },
+    name: rec ? rec.name : custClean(((b && b.title) || 'Mission') + ' – ' + APC_t('Kopie')), sub: rec ? (rec.sub || '') : '', note:'',
+    npOk:new Set([...M.warm, ...M.cool, ...custMainEx(M)].map(s => s.ex).filter(x => /^np/.test(x))), dirty:false };
+}
+const custFmtS = s => s >= 60 && s % 60 === 0 ? (s / 60) + ' Min' : s + ' s';
+function custStep(path, step, min, max, val, label){
+  return `<span class="cu-st"><small>${label}</small><span class="cu-pm"><button type="button" data-cdec="${path}" data-cstep="${step}" data-cmin="${min}" aria-label="${label} weniger">−</button><em>${label === 'Durchg.' ? val + '×' : custFmtS(val)}</em><button type="button" data-cinc="${path}" data-cstep="${step}" data-cmax="${max}" aria-label="${label} mehr">+</button></span></span>`;
+}
+const custMove = (list, i) => `<span class="cu-mv"><button type="button" data-cup="${list}.${i}" aria-label="Nach oben">↑</button><button type="button" data-cdown="${list}.${i}" aria-label="Nach unten">↓</button></span>`;
+function custRow(list, i, s, kind){
+  const ok = custGearOk(s.ex);
+  const nums = kind === 'single' ? custStep(`${list}.${i}.d`, 5, 5, 600, s.d, 'Arbeit') + custStep(`${list}.${i}.r`, 1, 1, CUST_ROUNDS_MAX, s.r, 'Durchg.') + custStep(`${list}.${i}.p`, 5, 0, 300, s.p, 'Pause')
+    : kind === 'zitem' ? custStep(`${list}.${i}.d`, 5, 5, 600, s.d, 'Arbeit') + custStep(`${list}.${i}.r`, 1, 1, CUST_ROUNDS_MAX, s.r, 'Durchg.')
+    : custStep(`${list}.${i}.d`, 5, 5, 600, s.d, 'Dauer');
+  return `<div class="cu-row${ok ? '' : ' nogear'}"><button type="button" class="cu-nm" data-cswap="${list}.${i}"><b>${custExName(s)}</b><small>${ok ? '⇄ Tauschen' : 'Gerät fehlt · ⇄ Tauschen'}${s.o && s.o.sides ? ' · Seitenwechsel' : ''}</small></button>
+    <span class="cu-nums">${nums}</span>${custMove(list, i)}<button type="button" class="cu-x" data-cdel="${list}.${i}" aria-label="Entfernen">×</button></div>`;
+}
+function custEditorHTML(){
+  const D = CUST_D, M = D.M, m = custPreviewMission(D), T = m ? buildTimeline(m) : null, der = custDerive(D), errs = custCheck(D);
+  const sum = L => L.reduce((a, s) => a + (+s.d || 0), 0);
+  const allSingle = M.blocks.length && M.blocks.every(b => b.t === 'single'), oneZ = M.blocks.length === 1 && M.blocks[0].t === 'zirkel';
+  const blocks = M.blocks.map((b, i) => b.t === 'single' ? custRow('b', i, b, 'single')
+    : b.t === 'zirkel' ? `<div class="cu-grp"><div class="cu-gh"><b>Zirkel</b><small>A-B-C, A-B-C … · Pausen automatisch</small>${custMove('b', i)}<button type="button" class="cu-x" data-cdel="b.${i}" aria-label="Zirkel entfernen">×</button></div>
+        ${b.items.map((it, k) => custRow(`b.${i}.items`, k, it, 'zitem')).join('')}<button type="button" class="cu-add sm" data-cadd="b.${i}.items">+ Übung in den Zirkel</button></div>`
+    : b.t === 'folge' ? `<div class="cu-grp"><div class="cu-gh"><b>Folge</b><small>alle Übungen nacheinander, dann wiederholen</small>${custStep(`b.${i}.r`, 1, 1, CUST_ROUNDS_MAX, b.r, 'Durchg.')}${custStep(`b.${i}.p`, 5, 0, 300, b.p, 'Pause')}${custMove('b', i)}<button type="button" class="cu-x" data-cdel="b.${i}" aria-label="Folge entfernen">×</button></div>
+        ${b.steps.map((s, k) => s.ex ? custRow(`b.${i}.steps`, k, s, 'step') : `<div class="cu-row pause"><span class="cu-nm"><b>Pause</b></span><span class="cu-nums">${custStep(`b.${i}.steps.${k}.pause`, 5, 5, 300, s.pause, 'Dauer')}</span>${custMove(`b.${i}.steps`, k)}<button type="button" class="cu-x" data-cdel="b.${i}.steps.${k}" aria-label="Entfernen">×</button></div>`).join('')}
+        <button type="button" class="cu-add sm" data-cadd="b.${i}.steps">+ Übung in die Folge</button></div>`
+    : `<div class="cu-row"><span class="cu-nm"><b>Spezieller Block</b><small>aus der Vorlage, nicht veränderbar</small></span>${custMove('b', i)}<button type="button" class="cu-x" data-cdel="b.${i}" aria-label="Entfernen">×</button></div>`).join('');
+  return `<div class="inner cu-ed">
+    <div class="tr-head"><div><p class="eyebrow">${D.id ? 'Eigene Mission bearbeiten' : 'Neue eigene Mission'} · Vorlage ${rpEsc(custBaseTitle({ base:D.base }) || '')}${D.mode === 'eltern' ? ' · <span class="cu-lab own">Eltern-Modus</span>' : ''}</p>
+      <h1 data-noi18n>${rpEsc(custClean(D.name) || 'Eigene Mission')}</h1></div></div>
+    <div class="cu-cols">
+      <div class="cu-main">
+        <div class="pbox cu-names"><label><span class="pe-lbl">Name (höchstens 30 Zeichen)</span><input type="text" id="cu-name" class="pselect" maxlength="${CUST_MAX_NAME}" value="${rpEsc(D.name)}"></label>
+          <label><span class="pe-lbl">Untertitel (freiwillig)</span><input type="text" id="cu-sub" class="pselect" maxlength="${CUST_MAX_NAME}" value="${rpEsc(D.sub)}" placeholder="z. B. Für Tage ohne Eistraining"></label></div>
+        <details class="pbox cu-sec"${D.openW ? ' open' : ''} data-csec="w"><summary><b>Warm-up</b><small>${M.warm.length} Übungen · ${fmtMin(sum(M.warm))} Min</small></summary>
+          ${M.warm.map((s, i) => custRow('w', i, s, 'step')).join('')}<button type="button" class="cu-add" data-cadd="w">+ Übung hinzufügen</button></details>
+        <div class="pbox cu-sec"><div class="cu-sh"><b>Hauptteil</b>${allSingle || oneZ ? `<span class="cu-seg" role="group" aria-label="Ablauf"><button type="button" data-cmode="seq" aria-pressed="${allSingle}">Nacheinander</button><button type="button" data-cmode="zirkel" aria-pressed="${oneZ}">Zirkel</button></span>` : ''}</div>
+          ${blocks}<button type="button" class="cu-add" data-cadd="b">+ Übung hinzufügen</button></div>
+        <details class="pbox cu-sec"${D.openC ? ' open' : ''} data-csec="c"><summary><b>Cool-down</b><small>${M.cool.length} Übungen · ${fmtMin(sum(M.cool))} Min</small></summary>
+          ${M.cool.map((s, i) => custRow('c', i, s, 'step')).join('')}<button type="button" class="cu-add" data-cadd="c">+ Übung hinzufügen</button></details>
+      </div>
+      <div class="cu-side pbox">
+        <p class="eyebrow">Berechnet</p>
+        <div class="cu-kv"><span>Dauer</span><b>${T ? 'ca. ' + fmtMin(T.total) + ' Min' : '–'}</b></div>
+        <div class="cu-kv"><span>Belastung</span><b class="load-${der.load}">${LOAD_TXT[der.load]}</b></div>
+        <div class="cu-kv"><span>Schwerpunkt</span><b>${der.pillars.join(' · ') || '–'}</b></div>
+        <div class="cu-kv"><span>Equipment</span><b>${der.equipment.join(', ') || 'keins'}</b></div>
+        <div class="cu-kv"><span>XP</span><b>100</b></div>
+        <p class="eyebrow" style="margin-top:12px">Sicherheitscheck</p>
+        ${errs.length ? errs.map(e => `<p class="cu-chk bad">✗ ${e}</p>`).join('') : '<p class="cu-chk ok">✓ Alle Regeln erfüllt</p>'}
+        ${D.mode === 'eltern' ? `<label><span class="pe-lbl">Notiz an den Athleten (freiwillig)</span><textarea id="cu-note" class="pselect" rows="2" maxlength="160">${rpEsc(D.note)}</textarea></label>` : ''}
+        <div class="cu-acts">
+          <button type="button" class="btn btn-primary" id="cu-save" ${errs.length ? 'disabled' : ''}>${D.mode === 'eltern' ? 'Speichern und freigeben' : 'Speichern'}</button>
+          <button type="button" class="btn btn-ghost btn-small" id="cu-prev" ${m ? '' : 'disabled'}>Vorschau</button>
+          <button type="button" class="btn btn-ghost btn-small" id="cu-cancel">Abbrechen</button>
+        </div>
+        ${D.mode === 'athlet' ? '<p class="pnote">Nach dem Speichern kannst du die Mission sofort trainieren. Die Eltern geben sie danach noch frei.</p>' : ''}
+      </div>
+    </div>
+  </div>`;
+}
+const custGet = path => path.split('.').reduce((o, k) => o == null ? o : o[/^\d+$/.test(k) ? +k : k], { w:CUST_D.M.warm, c:CUST_D.M.cool, b:CUST_D.M.blocks });
+const custParent = path => { const p = path.split('.'), last = p.pop(); return [custGet(p.join('.')), /^\d+$/.test(last) ? +last : last]; };
+function custRender(keep){
+  const sc = $('screen-editor'), y = sc.scrollTop;
+  sc.innerHTML = custEditorHTML();
+  if (keep) sc.scrollTop = y;
+  custBindEditor();
+}
+function custBindEditor(){
+  const D = CUST_D, sc = $('screen-editor'), redraw = () => { D.dirty = true; custRender(true); };
+  $('cu-name').oninput = e => { D.name = e.target.value; D.dirty = true;   // kein Neuaufbau beim Tippen/Verlassen (sonst geht ein Tipp auf «Speichern» verloren)
+    const h = sc.querySelector('.cu-ed h1'); if (h) h.textContent = custClean(D.name) || 'Eigene Mission';
+    const sv = $('cu-save'); if (sv) sv.disabled = custCheck(D).length > 0; };
+  $('cu-sub').oninput = e => { D.sub = e.target.value; D.dirty = true; };
+  { const n = $('cu-note'); if (n) n.oninput = e => { D.note = e.target.value; }; }
+  sc.querySelectorAll('details[data-csec]').forEach(d => d.ontoggle = () => { if (d.dataset.csec === 'w') D.openW = d.open; else D.openC = d.open; });
+  sc.querySelectorAll('[data-cinc],[data-cdec]').forEach(b => b.onclick = () => {
+    const path = b.dataset.cinc || b.dataset.cdec, [o, k] = custParent(path), st = +b.dataset.cstep;
+    o[k] = b.dataset.cinc ? Math.min(+b.dataset.cmax, (+o[k] || 0) + st) : Math.max(+b.dataset.cmin, (+o[k] || 0) - st); redraw(); });
+  sc.querySelectorAll('[data-cdel]').forEach(b => b.onclick = () => { const [o, k] = custParent(b.dataset.cdel); o.splice(k, 1);
+    D.M.blocks = D.M.blocks.filter(x => !((x.t === 'zirkel' && !x.items.length) || (x.t === 'folge' && !x.steps.some(s => s.ex)))); redraw(); });
+  sc.querySelectorAll('[data-cup],[data-cdown]').forEach(b => b.onclick = () => { const [o, k] = custParent(b.dataset.cup || b.dataset.cdown), j = b.dataset.cup ? k - 1 : k + 1;
+    if (j < 0 || j >= o.length) return; [o[k], o[j]] = [o[j], o[k]]; redraw(); });
+  sc.querySelectorAll('[data-cswap]').forEach(b => b.onclick = () => { const path = b.dataset.cswap, s = custGet(path), teil = path[0] === 'w' ? 'warmup' : path[0] === 'c' ? 'cooldown' : 'main';
+    custPicker(teil, s.ex, ex => { s.ex = ex; s.o = custKat(ex).seiten ? { sides:true } : null; redraw(); }); });
+  sc.querySelectorAll('[data-cadd]').forEach(b => b.onclick = () => { const path = b.dataset.cadd, teil = path[0] === 'w' ? 'warmup' : path[0] === 'c' ? 'cooldown' : 'main';
+    custPicker(teil, null, ex => { const k = custKat(ex), st = k.standard || {}, o = k.seiten ? { sides:true } : null;
+      if (path === 'b'){
+        if (D.M.blocks.length === 1 && D.M.blocks[0].t === 'zirkel') D.M.blocks[0].items.push({ ex, d:st.arbeit || 30, o, r:Math.min(st.durchgaenge || 3, CUST_ROUNDS_MAX) });
+        else D.M.blocks.push({ t:'single', ex, d:st.arbeit || st.dauer || 30, o, r:Math.min(st.durchgaenge || 3, CUST_ROUNDS_MAX), p:D.tplMeta.load === 'hoch' ? PAUSE_HIGH : 30 });
+      } else if (/items$/.test(path)) custGet(path).push({ ex, d:st.arbeit || 30, o, r:Math.min(st.durchgaenge || 3, CUST_ROUNDS_MAX) });
+      else custGet(path).push({ ex, d:st.dauer || st.arbeit || 30, o });
+      redraw(); }); });
+  sc.querySelectorAll('[data-cmode]').forEach(b => b.onclick = () => { const B = D.M.blocks;
+    if (b.dataset.cmode === 'zirkel' && B.every(x => x.t === 'single')) D.M.blocks = [{ t:'zirkel', items:B.map(x => ({ ex:x.ex, d:x.d, o:x.o, r:x.r })) }];
+    else if (b.dataset.cmode === 'seq' && B.length === 1 && B[0].t === 'zirkel') D.M.blocks = B[0].items.map(x => ({ t:'single', ex:x.ex, d:x.d, o:x.o, r:x.r, p:D.tplMeta.load === 'hoch' ? PAUSE_HIGH : 30 }));
+    redraw(); });
+  $('cu-prev').onclick = () => { const m = custPreviewMission(D); if (m) custPlanOverlay(m, 'Vorschau'); };
+  $('cu-cancel').onclick = () => { if (D.dirty && !confirm('Änderungen verwerfen?')) return; const back = D.back; CUST_D = null; back(); };
+  $('cu-save').onclick = () => { if (custCheck(D).length) return; custCommit(D); };
+}
+function custCommit(D){
+  const now = new Date().toISOString(), data = custData(D), name = custClean(D.name);
+  let r = D.id ? custRec(D.id) : null;
+  if (!r){ r = { id:custNextId(), base:D.base, by:D.mode, created:now }; CUST_RECS.push(r); }
+  const wasFree = r.status === 'frei';
+  Object.assign(r, { name, sub:custClean(D.sub), data, changed:now, deleted:false });
+  if (D.mode === 'eltern'){
+    Object.assign(r, { status:'frei', approvedAt:now, approved:{ name, data }, note:custClean2(D.note), reasons:[] });
+    if (r.by === 'athlet' && (D.id)) { r.notice = 'frei'; r.noticeSeen = false; r.byParent = true; }
+  } else {
+    if (wasFree && !r.approved) r.approved = { name:r.name, data:r.data };
+    Object.assign(r, { status:'offen', notice:null, note:'', reasons:[] });
+  }
+  custSave();
+  const back = D.back; CUST_D = null;
+  toast(D.mode === 'eltern' ? 'Gespeichert und freigegeben.' : 'Gespeichert. Du kannst die Mission jetzt trainieren.');
+  back();
+}
+const custClean2 = v => String(v || '').replace(/[<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
+function openCustEditor(opts){
+  const back = opts.back || (() => openMissions());
+  const start = tplId => { CUST_D = custNewDraft(tplId, opts.mode || 'athlet', null); if (!CUST_D) return; CUST_D.back = back; custRender(); show('editor'); $('screen-editor').scrollTop = 0; };
+  if (opts.id){ const r = custRec(opts.id); CUST_D = custNewDraft(r.base, opts.mode || 'athlet', r); CUST_D.back = back; custRender(); show('editor'); $('screen-editor').scrollTop = 0; return; }
+  if (opts.tpl) return start(opts.tpl);
+  custTplPicker(start);
+}
+
+/* ---- Auswahlfenster: Vorlage und Übung ---- */
+function custOverlay(html, cls){
+  const ov = document.createElement('div'); ov.className = 'fbk cu-ov' + (cls ? ' ' + cls : ''); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.innerHTML = `<div class="fbk-card">${html}</div>`; document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  return ov;
+}
+function custTplPicker(onPick){
+  const list = MISSIONS.filter(m => !m.addon && !isLocked(m)).concat(custVisible().filter(m => m.rec.status !== 'zurueck'));
+  let q = '', ld = '';
+  const ov = custOverlay(`<p class="eyebrow" style="margin:0">Neue Mission</p><h2>Vorlage wählen</h2>
+    <p class="muted" style="margin:0">Wähle ein Training als Vorlage. Danach kannst du Übungen tauschen, Zeiten ändern und einen eigenen Namen geben.</p>
+    <div class="cu-flt"><input type="search" id="cu-q" class="pselect" placeholder="Suchen …"><span class="cu-seg">${[['', 'Alle'], ['niedrig', 'Niedrig'], ['mittel', 'Mittel'], ['hoch', 'Hoch']].map(([k, t]) => `<button type="button" data-cld="${k}" aria-pressed="${k === ''}">${t}</button>`).join('')}</span></div>
+    <div class="cu-plist" id="cu-tl"></div><button type="button" class="fbk-skip" id="cu-tx">Abbrechen</button>`, 'cu-pick');
+  const draw = () => { $('cu-tl').innerHTML = list.filter(m => (!ld || m.load === ld) && (!q || (m.title + ' ' + m.pillars.join(' ')).toLowerCase().includes(q))).map(m =>
+    `<button type="button" class="cu-pi" data-ctpl="${m.id}"><b ${m.custom ? 'data-noi18n' : ''}>${m.custom ? rpEsc(m.title) : 'Set ' + m.n + ' · ' + m.title}</b><small><span>${fmtMin(buildTimeline(m).total)} Min</span> · <span>${LOAD_TXT[m.load]}</span>${m.pillars.map(x => ' · <span>' + x + '</span>').join('')}${m.custom ? ' · <span>Eigene Mission</span>' : ''}</small></button>`).join('') || '<p class="muted">Nichts gefunden.</p>';
+    ov.querySelectorAll('[data-ctpl]').forEach(b => b.onclick = () => { ov.remove(); onPick(b.dataset.ctpl); }); };
+  $('cu-q').oninput = e => { q = e.target.value.toLowerCase().trim(); draw(); };
+  ov.querySelectorAll('[data-cld]').forEach(b => b.onclick = () => { ld = b.dataset.cld; ov.querySelectorAll('[data-cld]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
+  $('cu-tx').onclick = () => ov.remove();
+  draw();
+}
+const CUST_SKILLS = ['Schnelligkeit', 'Kraft', 'Stabilität', 'Koordination', 'Ausdauer', 'Beweglichkeit', 'Reaktion', 'Regeneration'];
+function custPicker(teil, cur, onPick){
+  const D = CUST_D, curF = cur ? custKat(cur).faehigkeit : [];
+  let q = '', f = teil === 'main' && curF.length ? curF[0] : '', all = false;
+  const TN = { warmup:'Warm-up', main:'Hauptteil', cooldown:'Cool-down' };
+  const ov = custOverlay(`<p class="eyebrow" style="margin:0">${cur ? 'Übung tauschen' : 'Übung hinzufügen'} · ${TN[teil]}</p><h2>${cur ? rpEsc(custExName({ ex:cur })) + ' ersetzen' : 'Übung wählen'}</h2>
+    <div class="cu-flt"><input type="search" id="cu-eq" class="pselect" placeholder="Übung suchen …"></div>
+    <div class="cu-seg wrap" id="cu-ef"><button type="button" data-cf="" aria-pressed="${!f}">Alle</button>${CUST_SKILLS.map(s => `<button type="button" data-cf="${s}" aria-pressed="${f === s}">${s}</button>`).join('')}</div>
+    <label class="cu-all"><input type="checkbox" id="cu-eall"> auch Übungen aus anderen Teilen zeigen</label>
+    <div class="cu-plist" id="cu-el"></div><button type="button" class="fbk-skip" id="cu-ex">Abbrechen</button>`, 'cu-pick');
+  const draw = () => {
+    const L = Object.entries(LIB_UEB).filter(([id, e]) => (all || e.kat.teil.includes(teil)) && (!f || e.kat.faehigkeit.includes(f)) && (!/^np/.test(id) || D.npOk.has(id))
+      && (!q || (e.name + ' ' + (e.goal || '')).toLowerCase().includes(q))).sort((a, b) => a[1].name.localeCompare(b[1].name, 'de'));
+    $('cu-el').innerHTML = L.map(([id, e]) => { const ok = custGearOk(id);
+      return `<button type="button" class="cu-pi${ok ? '' : ' off'}${id === cur ? ' cur' : ''}" data-cex="${id}" ${ok ? '' : 'disabled'}><b>${e.name}</b><small>${e.goal ? `<span>${e.goal}</span>` : ''}${e.kat.geraete.map(g => ' · <span>' + g + '</span>').join('')}${ok ? '' : ' · <span>Gerät fehlt</span>'}</small></button>`; }).join('') || '<p class="muted">Keine passende Übung.</p>';
+    ov.querySelectorAll('[data-cex]').forEach(b => b.onclick = () => { ov.remove(); onPick(b.dataset.cex); });
+  };
+  $('cu-eq').oninput = e => { q = e.target.value.toLowerCase().trim(); draw(); };
+  $('cu-eall').onchange = e => { all = e.target.checked; draw(); };
+  ov.querySelectorAll('[data-cf]').forEach(b => b.onclick = () => { f = b.dataset.cf; ov.querySelectorAll('[data-cf]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
+  $('cu-ex').onclick = () => ov.remove();
+  draw();
+}
+
+/* ---- Ablauf als Liste (Vorschau, Prüfen) mit Änderungen gegenüber Vorlage bzw. freigegebener Fassung ---- */
+const custSig = s => [s.ex, s.d, s.r, s.p].join('|');
+function custDiff(rec){
+  const baseData = rec.approved ? rec.approved.data : custTplData(rec.base);
+  if (!baseData) return { lines:[], ref:'' };
+  const A = custToModel(baseData, baseData.load || custLoadOf(rec.base)), B = custToModel(rec.data, rec.data.load), out = [];
+  const cmp = (LA, LB, sec) => {
+    const used = new Set();
+    LB.forEach((s, i) => { const j = LA.findIndex((x, k) => !used.has(k) && x.ex === s.ex);
+      if (j >= 0){ used.add(j); const a = LA[j], ch = [];
+        if (a.d !== s.d) ch.push(`${custFmtS(a.d)} → ${custFmtS(s.d)}`); if ((a.r || 0) !== (s.r || 0)) ch.push(`${a.r || 1}× → ${s.r || 1}×`); if ((a.p || 0) !== (s.p || 0)) ch.push(`Pause ${a.p || 0} → ${s.p || 0} s`);
+        if (ch.length) out.push({ k:'c', sec, t:`${custExName(s)}: ${ch.join(', ')}` }); }
+      else { const k = LA.findIndex((x, n) => !used.has(n) && !LB.some(y => y.ex === x.ex));
+        if (k >= 0){ used.add(k); out.push({ k:'s', sec, t:`${custExName(LA[k])} → ${custExName(s)}` }); } else out.push({ k:'p', sec, t:`${custExName(s)} neu` }); } });
+    LA.forEach((x, k) => { if (!used.has(k)) out.push({ k:'m', sec, t:`${custExName(x)} entfernt` }); });
+  };
+  cmp(A.warm, B.warm, 'Warm-up'); cmp(custMainEx(A), custMainEx(B), 'Hauptteil'); cmp(A.cool, B.cool, 'Cool-down');
+  if (rec.approved && rec.approved.name !== rec.name) out.push({ k:'c', sec:'', t:`Name: «${rec.approved.name}» → «${rec.name}»` });
+  return { lines:out, ref:rec.approved ? 'zur freigegebenen Fassung' : 'zur Vorlage' };
+}
+const CUST_DICO = { c:'±', s:'⇄', p:'+', m:'−' };
+const custDiffHTML = (d, max) => d.lines.length ? `<ul class="cu-diff">${d.lines.slice(0, max || 99).map(l => `<li class="${l.k}"><i>${CUST_DICO[l.k]}</i><span>${l.sec ? l.sec + ': ' : ''}${rpEsc(l.t)}</span></li>`).join('')}${max && d.lines.length > max ? `<li><i></i><span class="muted">… ${d.lines.length - max} weitere</span></li>` : ''}</ul>` : '<p class="muted" style="margin:0">Keine Änderungen.</p>';
+function custPlanHTML(m){
+  return m.sections.map(sec => `<div class="cu-ps"><b>${sec.title}</b><ol>${sec.blocks.map(b => (b.circuit ? `<li class="z"><span>Zirkel · ${b.repeat} Runden</span></li>` : '') + b.steps.filter(s => s.kind === 'exercise').map(s =>
+    `<li><span>${custExName({ ex:s.ex, o:s.o })}</span><small>${b.circuit ? (s.maxRound || b.repeat) + '× ' : sec.type === 'main' && b.steps.length === 1 ? b.repeat + '× ' : ''}${fmtWork(s.duration)}${!b.circuit && sec.type === 'main' && b.between && b.steps.length === 1 ? ' · Pause ' + (b.between.fixed ? b.between.duration : (m.load === 'hoch' ? PAUSE_HIGH : PAUSE_SEC)) + ' s' : ''}</small></li>`).join('')).join('')}</ol></div>`).join('');
+}
+function custPlanOverlay(m, title){
+  const T = buildTimeline(m);
+  const ov = custOverlay(`<p class="eyebrow" style="margin:0">${title}</p><h2 data-noi18n>${rpEsc(m.title)}</h2>
+    <div class="chips cu-chips"><span>ca. ${fmtMin(T.total)} Min</span><span class="load-${m.load}">${LOAD_TXT[m.load]}</span><span>${m.pillars.join(' · ')}</span></div>
+    <div class="cu-plan">${custPlanHTML(m)}</div><button type="button" class="btn btn-primary" id="cu-pok">Schliessen</button>`, 'cu-pv');
+  $('cu-pok').onclick = () => ov.remove();
+}
+
+/* ---- Eltern: Freigeben, Prüfen, Zurückweisen, Übersicht ---- */
+const custTimes = id => (progress.log || []).filter(e => e.mission === id).length;
+function custApprove(id){ const r = custRec(id); if (!r) return; const now = new Date().toISOString();
+  Object.assign(r, { status:'frei', approvedAt:now, approved:{ name:r.name, data:r.data }, note:'', reasons:[] }); if (r.by === 'athlet'){ r.notice = 'frei'; r.noticeSeen = false; }
+  custSave(); }
+function custParentsHTML(){
+  const L = custOpen(); if (!L.length) return '';
+  return `<div class="parents"><div class="pbox cu-pbox" id="box-cust"><p class="eyebrow">Eigene Missionen freigeben</p>
+    <p class="pnote" style="margin-top:0">Der Athlet hat diese Missionen erstellt oder geändert. Er kann sie schon trainieren – mit «Freigeben» bestätigt ihr sie.</p>
+    ${L.map(r => { const m = CUSTOM.find(x => x.id === r.id), T = m ? buildTimeline(m) : null, d = custDiff(r);
+      return `<div class="cu-req"><div class="cu-rq-a">${r.approved ? '<span class="cu-lab wait">● Geändert</span>' : '<span class="cu-lab wait">● Neu</span>'}<b class="cu-rn" data-noi18n>${rpEsc(r.name)}</b>
+        <div class="chips cu-chips">${T ? `<span>${fmtMin(T.total)} Min</span>` : ''}<span class="load-${r.data.load}">${LOAD_TXT[r.data.load] || ''}</span>${r.data.equipment && r.data.equipment.length ? `<span>${r.data.equipment.slice(0, 3).join(' · ')}</span>` : ''}</div>
+        <small class="muted">${fmtDate(r.changed || r.created)} · ${custTimes(r.id)}× trainiert · Vorlage ${rpEsc(custBaseTitle(r))}</small></div>
+        <div class="cu-rq-b"><small class="muted">Änderungen ${d.ref}</small>${custDiffHTML(d, 4)}</div>
+        <div class="cu-rq-c"><button type="button" class="btn btn-primary btn-small" data-cfree="${r.id}">✓ Freigeben</button><button type="button" class="btn btn-ghost btn-small" data-cview="${r.id}">Prüfen</button></div></div>`; }).join('')}
+  </div></div>`;
+}
+function custPlanBoxHTML(){
+  const L = CUST_RECS.filter(r => !r.deleted);
+  const st = r => r.status === 'zurueck' ? '<span class="cu-lab no">Braucht Anpassung</span>' : r.status === 'offen' ? `<span class="cu-lab wait">● ${r.approved ? 'Geändert' : 'Offen'}</span>` : '<span class="cu-lab ok">✓ Freigegeben</span>';
+  return `<div class="parents"><div class="pbox cu-pbox" id="box-custall"><p class="eyebrow">Eigene Missionen</p>
+    ${L.length ? `<div class="cu-tbl">${L.map(r => `<button type="button" class="cu-tr" data-cview="${r.id}"><span><b data-noi18n>${rpEsc(r.name)}</b><small>${r.data.dauer ? '' : ''}${LOAD_TXT[r.data.load] || ''}${r.hidden ? ' · ausgeblendet' : ''}</small></span>${st(r)}<span class="muted">${r.by === 'eltern' ? 'Eltern' : 'Athlet'}</span><span class="muted">${r.approvedAt && r.status === 'frei' ? fmtDate(r.approvedAt) : '–'}</span><span>${custTimes(r.id)}×</span><span class="cu-go">›</span></button>`).join('')}</div>`
+      : '<p class="muted">Noch keine eigenen Missionen. Der Athlet erstellt sie unter Trainings → «Eigene Missionen».</p>'}
+    <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="btn-cust-new">+ Neue Mission (Eltern)</button></div>
+  </div></div>`;
+}
+function custView(id, onChange){
+  const r = custRec(id), m = CUSTOM.find(x => x.id === id); if (!r) return;
+  const errs = (() => { try { const D = custNewDraft(r.base, 'eltern', r); return D ? custCheck(D) : []; } catch(e){ return []; } })();
+  const T = m ? buildTimeline(m) : null, d = custDiff(r), fb = (progress.log || []).filter(e => e.mission === id).slice(-3);
+  const ov = custOverlay(`<p class="eyebrow" style="margin:0">Eigene Mission ${r.status === 'offen' ? 'prüfen' : 'ansehen'} · Vorlage ${rpEsc(custBaseTitle(r))}</p>
+    <h2 data-noi18n>${rpEsc(r.name)}</h2>${custLabel(r)}
+    <div class="cu-vw"><div><div class="chips cu-chips">${T ? `<span>ca. ${fmtMin(T.total)} Min</span>` : ''}<span class="load-${r.data.load}">${LOAD_TXT[r.data.load] || ''}</span><span>${(r.data.pillars || []).join(' · ')}</span></div>
+      ${m ? `<div class="cu-plan">${custPlanHTML(m)}</div>` : ''}</div>
+      <div class="cu-vside"><p class="eyebrow">Änderungen ${d.ref}</p>${custDiffHTML(d)}
+        <p class="eyebrow" style="margin-top:10px">Sicherheitscheck</p>${errs.length ? errs.map(e => `<p class="cu-chk bad">✗ ${e}</p>`).join('') : '<p class="cu-chk ok">✓ Alle Regeln erfüllt</p>'}
+        <p class="eyebrow" style="margin-top:10px">Eckdaten</p><p class="muted" style="margin:0">Erstellt von: ${r.by === 'eltern' ? 'Eltern' : 'Athlet'} · ${fmtDate(r.created)}<br>Equipment: ${(r.data.equipment || []).join(', ') || 'keins'}<br>${custTimes(id)}× trainiert${fb.length ? ' · zuletzt ' + fmtDate(fb[fb.length - 1].at) : ''}</p>
+        ${r.status === 'zurueck' && r.note ? `<p class="cu-note">Notiz: ${rpEsc(r.note)}</p>` : ''}
+      </div></div>
+    <div class="cu-vacts">${r.status === 'offen' ? '<button type="button" class="btn btn-primary btn-small" id="cv-ok">✓ Freigeben</button>' : ''}
+      <button type="button" class="btn btn-ghost btn-small" id="cv-edit">Anpassen</button>
+      ${r.status !== 'zurueck' ? '<button type="button" class="btn btn-ghost btn-small cu-bad" id="cv-no">Zurückweisen</button>' : ''}
+      <button type="button" class="btn btn-ghost btn-small" id="cv-copy">Als Vorlage kopieren</button>
+      <button type="button" class="btn btn-ghost btn-small" id="cv-hide">${r.hidden ? 'Einblenden' : 'Ausblenden'}</button>
+      <button type="button" class="btn btn-ghost btn-small cu-bad" id="cv-del">Löschen</button>
+      <button type="button" class="btn btn-ghost btn-small" id="cv-x">Schliessen</button></div>`, 'cu-view');
+  const done = () => { ov.remove(); onChange(); };
+  const ok = $('cv-ok'); if (ok) ok.onclick = () => { custApprove(id); toast('Freigegeben.'); done(); };
+  $('cv-edit').onclick = () => { ov.remove(); openCustEditor({ id, mode:'eltern', back:() => { renderParents(); show('parents'); } }); };
+  const no = $('cv-no'); if (no) no.onclick = () => { ov.remove(); custReject(id, onChange); };
+  $('cv-copy').onclick = () => { ov.remove(); openCustEditor({ tpl:id, mode:'eltern', back:() => { renderParents(); show('parents'); } }); };
+  $('cv-hide').onclick = () => { r.hidden = !r.hidden; custSave(); done(); };
+  $('cv-del').onclick = () => { if (!confirm(`«${r.name}» löschen? Bereits gemachte Trainings bleiben im Verlauf.`)) return; r.deleted = true; r.deletedAt = new Date().toISOString(); custSave(); done(); };
+  $('cv-x').onclick = () => ov.remove();
+}
+const CUST_REASONS = ['Zu hart', 'Zu lang', 'Gerät/Höhe anpassen', 'Mehr Pause', 'Technik zuerst üben', 'Nicht vor Matchtagen'];
+function custReject(id, onChange){
+  const r = custRec(id); if (!r) return;
+  const ov = custOverlay(`<p class="eyebrow" style="margin:0;color:var(--red)">Zurückweisen</p><h2 data-noi18n>${rpEsc(r.name)}</h2>
+    <p class="muted" style="margin:0">Was soll der Athlet ändern? Antippen fügt den Grund in die Notiz ein. Bis zur Anpassung ist die Mission gesperrt; gemachte Trainings und XP bleiben.</p>
+    <div class="cu-seg wrap">${CUST_REASONS.map(t => `<button type="button" data-crs="${t}">${t}</button>`).join('')}</div>
+    <textarea id="cu-rj" class="pselect" rows="3" maxlength="160" placeholder="z. B. Box nur 40 cm, 6 statt 8 Durchgänge."></textarea>
+    <div class="bk-row"><button type="button" class="btn btn-ghost btn-small" id="cu-rx">Abbrechen</button><button type="button" class="btn btn-primary btn-small cu-badfill" id="cu-rok">Zurückweisen</button></div>`, 'cu-rej');
+  const ta = $('cu-rj');
+  ov.querySelectorAll('[data-crs]').forEach(b => b.onclick = () => { const t = APC_t(b.dataset.crs); ta.value = ta.value ? ta.value.replace(/\s*$/, '') + (/[.!?]$/.test(ta.value.trim()) ? ' ' : '. ') + t : t; b.setAttribute('aria-pressed', 'true'); ta.focus(); });
+  $('cu-rx').onclick = () => ov.remove();
+  $('cu-rok').onclick = () => { Object.assign(r, { status:'zurueck', note:custClean2(ta.value), notice:'zurueck', noticeSeen:false, rejectedAt:new Date().toISOString() }); custSave(); ov.remove(); toast('Zurückgewiesen.'); onChange(); };
+}
+function bindCustParents(redraw){
+  document.querySelectorAll('#screen-parents [data-cfree]').forEach(b => b.onclick = () => { custApprove(b.dataset.cfree); toast('Freigegeben.'); redraw(); });
+  document.querySelectorAll('#screen-parents [data-cview]').forEach(b => b.onclick = () => custView(b.dataset.cview, redraw));
+  { const b = $('btn-cust-new'); if (b) b.onclick = () => openCustEditor({ mode:'eltern', back:() => { renderParents(); show('parents'); } }); }
+}
+
+/* ---- Trainings: Rubrik «Eigene Missionen» ---- */
+function custTrainingsHTML(t){
+  const L = CUSTOM.filter(m => !m.rec.deleted && !m.rec.hidden), log = progress.log || [];
+  const nOpen = L.filter(m => m.rec.status === 'offen').length;
+  return `<div class="cu-head"><h2>Eigene Missionen</h2><small class="muted">${L.length ? `${L.length} ${L.length === 1 ? 'Mission' : 'Missionen'}${nOpen ? ` · ${nOpen} noch nicht freigegeben` : ''}` : 'Stell dein eigenes Training zusammen'}</small></div>
+    <div class="lib-grid cu-grid"><button class="lib-tile cu-new" id="btn-cust-add"><span class="cu-plus">+</span><b>Neue Mission</b><small>Vorlage wählen und anpassen</small></button>
+    ${L.map(m => { const r = m.rec, done = log.filter(e => e.mission === m.id).length, isToday = t && m === t.m;
+      const cls = r.status === 'offen' ? ' cu-wait' : r.status === 'zurueck' ? ' cu-no' : ' cu-own';
+      return `<button class="lib-tile${cls}${isToday ? ' today' : ''}${done ? ' done' : ''}" ${r.status === 'zurueck' ? `data-cfix="${m.id}"` : `data-open="${m.id}"`}>
+        <span class="lt-fig" id="lib-${m.id}"></span>
+        <span class="lt-txt">${custLabel(r)}
+          <b data-noi18n>${rpEsc(m.title)}</b>
+          ${r.status === 'zurueck' ? `<small class="cu-note">${r.note ? 'Eltern: «' + rpEsc(r.note) + '»' : 'Bitte anpassen.'} Antippen zum Anpassen.</small>` : m.tagline ? `<small data-noi18n>${rpEsc(m.tagline)}</small>` : ''}
+          <span class="lt-meta">${fmtMin(buildTimeline(m).total)} Min · <span class="load-${m.load}">Belastung ${m.load}</span>${done ? ' · ' + done + '× geschafft' : ''}</span>
+          <span class="gear-warn" id="gw-${m.id}"></span>
+        </span></button>`; }).join('')}</div>
+    <div class="cu-head"><h2>Übungssets</h2></div>`;
+}
+function bindCustTrainings(){
+  const b = $('btn-cust-add'); if (b) b.onclick = () => openCustEditor({ mode:'athlet' });
+  document.querySelectorAll('#screen-missions [data-cfix]').forEach(x => x.onclick = () => openCustEditor({ id:x.dataset.cfix, mode:'athlet' }));
+  CUSTOM.filter(m => !m.rec.deleted && !m.rec.hidden).forEach(m => { const el = $('lib-' + m.id); if (el) Anim.mount(el, m.demo, { still:.35 }); const w = $('gw-' + m.id); if (w) w.textContent = gearWarn(m); });
+}
+
+/* ---- Meldung im Mission Center (einmal) ---- */
+function checkCustNews(){
+  if (curScreen !== 'center') return;
+  if (document.querySelector('.fbk') || document.getElementById('intro')){ setTimeout(checkCustNews, 1500); return; }
+  const r = CUST_RECS.find(x => !x.deleted && x.notice && !x.noticeSeen); if (!r) return;
+  const okk = r.notice === 'frei';
+  const ov = custOverlay(`<p class="eyebrow" style="margin:0;color:${okk ? 'var(--ok)' : 'var(--red)'}">${okk ? 'Freigegeben' : 'Braucht eine Anpassung'}</p>
+    <h2 data-noi18n>${rpEsc(r.name)}</h2>
+    <p class="muted" style="margin:0">${okk ? (r.byParent ? 'Die Eltern haben deine Mission angepasst und freigegeben.' : 'Die Eltern haben deine Mission freigegeben.') : 'Die Eltern möchten, dass du die Mission noch anpasst.'}</p>
+    ${r.note ? `<p class="cu-note">Eltern: «${rpEsc(r.note)}»</p>` : ''}
+    <div class="bk-row">${okk ? '' : '<button type="button" class="btn btn-ghost" id="cn-fix">Jetzt anpassen</button>'}<button type="button" class="btn btn-primary" id="cn-ok">OK</button></div>`, 'cu-news');
+  const seen = () => { r.noticeSeen = true; custSave(); ov.remove(); };
+  $('cn-ok').onclick = () => { seen(); setTimeout(checkCustNews, 300); };
+  const f = $('cn-fix'); if (f) f.onclick = () => { seen(); openCustEditor({ id:r.id, mode:'athlet', back:() => { renderCenter(); show('center'); } }); };
+}
+
+const toast = t => gameToast(rpEsc(APC_t(t)));
 settings.speed = 1;
 const progress = Object.assign({ xp:0, completed:0, last:null, log:[], badges:{}, cards:[], records:{}, tests:[], season:null, prCount:0, titles:0 }, store.get('apc.progress.v1', {}));
 if (![3,4,5,6,8,10,12].includes(settings.testWeeks)) settings.testWeeks = 5;   // Test-Intervall in Wochen (Eltern-Bereich)
@@ -3322,14 +3878,14 @@ function faceoffSVG(){
     <line class="fo-hash" x1="78" y1="182" x2="78" y2="196"/><line class="fo-hash" x1="122" y1="182" x2="122" y2="196"/>
     <circle class="fo-dot" cx="100" cy="100" r="6"/></svg>`;
 }
-const MUSIC_SCREENS = new Set(['center','missions','briefing','progress','parents','log','card','avatar','trophies','records','season','music','report','camps','games','hours']);
+const MUSIC_SCREENS = new Set(['center','missions','briefing','progress','parents','log','card','avatar','trophies','records','season','music','report','camps','games','hours','editor']);
 let curScreen = 'center';
 function show(name){
   if (name !== 'avatar') closeAvatar3D();
   if (name !== 'card') closeCard3D();
-  ['center','briefing','trophies','missions','music','records','test','card','avatar','season','setup','player','progress','parents','log','analytics','report','camps','games','hours'].forEach(n => { $('screen-' + n).hidden = (n !== name); });
+  ['center','briefing','trophies','missions','music','records','test','card','avatar','season','setup','player','progress','parents','log','analytics','report','camps','games','hours','editor'].forEach(n => { $('screen-' + n).hidden = (n !== name); });
   window.APC_screen = name;   // für den Cloud-Abgleich: neue Daten nur auf ruhigen Seiten übernehmen
-  { const tab = { center:'heute', music:'eltern', missions:'trainings', briefing:'trainings', setup:'trainings', progress:'fortschritt', card:'fortschritt', avatar:'fortschritt', trophies:'fortschritt', records:'fortschritt', test:'fortschritt', season:'fortschritt', log:'fortschritt', analytics:'fortschritt', parents:'eltern', report:'eltern', camps:'eltern', hours:'eltern', games:'fortschritt' }[name];
+  { const tab = { center:'heute', music:'eltern', missions:'trainings', briefing:'trainings', setup:'trainings', editor:'trainings', progress:'fortschritt', card:'fortschritt', avatar:'fortschritt', trophies:'fortschritt', records:'fortschritt', test:'fortschritt', season:'fortschritt', log:'fortschritt', analytics:'fortschritt', parents:'eltern', report:'eltern', camps:'eltern', hours:'eltern', games:'fortschritt' }[name];
     document.querySelectorAll('#tabbar [data-tab]').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
   $('btn-home').hidden = (name === 'center');
   $('tog-theme').hidden = (name !== 'center');
@@ -3344,7 +3900,7 @@ function show(name){
   document.body.classList.toggle('voice-off', Voice.mode() === 'off');
   if (name === 'player') $('voice-hint').hidden = Voice.mode() !== 'off';
   $('screen-' + name).scrollTop = 0;
-  if (name === 'center') setTimeout(checkExtraNews, 400);
+  if (name === 'center'){ setTimeout(checkExtraNews, 400); setTimeout(checkCustNews, 900); }
   try { if (window.APCSync && APCSync.screen) APCSync.screen(name); } catch(e){}   // APC 2.42: Abgleich beim Seitenwechsel
 }
 /* Zurück zum Mission Center – von jeder Stelle aus */
@@ -3823,7 +4379,7 @@ const campTotal = c => noPrice(c) && !campStay(c) && !campTravel(c) ? 'Preis off
 function planChipsHTML(d, e, dt){
   const mk = k => !e || !e[k] ? '' : e[k].s === 'done' ? ' ✓' : e[k].s === 'missed' ? ' ✗' : ' –';
   const ms = k => e && e[k] && e[k].s === 'missed' ? ' missed' : '';   // ausgelassen: gelb markiert wie bei den Zusatztrainings
-  const m = SETS.find(x => x.id === d.set);
+  const m = findM(d.set);
   return [
     d.ice ? `<span class="pc ice${ms('on')}">On-Ice${d.iceTime ? ' ' + d.iceTime : ''}${mk('on')}</span>` : '',
     d.ice && d.offIce ? `<span class="pc ice${ms('off')}">Off-Ice${mk('off')}</span>` : '',
@@ -3841,7 +4397,7 @@ function planChipsHTML(d, e, dt){
 /* Hinweise nach Jugend-Richtlinien: kein hartes Set vor Spielen, nicht zweimal hart hintereinander, Ruhetag */
 function weekWarnings(W){
   W = W || week;
-  const out = [], setOf = k => SETS.find(m => m.id === W[k].set);
+  const out = [], setOf = k => findM(W[k].set);
   DAYS.forEach(([k, name], i) => {
     const d = W[k], m = setOf(k), next = W[DAYS[(i + 1) % 7][0]], prev = W[DAYS[(i + 6) % 7][0]], pm = setOf(DAYS[(i + 6) % 7][0]);
     if (m && m.load === 'hoch' && isGame(next)) out.push(`${name}: Set mit hoher Belastung am Tag vor einem Spiel – besser ein lockeres Set wählen.`);
@@ -3877,7 +4433,7 @@ function suggestWeek(W, save){
   free.forEach(i => { if (chosen.length < target && chosen.indexOf(i) < 0) chosen.push(i); });
   chosen.sort((a, b) => a - b).forEach(i => {
     const k = DAYS[i][0], next = W[DAYS[(i + 1) % 7][0]], prev = W[DAYS[(i + 6) % 7][0]];
-    const prevSet = SETS.find(m => m.id === W[DAYS[(i + 6) % 7][0]].set);
+    const prevSet = findM(W[DAYS[(i + 6) % 7][0]].set);
     const allowHigh = !isGame(next) && !isGame(prev) && !(prevSet && prevSet.load === 'hoch') && !W[k].ice;
     const m = take(x => allowHigh || x.load !== 'hoch');
     if (m) W[k].set = m.id;
@@ -3898,7 +4454,7 @@ function planPickHTML(m){
   const mon = defaultPlanMon(), W = weekObj(mon), warn = weekWarnings(W), t0 = addDays(new Date(), 0).getTime();
   return `<p class="eyebrow">In Wochenplan übernehmen · ${weekTitle(mon)}</p>
     <div class="pp-days">${DAYS.map(([k, name, short], i) => {
-      const dt = addDays(mon, i), d = W[k], on = d.set === m.id, other = d.set && !on ? SETS.find(x => x.id === d.set) : null, past = dt.getTime() < t0;
+      const dt = addDays(mon, i), d = W[k], on = d.set === m.id, other = d.set && !on ? findM(d.set) : null, past = dt.getTime() < t0;
       const tag = [d.ice ? 'Eis' : '', d.match ? 'Match' : '', d.tour ? 'Turnier' : '', other ? 'Set ' + other.n : ''].filter(Boolean).join(' · ');
       return `<button class="pp-day${on ? ' on' : ''}" data-pp="${k}" aria-pressed="${on}"${past ? ' disabled' : ''}><b>${short} ${fmtDM(dt)}</b><small>${on ? 'Geplant' : tag || 'frei'}</small></button>`;
     }).join('')}</div>
@@ -3973,8 +4529,8 @@ const campHMode = c => c.hmode === 'total' || c.hmode === 'day' ? c.hmode : (c.o
 const campDay = (c, day) => { if (campHMode(c) === 'total'){ const n = Math.max(1, campDayList(c).length), f = v => v === null || v === undefined || v === '' || isNaN(+v) ? null : +v / n; return { on:f(c.totOn), off:f(c.totOff), x:false, dist:true }; }
   const o = (c.dayx || {})[day] || {}; return { on:hrNum(o.on !== undefined && o.on !== null ? o.on : c.on), off:hrNum(o.off !== undefined && o.off !== null ? o.off : c.off), x:!!o.x }; };
 const campTimesOpen = c => !!c.booked && !isTour(c) && campDayList(c).some(day => { const x = campDay(c, day); return !x.x && x.on === null && x.off === null; });
-const hrSetTitle = id => { const s = SETS.find(x => x.id === id); return s ? s.title : id; };
-const hrPlanMin = id => { try { const s = SETS.find(x => x.id === id); return s ? Math.round(buildTimeline(s).total / 60) : 0; } catch(e){ return 0; } };
+const hrSetTitle = id => { const s = findM(id); return s ? s.title : id; };
+const hrPlanMin = id => { try { const s = findM(id); return s ? Math.round(buildTimeline(s).total / 60) : 0; } catch(e){ return 0; } };
 /* Alle Einträge im Zeitraum (JJJJ-MM-TT, inkl., höchstens bis heute): [{ day, cat, ice, min, label, est, open }] */
 function hoursItems(from, to){
   const today = ymd(new Date()), end = to < today ? to : today, out = [], inR = d => d >= from && d <= end;
@@ -4260,7 +4816,7 @@ function plannerHTML(){
       </div>
       <div class="pe-row">
         <label for="pe-set" class="pe-lbl">APC-Training</label>
-        <select id="pe-set"><option value="">Kein Set</option>${MISSIONS.filter(m => !isLocked(m)).map(m => `<option value="${m.id}" ${d.set === m.id ? 'selected' : ''}>Set ${m.n} · ${m.title} (${LOAD_TXT[m.load]})</option>`).join('')}</select>
+        <select id="pe-set"><option value="">Kein Set</option>${MISSIONS.filter(m => !isLocked(m)).map(m => `<option value="${m.id}" ${d.set === m.id ? 'selected' : ''}>Set ${m.n} · ${m.title} (${LOAD_TXT[m.load]})</option>`).join('')}${CUSTOM.filter(m => m.playable && !m.rec.hidden).length ? `<optgroup label="${APC_t('Eigene Missionen')}">${CUSTOM.filter(m => m.playable && !m.rec.hidden).map(m => `<option value="${m.id}" ${d.set === m.id ? 'selected' : ''} data-noi18n>${rpEsc(m.title)} (${APC_t(LOAD_TXT[m.load])})</option>`).join('')}</optgroup>` : ''}</select>
       </div>
       ${tpl ? '' : `<div class="pe-row"><span class="pe-lbl">Recovery</span>${RECOV_KIND.map(([k, n, def]) => { const r = recovOn(addDays(mon, i)) || {}, on = !!r[k];
           return `<label class="pe-tog"><input type="checkbox" id="pe-${k}" ${on ? 'checked' : ''}> ${n}</label><input class="pe-time pe-min" id="pe-${k}-min" type="number" inputmode="numeric" min="1" max="90" value="${on ? r[k] : def}" ${on ? '' : 'disabled'} aria-label="${n} Minuten"><span class="muted">Min</span>`; }).join('')}
@@ -4336,10 +4892,10 @@ function bindPlanner(){
 }
 
 function todayMission(){
-  const log = mainLog(progress.log).filter(e => MISSIONS.some(m => m.id === e.mission)), today = new Date().toDateString();
+  const log = mainLog(progress.log).filter(e => MISSIONS.some(m => m.id === e.mission) || CUSTOM.some(m => m.id === e.mission)), today = new Date().toDateString();
   const doneToday = log.find(e => new Date(e.at).toDateString() === today);
-  if (doneToday) return { m: MISSIONS.find(x => x.id === doneToday.mission), done:true };
-  const td = planFor(new Date()), planned = MISSIONS.find(m => m.id === td.set);
+  if (doneToday) return { m: findM(doneToday.mission), done:true };
+  const td = planFor(new Date()), p0 = td.set ? findM(td.set) : null, planned = p0 && p0.playable ? p0 : null;
   if (planned) return { m: planned, done:false, planned:true };
   if (DAYS.some((_, i) => planFor(addDays(monOf(new Date()), i)).set)) return { m: null, done:false, free:true, game:isGame(td), ice:td.ice };
   const ss = seasonState(progress); if (ss.next && !ss.champion) return { m: ss.next, done:false, playoff:true };
@@ -4403,11 +4959,13 @@ function openMissions(){
     <p class="muted">${SETS.length} Übungssets für eine starke athletische Grundlage, angepasst für 11 bis 13 Jahre. Neben dem Eistraining 2 bis 3 Sets pro Woche, nicht zwei Sets mit hoher Belastung an aufeinanderfolgenden Tagen.</p>
     <p class="muted">Öffne ein Set, um es im Briefing per Tipp auf einen Wochentag in den Wochenplan zu übernehmen.</p>
     ${gearHTML()}
+    ${custTrainingsHTML(t)}
     <div class="lib-grid">${tiles}</div>
     <button class="btn btn-primary" id="btn-ms-back2"><span class="arrow back" aria-hidden="true"></span> Zurück zum Mission Center</button>
   </div>`;
   SETS.forEach(m => Anim.mount($('lib-' + m.id), m.playable ? m.demo : 'jumpSquat', { still:.35 }));
   bindMissionButtons($('screen-missions'));
+  bindCustTrainings();
   bindGear();
   const back = () => { renderCenter(); show('center'); };
   $('btn-ms-back').onclick = back; $('btn-ms-back2').onclick = back;
@@ -4952,23 +5510,23 @@ function openLog(ym){
     if (dt > now && dt.toDateString() !== todayStr) cls.push('future');
     if (plan && isGame(plan)) cls.push('game'); else if (plan && plan.ice) cls.push('ice');
     if (done) cls.push('done');
-    const sets = done ? done.map(e => { const ms = SETS.find(x => x.id === e.mission); return ms ? 'Set ' + ms.n : '?'; }) : [];
+    const sets = done ? done.map(e => { const ms = findM(e.mission); return ms ? (ms.custom ? 'Eigene' : 'Set ' + ms.n) : '?'; }) : [];
     const label = `${d}. ${DAYS[(dt.getDay() + 6) % 7][1]}${done ? ': ' + sets.join(', ') : ''}${plan && isGame(plan) ? ', Spiel geplant' : plan && plan.ice ? ', Eistraining geplant' : ''}`;
     cells.push(`<div class="${cls.join(' ')}" aria-label="${label}"><span>${d}</span>${done ? `<b>${done.length > 1 ? done.length + '×' : sets[0].replace('Set ', 'S')}</b>` : ''}</div>`);
   }
-  const mins = inMonth.reduce((a, e) => { const ms = SETS.find(x => x.id === e.mission); return a + (e.dur || (ms ? fmtMin(buildTimeline(ms).total) : 0)); }, 0);
+  const mins = inMonth.reduce((a, e) => { const ms = findM(e.mission); return a + (e.dur || (ms ? fmtMin(buildTimeline(ms).total) : 0)); }, 0);
   const weeksInMonth = Math.max(1, Math.min(days, (y === now.getFullYear() && m === now.getMonth() ? now.getDate() : days)) / 7);
   const isCur = y === now.getFullYear() && m === now.getMonth();
   const oldest = log.length ? new Date(log[log.length - 1].at) : now;
   const canPrev = new Date(y, m, 1) > new Date(oldest.getFullYear(), oldest.getMonth(), 1);
   const monthName = first.toLocaleDateString(window.APC_LOCALE || 'de-CH', { month:'long', year:'numeric' });
   const rows = inMonth.map(e => {
-    const ms = SETS.find(x => x.id === e.mission), d = new Date(e.at);
+    const ms = findM(e.mission), d = new Date(e.at);
     const st = e.skips ? `${e.skips} ${e.skips === 1 ? 'Übung' : 'Übungen'} übersprungen` : 'Vollständig';
     const dur = e.dur ? e.dur + ' Min' : ms ? '≈ ' + fmtMin(buildTimeline(ms).total) + ' Min' : '–';
     return `<div class="lg-row">
       <span class="lg-d">${d.toLocaleDateString(window.APC_LOCALE || 'de-CH', { weekday:'short', day:'2-digit', month:'2-digit' })}<small>${d.toLocaleTimeString(window.APC_LOCALE || 'de-CH', { hour:'2-digit', minute:'2-digit' })} Uhr</small></span>
-      <span><b>${ms ? 'Set ' + ms.n + ' · ' + ms.title : e.mission}</b>${e.elite ? '<small>Elite-Version</small>' : ''}</span>
+      <span><b>${ms ? (ms.custom ? `<span data-noi18n>${rpEsc(ms.title)}</span><small>Eigene Mission${ms.rec.status === 'offen' ? ' · noch nicht freigegeben' : ''}</small>` : 'Set ' + ms.n + ' · ' + ms.title) : e.mission}</b>${e.elite ? '<small>Elite-Version</small>' : ''}</span>
       <span>${dur}</span>
       <span class="st ${e.skips || e.mainDone === false ? 'warn' : 'ok'}">${st}${e.mainDone === false ? '<small>Hauptteil nicht komplett</small>' : ''}</span>
     </div>`;
@@ -5095,7 +5653,7 @@ function openAnalytics(tab){
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const aS = avg(last.map(e => e.fb.strain)), aF = avg(last.filter(e => e.fb.fun).map(e => e.fb.fun));
   const fd = t => new Date(t).toLocaleDateString(window.APC_LOCALE || 'de-CH', { day:'numeric', month:'numeric' });
-  const mName = id => { const m = MISSIONS.find(x => x.id === id); return m ? m.title : id; };
+  const mName = id => { const m = findM(id); return m ? m.title : id; };
   const FUN = ['Ging so', 'Okay', 'Mega'];
 
   // 1) Verlauf Belastung (Balken) und Spass (Linie) der letzten 20 Trainings
@@ -5369,18 +5927,20 @@ function pSetTab(k){
 }
 window.APC_pShow = el => { const p = el && el.closest && el.closest('[data-ppanel]'); if (p) pSetTab(p.dataset.ppanel); };
 function renderParents(){
-  const nOpen = clubOpenCount();
+  const nOpen = clubOpenCount() + custOpen().length;
   if (!pTab) pTab = nOpen ? 'bestaetigen' : 'planung';   // APC 3.0: beim ersten Öffnen offene Bestätigungen zuerst
   $('screen-parents').innerHTML = `
   <div class="inner trophies hub">
     <div class="tr-head ptab-head"><div><p class="eyebrow">Eltern</p><h1>Eltern-Bereich</h1></div><button class="btn btn-ghost btn-small" id="btn-manual" type="button">Anleitung</button></div>
     <div class="ptabs" role="tablist" aria-label="Bereiche">${P_TABS.map(([k, t]) => `<button type="button" role="tab" class="ptab" data-ptab="${k}" aria-selected="${pTab === k}">${t}${k === 'bestaetigen' && nOpen ? ` <span class="ptab-n">${nOpen}</span>` : ''}</button>`).join('')}</div>
     <div class="ptab-panel" data-ppanel="bestaetigen" ${pTab === 'bestaetigen' ? '' : 'hidden'}>
+    ${custParentsHTML()}
     ${clubParentsHTML()}
     </div>
     <div class="ptab-panel" data-ppanel="planung" ${pTab === 'planung' ? '' : 'hidden'}>
     ${planNextDue() ? '<button class="mc2-testdue" id="btn-plan-next">Nächste Woche planen <span class="arrow" aria-hidden="true"></span></button>' : ''}
     ${plannerHTML()}
+    ${custPlanBoxHTML()}
     ${ferienHTML()}
     ${phaseParentsHTML()}
     <div class="parents"><div class="pbox backup" id="box-camps">
@@ -5476,6 +6036,7 @@ function renderParents(){
   { const b = $('btn-manual'); if (b) b.onclick = () => openManual(); }
   $('btn-report').onclick = openReport;
   $('btn-camps').onclick = openCamps;
+  bindCustParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   $('btn-hours').onclick = openHours;
   { const redraw = () => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; };
     bindCardImgInput($('btn-img-add'), redraw, $('img-msg'));
@@ -5714,7 +6275,7 @@ function reportData(from, to){
   const target = weekTarget(), nowWs = weekStart(new Date().toISOString());
   const fullWeeks = weeks.filter(w => w.ws >= F && w.ws + 7 * 864e5 - 1 <= T && w.ws < nowWs);   // nur ganze, abgeschlossene Wochen
   // Säulen (Kategorien) nach Minuten
-  const pil = {}; log.forEach(e => { const s = SETS.find(x => x.id === e.mission), ps = s && s.pillars && s.pillars.length ? s.pillars : ['Weitere']; ps.forEach(p => { pil[p] = (pil[p] || 0) + (e.dur || 0) / ps.length; }); });
+  const pil = {}; log.forEach(e => { const s = findM(e.mission), ps = s && s.pillars && s.pillars.length ? s.pillars : ['Weitere']; ps.forEach(p => { pil[p] = (pil[p] || 0) + (e.dur || 0) / ps.length; }); });
   // Sets
   const bySet = {}; log.forEach(e => { bySet[e.mission] = (bySet[e.mission] || 0) + 1; });
   // Feedback und Schmerzen
@@ -5974,7 +6535,7 @@ function reportPaperHTML(D){
   ];
   const pilRows = Object.entries(D.pil).sort((a, b) => b[1] - a[1]), pilMax = Math.max(1, ...pilRows.map(p => p[1]));
   const setRows = Object.entries(D.bySet).sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const setName = id => { const s = SETS.find(x => x.id === id); return s ? s.title : id; };
+  const setName = id => { const s = findM(id); return s ? s.title : id; };
   const range = `${rpDate(D.from)} – ${rpDate(D.to)}`;
   return `<article class="rp-paper" lang="de">
     <header class="rp-top"><span><b>APC</b> · Athlete Performance Centre</span><span>Elternbericht</span></header>
@@ -6293,7 +6854,7 @@ async function buildReportPDF(D){
     P.forEach(([p, v], i) => { const t = t0 + i * 17, bx = M + 82, bwid = cW - 82 - 46;
       txt(p, M, t, 8.5); rect(bx, t + 1, bwid, 8, C.soft); rect(bx, t + 1, Math.max(2, bwid * v / pm), 8, C.ice); txt(`${Math.round(v)} min`, M + cW, t, 8.5, { align:'right', bold:true, color:C.navy }); });
     if (!S.length) txt('–', x2, t0, 9, { color:C.grey });
-    S.forEach(([id, n], i) => { const t = t0 + i * 17, s = SETS.find(x => x.id === id);
+    S.forEach(([id, n], i) => { const t = t0 + i * 17, s = findM(id);
       txt(s ? s.title : id, x2, t, 8.5); txt(`${n}×`, x2 + cW, t, 8.5, { align:'right' }); line(x2, t + 13, x2 + cW, t + 13, C.line); });
     y += h + 14; }
   // Feedback
@@ -6598,8 +7159,8 @@ function bindCabinet(){
 }
 
 function openBriefing(id){
-  if (id) MISSION = MISSIONS.find(m => m.id === id) || MISSIONS[0];
-  if (MISSION.elite) MISSION = MISSIONS.find(m => m.id === MISSION.id) || MISSION;   // Elite-Kopie zurücksetzen
+  if (id) MISSION = findM(id) || MISSIONS[0];
+  if (MISSION.elite) MISSION = findM(MISSION.id) || MISSION;   // Elite-Kopie zurücksetzen
   preloadClips();
   if (settings.music) Sound.unlock();   // kein Effekt-Ton beim Öffnen einer Mission – Musik läuft weiter bis «Mission starten»
   const m = MISSION, T = buildTimeline(m);
@@ -6617,10 +7178,12 @@ function openBriefing(id){
     </div>
     <div class="coach"><span class="tag">Coach</span><p>${m.greeting}</p></div>
     <div>
-      <p class="eyebrow red">${m.label} · ${m.addon ? 'Zusatz-Mission über Mittag' : m.n === 30 ? 'Draussen' : m.n >= 31 ? 'Off-Ice Pro' : m.isNew ? 'Neue Geräte' : 'Phase 1 Athletic Foundation'}</p>
+      <p class="eyebrow red">${m.custom ? 'Eigene Mission · Vorlage ' + rpEsc(custBaseTitle(m.rec)) : m.label + ' · ' + (m.addon ? 'Zusatz-Mission über Mittag' : m.n === 30 ? 'Draussen' : m.n >= 31 ? 'Off-Ice Pro' : m.isNew ? 'Neue Geräte' : 'Phase 1 Athletic Foundation')}</p>
       ${m.isNew ? '<span class="new-badge">Neues Training</span>' : ''}
-      <h1>${m.title}</h1>
-      ${m.tagline ? `<p class="lead muted">${m.tagline}</p>` : ''}
+      <h1 ${m.custom ? 'data-noi18n' : ''}>${m.custom ? rpEsc(m.title) : m.title}</h1>
+      ${m.tagline ? `<p class="lead muted" ${m.custom ? 'data-noi18n' : ''}>${m.custom ? rpEsc(m.tagline) : m.tagline}</p>` : ''}
+      ${m.custom && m.rec.status === 'offen' ? '<div class="cu-banner"><b>● Noch nicht freigegeben.</b> <span>Du kannst die Mission schon trainieren – die Eltern schauen sie noch an.</span></div>' : ''}
+      ${m.custom ? '<button class="btn btn-ghost btn-small" id="btn-cust-edit" type="button">✎ Mission bearbeiten</button>' : ''}
     </div>
     <div class="brief-facts">
       <span><small>Dauer</small><b>ca. ${fmtMin(T.total)} Min</b></span>
@@ -6643,6 +7206,7 @@ function openBriefing(id){
   show('briefing');
   $('btn-start').onclick = () => { const e = $('elite-on'); if (e && e.checked) MISSION = eliteVersion(MISSION); startMission(); };
   $('btn-back').onclick = () => { Voice.stop(); renderCenter(); show('center'); };
+  { const e = $('btn-cust-edit'); if (e) e.onclick = () => openCustEditor({ id:m.id, mode:'athlet', back:() => openBriefing(m.id) }); }
   bindRecordInputs($('screen-briefing'), () => { const b = $('brief-best'); if (b) b.textContent = fmtVal(SET_METRIC[m.id], bestOf(SET_METRIC[m.id])); });
   bindPlanPick(m);
   // Begrüssung nur als Text: Sprachausgabe würde auf dem iPad die Musik unterbrechen
@@ -7264,12 +7828,12 @@ function wheelOnRun(target, entry, extra){
   const k = ymd(addDays(monOf(new Date(entry.at)), -7)), W = target.wheel, s = W && W.spins && W.spins[k];
   if (!s || s.prize !== 'surprise' || s.done || (s.detail || {}).mission !== entry.mission) return;
   if (s.mode === 'challenge' && (new Date(entry.at).getDay() + 6) % 7 > 2) return;
-  const add = (SETS.find(x => x.id === entry.mission) || {}).completionXP || 0;
+  const add = (findM(entry.mission) || {}).completionXP || 0;
   target.xp += add; s.xp = add; s.done = entry.at; s.at = entry.at; extra.push(`Überraschungs-Mission: doppelte XP +${add}`);
 }
 const wPrizeText = s => (window.APC_t || (x => x))(wPrizeTextDe(s));   // APC 2.74: einzeln übersetzt, auch in Aufzählungen
 const wPrizeTextDe = s => { const f = WHEEL_FIELDS.find(x => x.id === s.prize), d = s.detail || {};
-  if (s.prize === 'surprise'){ const m = SETS.find(x => x.id === d.mission); return `Überraschungs-Mission: ${m ? m.title : '–'}`; }
+  if (s.prize === 'surprise'){ const m = findM(d.mission); return `Überraschungs-Mission: ${m ? m.title : '–'}`; }
   if (s.prize === 'record'){ const r = wRec(d.rec); return `Rekord-Challenge: ${r ? r.name : '–'}`; }
   if (s.prize === 'avatar' && d.name) return `Avatar-Teil: ${d.name}`;
   if (s.prize === 'avatar' && d.allDone) return `Alle Avatar-Teile schon da: +${WHEEL_BONUS_XP} XP`;
@@ -7278,7 +7842,7 @@ const wPrizeTextDe = s => { const f = WHEEL_FIELDS.find(x => x.id === s.prize), 
 function wPrizeLong(s){
   const d = s.detail || {}, ch = s.mode === 'challenge';
   if (s.prize === 'bonus') return ch ? `Erreichst du in der neuen Woche das Wochenziel, gehören dir +${WHEEL_BONUS_XP} XP.` : `+${WHEEL_BONUS_XP} XP sind dir sofort gutgeschrieben – so viel wie eine ganze Mission.`;
-  if (s.prize === 'surprise'){ const m = SETS.find(x => x.id === d.mission); return `«${m ? m.title : ''}» gibt in der neuen Woche doppelte XP${ch ? ', wenn du sie bis Mittwoch machst' : ''}. Im nächsten Schritt wählst du den Tag.`; }
+  if (s.prize === 'surprise'){ const m = findM(d.mission); return `«${m ? m.title : ''}» gibt in der neuen Woche doppelte XP${ch ? ', wenn du sie bis Mittwoch machst' : ''}. Im nächsten Schritt wählst du den Tag.`; }
   if (s.prize === 'record'){ const r = wRec(d.rec), b = wRecBest(d.rec); return `${r.how} Ein neuer Rekord in der neuen Woche gibt +${WHEEL_REC_XP} XP.${b !== null ? ` Dein Rekord: ${wFmt(r, b)}.` : ''}`; }
   if (s.prize === 'joker') return ch ? 'Erreichst du in der neuen Woche das Wochenziel, bekommst du einen Joker.' : d.conv ? `Du hast schon ${WHEEL_JOKER_MAX} Joker. Darum gibt es +${WHEEL_JOKER_XP} XP.` : `Ein Joker rettet deine Serie in einer Woche mit weniger als 2 Trainings. Du hast jetzt ${wheelJokers()} von ${WHEEL_JOKER_MAX}.`;
   if (s.prize === 'avatar') return ch ? 'Erreichst du in der neuen Woche das Wochenziel, schaltest du ein neues Avatar-Teil frei.' : d.allDone ? `Du hast alle Avatar-Teile aus dem Rad. Dafür +${WHEEL_BONUS_XP} XP.` : `${d.name} ist ab sofort für deinen Avatar freigeschaltet.`;
@@ -7390,7 +7954,7 @@ function wrSteps(n){
 function wrDays(mon, plan){
   const s = wheelToday(), sur = s && s.prize === 'surprise' ? s.detail.mission : null;
   return `<div class="pweek wr-week">${DAYS.map(([k, , short], i) => {
-    const dt = addDays(mon, i), p = planFor(dt), done = mainLog(progress.log).filter(e => ymd(new Date(e.at)) === ymd(dt)).map(e => (SETS.find(x => x.id === e.mission) || {}).title).filter(Boolean);
+    const dt = addDays(mon, i), p = planFor(dt), done = mainLog(progress.log).filter(e => ymd(new Date(e.at)) === ymd(dt)).map(e => (findM(e.mission) || {}).title).filter(Boolean);
     const chips = planChipsHTML(p, clubLog()[ymd(dt)], dt) + done.map(t => `<span class="pc apc">✓ ${rpEsc(t)}</span>`).join('');
     const pick = plan && sur ? (p.set === sur ? '<span class="pc wr-pc">★ Überraschung ×2 XP</span>' : `<button class="wr-pick" data-wr-day="${ymd(dt)}">Hier einplanen</button>`) : '';
     return `<div class="pday ro"><span class="pd-name"><b>${short}</b><small>${fmtDM(dt)}</small></span><span class="pd-chips">${chips}${pick}</span></div>`; }).join('')}</div>`;
@@ -7735,7 +8299,7 @@ function openTestday(){
 function attributes(){
   const A = {}; ATTRS.forEach(([k]) => { A[k] = 50; });
   const cnt = {}; ATTRS.forEach(([k]) => { cnt[k] = 0; });
-  (progress.log || []).forEach(e => { const m = SETS.find(x => x.id === e.mission); if (!m) return;
+  (progress.log || []).forEach(e => { const m = findM(e.mission); if (!m) return;
     const hit = new Set(m.pillars.map(pl => PILLAR_ATTR[pl]).filter(Boolean));
     hit.forEach(k => { A[k] += 3.2 / (1 + cnt[k] / 12) * (e.elite ? 1.3 : 1); cnt[k]++; }); });
   Object.keys(METRICS).forEach(m => { const L = recList(m); if (L.length < 2) return; let best = L[0].v, imp = 0;
@@ -8237,7 +8801,7 @@ function closeCard3D(){ if (card3d){ try { card3d.dispose(); } catch(e){} card3d
 function seasonState(prog){
   const s = prog.season || { n:1, start:null };
   const log = mainLog(prog.log).filter(e => !s.start || Date.parse(e.at) >= Date.parse(s.start));
-  const games = log.slice(0, SEASON.regular).map(e => ({ e, pts: e.skips ? 2 : 3, m:SETS.find(x => x.id === e.mission) }));
+  const games = log.slice(0, SEASON.regular).map(e => ({ e, pts: e.skips ? 2 : 3, m:findM(e.mission) }));
   const pts = games.reduce((a, g) => a + g.pts, 0);
   const st = { n:s.n, games, pts, regularDone: games.length >= SEASON.regular, rounds:[], champion:false, next:null };
   if (st.regularDone){
@@ -8249,7 +8813,7 @@ function seasonState(prog){
       if (win) from = Date.parse(win.at);
     });
     st.champion = st.rounds.every(r => r.won);
-    const open = st.rounds.find(r => r.open); st.next = open ? SETS.find(x => x.id === open.set) : null;
+    const open = st.rounds.find(r => r.open); st.next = open ? findM(open.set) : null;
   }
   return st;
 }
@@ -8277,7 +8841,7 @@ function openSeason(){
     <div class="season-grid">
       <section class="plan sec-main"><p class="no">Hauptrunde · ${st.pts} Punkte</p><b>${st.games.length} / ${SEASON.regular} Spieltage</b><ol class="games">${slots}</ol></section>
       <section class="plan sec-cooldown"><p class="no">Playoffs</p><b>${st.regularDone ? 'Läuft' : 'Ab Spieltag ' + SEASON.regular}</b>
-        <ol class="games po">${SEASON.playoffs.map((r, i) => { const R = st.rounds[i], m = SETS.find(x => x.id === r.set);
+        <ol class="games po">${SEASON.playoffs.map((r, i) => { const R = st.rounds[i], m = findM(r.set);
           return `<li class="${R && R.won ? 'done' : R && R.open ? 'next' : ''}"><span class="gd">${['VF','HF','F'][i]}</span><span>${r.name}: Set ${m.n} · ${m.title}</span><b>${R && R.won ? '✓' : ''}</b>${R && R.open ? `<button class="btn btn-primary btn-small" data-open="${m.id}">Spielen</button>` : ''}</li>`; }).join('')}</ol></section>
     </div>
     <button class="btn btn-primary" data-back><span class="arrow back" aria-hidden="true"></span> Zurück zum Mission Center</button>

@@ -50,7 +50,10 @@ window.APC_MANUAL = {
    "z": [
     "- **Trainings-Equipment:** jedes Gerät mit Häkchen; «Alle verfügbar» setzt alle auf einmal.",
     "- **Fehlende Geräte:** Missionen mit einem nicht verfügbaren Gerät tragen einen Vermerk und lassen sich nicht starten.",
-    "- **Missionsliste:** alle Missionen nach Bereich, mit Dauer und Inhalt, inklusive Ersatztrainings."
+    "- **Missionsliste:** alle Missionen nach Bereich, mit Dauer und Inhalt, inklusive Ersatztrainings.",
+   "- **Eigene Missionen:** Unter Trainings → «Neue Mission» ein Training als Vorlage wählen, Übungen tauschen, hinzufügen, entfernen oder verschieben und Arbeitszeit, Durchgänge und Pausen mit Plus/Minus einstellen. Der Hauptteil läuft nacheinander oder als Zirkel. Dauer, Belastung, Schwerpunkt und Equipment rechnet die App selbst aus.",
+   "- **Sicherheitscheck:** Gespeichert werden kann nur, wenn Warm-up (mind. 5 Min) und Cool-down (mind. 3 Min) dabei sind, die Mission höchstens 60 Minuten dauert, höchstens 8 Übungen im Hauptteil und 8 Durchgänge pro Übung hat. Zirkel gibt es nur bei Kraft, Stabilität, Koordination oder Ausdauer.",
+   "- **Sofort trainieren, später freigeben:** Eine selbst erstellte oder geänderte Mission ist sofort nutzbar und trägt bis zur Freigabe der Eltern das Etikett «Noch nicht freigegeben». Sie zählt normal für XP, Wochenziel und Serie. Im Mission Center wird sie nicht vorgeschlagen."
    ]
   },
   {
@@ -81,6 +84,7 @@ window.APC_MANUAL = {
     "- **Gesundheit:** Schmerzen und Belastung.",
     "- **Auswertung:** Trainingsstunden, Bericht als PDF und Abstand der Testtage.",
     "- **Motivation:** Glücksrad und eigene Bilder für die Spielerkarte.",
+   "- **Eigene Missionen freigeben:** Im Reiter «Bestätigen» stehen neue und geänderte eigene Missionen mit den Änderungen zur Vorlage. «Freigeben», «Prüfen» (ganze Mission mit Sicherheitscheck), «Anpassen» (selbst ändern und freigeben) oder «Zurückweisen» mit Notiz – dann ist die Mission gesperrt, bis der Athlet sie anpasst. Im Reiter «Planung» zeigt die Box «Eigene Missionen» alle Missionen; dort lassen sich auch eigene Missionen der Eltern erstellen (sofort freigegeben), ausblenden oder löschen.",
     "- **App & Daten:** Cloud-Abgleich mit Geräteliste, Sicherung, Sprache und Demo-Modus.",
     "- **Anleitung** oben rechts; die **Versionsnummer** ganz unten zeigt «Was ist neu»."
    ]
