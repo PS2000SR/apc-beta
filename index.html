@@ -8656,7 +8656,7 @@ function manualHTML(){
       else if ((m = l.match(/^### (.*)/))){ close(); h += `<h4>${fmt(m[1])}</h4>`; }
       else { close(); h += `<p>${fmt(l)}</p>`; } });
     close(); return h; };
-  return `${M.kap.map((k, i) => `<details class="man-k" id="man-k${i}"${i === 0 ? ' open' : ''}><summary>${i + 1}. ${fmt(k.t)}</summary><div class="man-b">${body(k.z)}</div></details>`).join('')}
+  return `${M.kap.map((k, i) => `<details class="man-k" id="man-k${i}"><summary>${i + 1}. ${fmt(k.t)}</summary><div class="man-b">${body(k.z)}</div></details>`).join('')}
     <p class="pnote">${esc(APP_LABEL)} · ${esc(tr('Stand der Anleitung'))} ${esc(M.stand)}</p>`;
 }
 function openManual(){
