@@ -1615,9 +1615,12 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.1';
+const APP_VERSION = '3.11';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.11', date:'12.12.2026',
+    neu:[],
+    fix:['Eltern-Bereich, Reiter «App & Daten»: neue Reihenfolge Sicherung, Cloud-Abgleich, Sprache, Testen (nur Beta), Demomodus.'] },
   { v:'3.1', date:'12.12.2026',
     neu:['Gerätegrenze abgesichert: Jedes Gerät weist sich mit einem geheimen Schlüssel aus, den nur das Gerät kennt. Kennungen lassen sich nicht mehr auf andere Geräte kopieren. Bestehende Geräte stellen beim ersten Start automatisch um.'],
     fix:[] },
@@ -6093,7 +6096,6 @@ function renderParents(){
     </div></div>
     </div>
     <div class="ptab-panel" data-ppanel="daten" ${pTab === 'daten' ? '' : 'hidden'}>
-    <div class="parents"><div class="pbox backup" id="sync-box"></div></div>
     <div class="parents"><div class="pbox backup">
       <p class="eyebrow">Sicherung</p>
       <p>Speichert Name, Fortschritt, Wochenplan, Camps, Einstellungen und Coach-Aufnahmen als Datei. Damit lässt sich der Stand nach einem Gerätewechsel oder Datenverlust wiederherstellen.</p>
@@ -6104,6 +6106,7 @@ function renderParents(){
       </div>
       <p id="bk-msg" aria-live="polite"></p>
     </div></div>
+    <div class="parents"><div class="pbox backup" id="sync-box"></div></div>
     <div class="parents"><div class="pbox">
       <p class="eyebrow">Sprache</p>
       <div class="pe-row"><label for="app-lang" class="pe-lbl">Sprache auf diesem Gerät</label>

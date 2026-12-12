@@ -163,7 +163,7 @@
          : v1list(),
       api('/rest/v1/familien?select=max_geraete,geraet_entfernt_am')
     ]).then(function(res){
-      devList = (res[0] || []).map(function(d){ return v2 ? d : { id:d.geraet_id, name:d.name, typ:d.typ, erstes_login:d.erstes_login, letzter_kontakt:d.letzter_kontakt, dieses:d.geraet_id === meta.device }; }); var f = (res[1] || [])[0] || {};
+      devList = (Array.isArray(res[0]) ? res[0] : []).map(function(d){ return v2 ? d : { id:d.geraet_id, name:d.name, typ:d.typ, erstes_login:d.erstes_login, letzter_kontakt:d.letzter_kontakt, dieses:d.geraet_id === meta.device }; }); var f = (res[1] || [])[0] || {};
       devMax = f.max_geraete || 3; devRemovedAt = f.geraet_entfernt_am || null; devErr = ''; devNoSql = false;
       return devList;
     }, function(e){ devNoSql = e.status === 404 || e.status === 400; devErr = devNoSql ? '' : e.message; devList = null; return null; });
