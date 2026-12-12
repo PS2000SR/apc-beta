@@ -5074,7 +5074,7 @@ function openMissions(){
   <div class="inner trophies lib">
     <div class="tr-head">
       <div><p class="eyebrow">Phase 1 · Athletic Foundation · Block 1</p><h1>Alle Trainings</h1></div>
-      <button class="btn btn-ghost btn-small" id="btn-ms-back"><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
+      <button class="btn btn-ghost btn-small" id="btn-ms-back" hidden><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
     </div>
     <p class="muted">${SETS.length} Übungssets für eine starke athletische Grundlage, angepasst für 11 bis 13 Jahre. Neben dem Eistraining 2 bis 3 Sets pro Woche, nicht zwei Sets mit hoher Belastung an aufeinanderfolgenden Tagen.</p>
     <p class="muted">Öffne ein Set, um es im Briefing per Tipp auf einen Wochentag in den Wochenplan zu übernehmen.</p>
@@ -7242,7 +7242,7 @@ function openTrophies(){
   <div class="inner trophies">
     <div class="tr-head">
       <div><p class="eyebrow">Sammlung</p><h1>Trophäenschrank</h1></div>
-      <button class="btn btn-ghost btn-small" id="btn-tr-back"><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
+      <button class="btn btn-ghost btn-small" id="btn-tr-back" hidden><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
     </div>
     ${cabinetHTML()}
     <button class="btn btn-primary" id="btn-tr-back2"><span class="arrow back" aria-hidden="true"></span> Zurück zum Mission Center</button>
@@ -8349,7 +8349,7 @@ function openRecords(){
   <div class="inner trophies">
     <div class="tr-head">
       <div><p class="eyebrow">Fortschritt</p><h1>Rekorde &amp; Testtag</h1></div>
-      <button class="btn btn-ghost btn-small" data-back><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
+      <button class="btn btn-ghost btn-small" data-back hidden><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
     </div>
     ${testBannerHTML(true)}
     <h3 class="ms-h">Persönliche Rekorde</h3>
@@ -8400,7 +8400,7 @@ function openTestday(){
   <div class="inner trophies">
     <div class="tr-head">
       <div><p class="eyebrow">Vorher-nachher</p><h1>Testtag</h1></div>
-      <button class="btn btn-ghost btn-small" data-back><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
+      <button class="btn btn-ghost btn-small" data-back hidden><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
     </div>
     <p class="muted">Vorher kurz aufwärmen (5 Min. locker laufen, ein paar Sprünge). Jeder Test mit voller Konzentration, dazwischen genug Pause. Es zählen nur saubere Versuche. Tests mit Zeit kannst du mit der eingebauten Stoppuhr messen.</p>
     <div class="test-list">${TEST_METRICS.map((m, i) => `
@@ -8894,7 +8894,7 @@ function openCard(){
   <div class="inner trophies">
     <div class="tr-head">
       <div><p class="eyebrow">Dein Profil</p><h1>Spielerkarte</h1></div>
-      <button class="btn btn-ghost btn-small" data-back><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
+      <button class="btn btn-ghost btn-small" data-back hidden><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
     </div>
     <div class="pc-wrap">
       <article class="player-card cc-${CARD_COLORS.some(c => c[0] === player.card) ? player.card : 'gold'}">
@@ -8978,7 +8978,7 @@ function openSeason(){
   <div class="inner trophies">
     <div class="tr-head">
       <div><p class="eyebrow">Saison ${st.n} · Athletic Foundation</p><h1>Saison</h1></div>
-      <button class="btn btn-ghost btn-small" data-back><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
+      <button class="btn btn-ghost btn-small" data-back hidden><span class="arrow back" aria-hidden="true"></span> Mission Center</button>
     </div>
     <p class="muted">Jedes abgeschlossene Training ist ein Spieltag: 3 Punkte ohne Überspringen, 2 Punkte mit. Nach ${SEASON.regular} Spieltagen beginnen die Playoffs. Jede Runde gewinnst du mit einem bestimmten Set. Wer den Final gewinnt, wird Meister.</p>
     ${st.champion ? `<article class="champ-banner"><b>Meister der Saison ${st.n}!</b><p>Alle Playoff-Runden gewonnen. +200 XP und das Meister-Abzeichen.</p><button class="btn btn-primary btn-small" id="btn-new-season">Neue Saison starten</button></article>` : ''}
