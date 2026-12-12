@@ -1606,9 +1606,12 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.01';
+const APP_VERSION = '3.02';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.02', date:'12.12.2026',
+    neu:[],
+    fix:['Eltern-Bereich: Testmodus und «Fortschritt zurücksetzen» gibt es nur noch in der Beta (Kasten «Testen (nur Beta)»), in der richtigen App nicht mehr.'] },
   { v:'3.01', date:'12.12.2026',
     neu:[],
     fix:['Eltern-Bereich: Inhalt steht immer oben und springt beim Wechseln der Reiter nicht mehr. Englisch: Turniere im Wochenplan, «Ziel», bestätigte Tage und Schmerzliste übersetzt.'] },
@@ -6087,9 +6090,10 @@ function renderParents(){
       <p class="pnote">Gilt nur für dieses Gerät. Die App wechselt nach der Auswahl in die gewählte Sprache.</p>
     </div></div>
     <div class="parents"><div class="pbox">
-      <p class="eyebrow">Dieses Gerät</p>
-      <label for="testmode"><input type="checkbox" id="testmode" ${settings.speed > 1 ? 'checked' : ''}> Testmodus: Mission läuft 10× schneller</label>
+      <p class="eyebrow">${WHEEL_TEST_OK ? 'Testen (nur Beta)' : 'Daten'}</p>
+      ${WHEEL_TEST_OK ? `<label for="testmode"><input type="checkbox" id="testmode" ${settings.speed > 1 ? 'checked' : ''}> Testmodus: Mission läuft 10× schneller</label>
       <div><button class="btn btn-ghost btn-small" id="btn-reset">Fortschritt zurücksetzen</button></div>
+      <p class="pnote" style="margin:0">Nur in der Beta: Testmodus und «Fortschritt zurücksetzen» erscheinen in der richtigen App nicht.</p>` : ''}
       <p>${window.APCSync && window.APCSync.status().linked ? 'Die Daten werden über das Familien-Login mit der Cloud abgeglichen (siehe «Cloud-Abgleich»). Eigene Bilder bleiben nur auf diesem Gerät.' : 'Alle Daten bleiben nur auf diesem Gerät, es wird nichts übertragen. Für einen Gerätewechsel unten eine Sicherung erstellen.'}</p>
     </div></div>
     <div class="parents"><div class="pbox">
@@ -6110,10 +6114,10 @@ function renderParents(){
   { const b = $('btn-plan-next'); if (b) b.onclick = () => { plannerMon = addDays(monOf(new Date()), 7); plannerOpen = null; markPlanSeen(plannerMon); pTab = 'planung'; renderParents();
       const p = document.querySelector('#screen-parents .planner'); if (p) p.scrollIntoView({ block:'start', behavior:'smooth' }); }; }
   $('test-weeks').onchange = e => { settings.testWeeks = +e.target.value; saveSettings(); const y = $('screen-parents').scrollTop; renderParents(); $('screen-parents').scrollTop = y; };
-  $('testmode').onchange = e => { settings.speed = e.target.checked ? 10 : 1; };
+  { const t = $('testmode'); if (t) t.onchange = e => { settings.speed = e.target.checked ? 10 : 1; }; }   // APC 3.02: nur Beta
   $('app-lang').onchange = e => { store.set('apc.lang.v1', e.target.value === 'en' ? 'en' : 'de'); location.reload(); };   // APC 2.7: Sprache pro Gerät
   const reset = $('btn-reset');
-  reset.onclick = () => {
+  if (reset) reset.onclick = () => {
     if (reset.dataset.armed){
       progress.xp = 0; progress.completed = 0; progress.last = null; progress.log = []; progress.badges = {}; progress.cards = []; progress.quests = {}; progress.weekBonus = {}; progress.extraXP = {}; progress.extraSince = ymd(new Date()); progress.gameXP = {}; progress.wheel = {}; progress.gameSince = ymd(new Date()); saveProgress(); renderParents();
     } else { reset.dataset.armed = '1'; reset.textContent = 'Wirklich zurücksetzen? Nochmals tippen'; }
@@ -8032,6 +8036,7 @@ let wrState = null;
 /* APC 2.61 (nur Beta): Testlauf an jedem Tag. Vorher wird der Stand gesichert (WT_KEY, ohne «apc.» – darum nicht in der Cloud),
    beim Schliessen und beim nächsten Start der App wieder hergestellt: XP, Gewinne, Joker, Avatar-Teile und eingeplante Tage bleiben unverändert. */
 const WHEEL_TEST_OK = /\/apc-beta\//.test(location.pathname) || location.hostname === 'localhost', WT_KEY = 'apcbeta-wheeltest';
+if (!WHEEL_TEST_OK && settings.speed > 1) settings.speed = 1;   // APC 3.02: Testmodus gibt es nur in der Beta
 function wtRestore(){
   let snap = null; try { snap = JSON.parse(localStorage.getItem(WT_KEY) || 'null'); } catch(e){}
   if (!snap) return false;

@@ -81,7 +81,7 @@ window.APC_MANUAL = {
     "- **Gesundheit:** Schmerzen und Belastung.",
     "- **Auswertung:** Trainingsstunden, Bericht als PDF und Abstand der Testtage.",
     "- **Motivation:** Glücksrad und eigene Bilder für die Spielerkarte.",
-    "- **App & Daten:** Cloud-Abgleich mit Geräteliste, Sicherung, Sprache, Testmodus, Fortschritt zurücksetzen und Demo-Modus.",
+    "- **App & Daten:** Cloud-Abgleich mit Geräteliste, Sicherung, Sprache und Demo-Modus.",
     "- **Anleitung** oben rechts; die **Versionsnummer** ganz unten zeigt «Was ist neu»."
    ]
   },
