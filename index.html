@@ -1593,9 +1593,12 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '2.9';
+const APP_VERSION = '2.91';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'2.91', date:'12.12.2026',
+    neu:[],
+    fix:['Eltern-Bereich: Die Liste «Geräte mit diesem Login» ist jetzt immer sichtbar, mit Hinweis, falls sie noch nicht geladen werden kann.'] },
   { v:'2.9', date:'12.12.2026',
     neu:['Gerätegrenze: Ein Familien-Login funktioniert auf höchstens 3 Geräten. Im Eltern-Bereich unter «Cloud-Abgleich» stehen alle Geräte mit diesem Login; ein altes Gerät lässt sich einmal in 30 Tagen selbst entfernen.', 'Keine Weitergabe an Dritte: Bei der Registrierung und einmal für bestehende Familien wird bestätigt, dass das Login nur für die eigene Familie gilt.'],
     fix:[] },

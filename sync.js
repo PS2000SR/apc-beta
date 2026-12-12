@@ -145,17 +145,17 @@
       throw e;
     });
   }
-  var devList = null, devMax = 0, devRemovedAt = null, devErr = '';
+  var devList = null, devMax = 0, devRemovedAt = null, devErr = '', devNoSql = false;
   function loadDevices(){
-    if (!logged() || meta.devSql === false) return Promise.resolve(null);
+    if (!logged()) return Promise.resolve(null);
     return Promise.all([
       api('/rest/v1/geraete?select=geraet_id,name,typ,erstes_login,letzter_kontakt&order=erstes_login.asc'),
       api('/rest/v1/familien?select=max_geraete,geraet_entfernt_am')
     ]).then(function(res){
       devList = res[0] || []; var f = (res[1] || [])[0] || {};
-      devMax = f.max_geraete || 3; devRemovedAt = f.geraet_entfernt_am || null; devErr = '';
+      devMax = f.max_geraete || 3; devRemovedAt = f.geraet_entfernt_am || null; devErr = ''; devNoSql = false;
       return devList;
-    }, function(e){ devErr = e.status === 404 || e.status === 400 ? '' : e.message; devList = null; return null; });
+    }, function(e){ devNoSql = e.status === 404 || e.status === 400; devErr = devNoSql ? '' : e.message; devList = null; return null; });
   }
   function renameDevice(id, name){
     return api('/rest/v1/rpc/geraet_umbenennen', { method:'POST', body:{ p_geraet:id, p_name:name } }).then(function(){ if (id === meta.device){ meta.devName = name; saveMeta(); } return loadDevices(); });
@@ -599,9 +599,14 @@
         (open ? ' ' + open + ' Änderung' + (open > 1 ? 'en warten' : ' wartet') + ' auf das Hochladen.' : ' Alles abgeglichen.') + '</p>' +
         (meta.err ? '<p class="sync-err">Letzter Fehler: ' + esc(meta.err) + '</p>' : '') +
         '<div class="bk-row"><button class="btn btn-primary btn-small" id="sy-now">Jetzt abgleichen</button><button class="btn btn-ghost btn-small" id="sy-out">Abmelden</button></div>';
-      if (devList && devList.length)   // APC 2.9: Geräte mit diesem Login
-        h += '<div class="sy-devbox"><p class="eyebrow">Geräte mit diesem Login</p><p class="sy-devn">' + devList.length + ' von ' + devMax + ' Geräten</p>' + devListHTML() +
-          '<p class="muted"><span>' + TXT_NW + '</span> <span>Ein altes Gerät (z. B. nach einem Gerätewechsel) lässt sich einmal in 30 Tagen selbst entfernen.</span></p></div>';
+      // APC 2.9: Geräte mit diesem Login (2.91: immer sichtbar, mit Hinweis, wenn die Liste nicht geladen werden kann)
+      h += '<div class="sy-devbox"><p class="eyebrow">Geräte mit diesem Login</p>';
+      if (devList && devList.length) h += '<p class="sy-devn">' + devList.length + ' von ' + devMax + ' Geräten</p>' + devListHTML();
+      else if (devNoSql) h += '<p class="muted">Die Geräteliste erscheint, sobald die Gerätegrenze in der Datenbank eingerichtet ist (SQL-Skript 03_geraete.sql).</p>';
+      else if (devErr) h += '<p class="sync-err">Geräteliste nicht geladen: ' + esc(devErr) + '</p>';
+      else if (devList) h += '<p class="muted">Noch keine Geräte angemeldet. Dieses Gerät meldet sich beim nächsten Abgleich an.</p>';
+      else h += '<p class="muted">Geräteliste wird geladen …</p>';
+      h += '<p class="muted"><span>' + TXT_NW + '</span> <span>Ein altes Gerät (z. B. nach einem Gerätewechsel) lässt sich einmal in 30 Tagen selbst entfernen.</span></p></div>';
     }
     h += '<p id="sy-msg" aria-live="polite">' + esc(note) + '</p>';
     box.innerHTML = h;
@@ -715,7 +720,7 @@
     if ($('gt-dev')) $('gt-dev').onclick = function(){ if (confirm(TXT_DEV)) run(this, useDevice); };
     if ($('gt-out')) $('gt-out').onclick = function(){ if (confirm(TXT_OUT)){ gMode = 'login'; gNote = ''; signOut(); } };
   }
-  function mount(el){ box = el; if (!box) return; box.classList.add('sync-box'); paint(); if (linked()) loadDevices().then(paint); }
+  function mount(el){ box = el; if (!box) return; box.classList.add('sync-box'); paint(); if (logged()) loadDevices().then(paint); }
   var st = document.createElement('style');
   // Hohe Spezifität, weil die App alle Eingabefelder in den Eltern-Boxen als kleine Häkchen gestaltet (.pbox input)
   st.textContent = '.pbox .sync-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}' +
