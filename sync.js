@@ -24,6 +24,9 @@
   var SKIP = ['apc.sync.', 'apc.seenVersion', 'apc.cardimg', 'apc.clips.', 'apc.name', 'apc.theme', 'apc.xseen.', 'apc.defekt.', 'apc.lang.', 'apc.manualOffer'];   // apc.lang: Sprache pro Gerät (APC 2.7)   // apc.defekt: Kopien beschädigter Blöcke (APC 2.32), nur auf dem Gerät   // apc.xseen: gesehene Bonus-Meldungen pro Gerät
   var syncable = function(k){ k = String(k); return k.indexOf('apc.') === 0 && !SKIP.some(function(p){ return k.indexOf(p) === 0; }); };
   var enabled = !!(CFG.url && CFG.key);
+  // APC 3.9: Version der Datenschutzerklärung (datenschutz.js). Höher als die bestätigte → einmal neu bestätigen
+  var DS_VERSION = (window.APCDatenschutz && window.APCDatenschutz.version) || 1;
+  var dsNeeded = function(){ return typeof meta.dsv === 'number' && meta.dsv < DS_VERSION; };
 
   function loadMeta(){ try { return JSON.parse(rawGet.call(LS, META) || '{}') || {}; } catch(e){ return {}; } }
   var meta = loadMeta();
@@ -70,7 +73,7 @@
   // ---- Supabase-Zugriff (REST, ohne Zusatzbibliothek) ----
   var logged = function(){ return !!(meta.session && meta.session.refresh_token); };
   var active = function(){ return logged() && meta.status === 'aktiv'; };
-  var linked = function(){ return enabled && active() && meta.linked === true && !meta.voll && meta.nw !== false; };   // APC 2.9
+  var linked = function(){ return enabled && active() && meta.linked === true && !meta.voll && meta.nw !== false && !dsNeeded(); };   // APC 2.9 · 3.9 Datenschutz
   function errText(j, status){
     var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Fehler ' + status);
     var T = { 'Invalid login credentials':'E-Mail oder Passwort falsch.', 'Email not confirmed':'E-Mail-Adresse noch nicht bestätigt. Bitte den Link in der Bestätigungs-Mail öffnen.',
@@ -109,12 +112,18 @@
   // APC 2.9: dazu die Bestätigung «Keine Weitergabe» (Spalte aus supabase/03_geraete.sql; fehlt sie noch, gilt sie als erledigt)
   function checkStatus(){
     if (!logged()) return Promise.resolve('');
-    return api('/rest/v1/familien?select=status,keine_weitergabe_am')
-      .catch(function(e){ if (e.status === 400) return api('/rest/v1/familien?select=status').then(function(r){ (r || []).forEach(function(x){ x.keine_weitergabe_am = 'ohne-sql'; }); return r; }); throw e; })
+    // APC 3.9: dazu Zustimmung zur Datenschutzerklärung und Einwilligung Gesundheitsdaten (supabase/06_datenschutz.sql; fehlt es, bleibt alles wie bisher)
+    var noDs = function(r){ (r || []).forEach(function(x){ x.datenschutz_version = 'ohne-sql'; }); return r; };
+    return api('/rest/v1/familien?select=status,keine_weitergabe_am,datenschutz_version,gesundheit_am')
+      .catch(function(e){ if (e.status === 400) return api('/rest/v1/familien?select=status,keine_weitergabe_am').then(noDs); throw e; })
+      .catch(function(e){ if (e.status === 400) return api('/rest/v1/familien?select=status').then(function(r){ (r || []).forEach(function(x){ x.keine_weitergabe_am = 'ohne-sql'; }); return noDs(r); }); throw e; })
       .then(function(rows){
-        var r = rows && rows[0], s = (r && r.status) || 'wartend';
+        var r = rows && rows[0], s = (r && r.status) || 'wartend', gh0 = health();
         if (s !== meta.status){ meta.status = s; }
         meta.nw = !r || !!r.keine_weitergabe_am;
+        if (!r || r.datenschutz_version === 'ohne-sql'){ meta.dsv = 'ohne-sql'; meta.gh = true; }
+        else { meta.dsv = +r.datenschutz_version || 0; meta.gh = !!r.gesundheit_am; }
+        if (health() !== gh0) ghChanged();
         saveMeta();
         return s;
       });
@@ -556,15 +565,15 @@
     return req('/auth/v1/token?grant_type=password', { method:'POST', body:{ email:email, password:pw } }).then(function(j){
       setSession(j); meta.linked = false; meta.lastPull = ''; meta.status = ''; meta.choice = null; meta.voll = null; saveMeta(); return afterLogin(); });
   }
-  function signUp(email, pw, vorname, nachname){
+  function signUp(email, pw, vorname, nachname, gesundheit){
     var back = location.origin + location.pathname;
-    return req('/auth/v1/signup?redirect_to=' + encodeURIComponent(back), { method:'POST', body:{ email:email, password:pw, data:{ vorname:vorname, nachname:nachname, keine_weitergabe:true } } })
+    return req('/auth/v1/signup?redirect_to=' + encodeURIComponent(back), { method:'POST', body:{ email:email, password:pw, data:{ vorname:vorname, nachname:nachname, keine_weitergabe:true, datenschutz:DS_VERSION, gesundheit:!!gesundheit } } })
       .then(function(j){ if (j && j.access_token){ setSession(j); meta.linked = false; meta.status = ''; saveMeta(); return afterLogin(); } return 'confirm'; });
   }
   function signOut(){
     var s = meta.session;
     if (s) req('/auth/v1/logout', { method:'POST', auth:true }).catch(function(){});
-    meta.session = null; meta.linked = false; meta.lastPull = ''; meta.choice = null; meta.status = ''; meta.voll = null; meta.nw = undefined; devList = null; saveMeta(); paint(); gate();
+    meta.session = null; meta.linked = false; meta.lastPull = ''; meta.choice = null; meta.status = ''; meta.voll = null; meta.nw = undefined; meta.dsv = undefined; devList = null; saveMeta(); paint(); gate();
   }
   // Beim ersten Anmelden auf einem Gerät: Cloud leer → Gerätedaten hochladen. Gerät leer → Cloud übernehmen.
   // Beide haben Daten → Eltern entscheiden (meta.choice).
@@ -690,6 +699,7 @@
     if (meta.status !== 'aktiv') return 'pruefen';
     if (meta.voll) return 'voll';              // APC 2.9: Gerätegrenze erreicht
     if (meta.nw === false) return 'weitergabe';   // APC 2.9: Bestätigung «Keine Weitergabe» fehlt
+    if (dsNeeded()) return 'datenschutz';         // APC 3.9: Datenschutzerklärung (neu) bestätigen
     if (meta.choice) return 'choice';
     if (meta.linked !== true) return 'verbinden';
     return '';
@@ -726,7 +736,9 @@
       h += '<h2 id="gt-h">Registrieren</h2><p>Nach der Registrierung wird dein Zugang geprüft und freigeschaltet. Vorname und Name dienen nur der Freigabe und sind für andere Familien nicht sichtbar.</p>' +
         '<div class="gt-form">' + field('gt-vn', 'Vorname', 'text', 'given-name', ' maxlength="60"') + field('gt-nn', 'Name', 'text', 'family-name', ' maxlength="60"') +
         field('gt-mail', 'E-Mail', 'email', 'username', ' inputmode="email"') + field('gt-pw', 'Passwort (mind. 10 Zeichen)', 'password', 'new-password', ' minlength="10"') + '</div>' +
+        '<label class="gt-chk"><input type="checkbox" id="gt-ds"><span>Ich habe die <button type="button" class="gt-lnk" data-ds="open">Datenschutzerklärung</button> gelesen und bin einverstanden.</span></label>' +
         '<label class="gt-chk"><input type="checkbox" id="gt-nw"><span>Ich bestätige: Das Login gilt nur für unsere Familie und wird nicht an Dritte weitergegeben.</span></label>' +
+        '<label class="gt-chk"><input type="checkbox" id="gt-gh"><span>Freiwillig: Ich willige ausdrücklich ein, dass Gesundheitsdaten meines Kindes gespeichert werden (Schmerzen, Befinden, Belastung, Schlaf-Vermerke). <button type="button" class="gt-lnk" data-ds="gh">Welche Daten?</button></span></label>' +
         '<button class="gt-b1" id="gt-up">Registrieren</button><button class="gt-b2" id="gt-tolog">Zurück zur Anmeldung</button>';
     } else if (st === 'wartend'){
       h += '<h2 id="gt-h">Registrierung eingegangen</h2><p>Angemeldet als <b>' + mail + '</b>. Deine Registrierung wird geprüft. Sobald dein Zugang freigeschaltet ist, öffnet sich die APC.</p>' +
@@ -744,6 +756,13 @@
       h += '<h2 id="gt-h">Kurz bestätigen</h2><p>' + TXT_NW + '</p>' +
         '<label class="gt-chk"><input type="checkbox" id="gt-nw"><span>Ich bestätige: Das Login gilt nur für unsere Familie und wird nicht an Dritte weitergegeben.</span></label>' +
         '<button class="gt-b1" id="gt-nwok">Bestätigen</button><button class="gt-b2" id="gt-out">Abmelden</button>';
+    } else if (st === 'datenschutz'){
+      h += '<h2 id="gt-h">Datenschutz</h2><p>' + (meta.dsv > 0 ? 'Die Datenschutzerklärung wurde angepasst. Bitte lies sie und bestätige einmal neu.' : 'Die APC hat jetzt eine Datenschutzerklärung. Bitte lies sie und bestätige einmal.') + '</p>' +
+        '<button class="gt-b2" type="button" data-ds="open">Datenschutzerklärung lesen</button>' +
+        '<label class="gt-chk"><input type="checkbox" id="gt-ds"><span>Ich habe die <button type="button" class="gt-lnk" data-ds="open">Datenschutzerklärung</button> gelesen und bin einverstanden.</span></label>' +
+        '<label class="gt-chk"><input type="checkbox" id="gt-gh"><span>Freiwillig: Ich willige ausdrücklich ein, dass Gesundheitsdaten meines Kindes gespeichert werden (Schmerzen, Befinden, Belastung, Schlaf-Vermerke). <button type="button" class="gt-lnk" data-ds="gh">Welche Daten?</button></span></label>' +
+        '<p class="gt-muted">Ohne dieses zweite Häkchen sind «Etwas tut weh», Befinden, Schlaf-Vermerke und Belastungsampel ausgeschaltet. Ändern geht jederzeit im Eltern-Bereich.</p>' +
+        '<button class="gt-b1" id="gt-dsok">Bestätigen</button><button class="gt-b2" id="gt-out">Abmelden</button>';
     } else if (st === 'choice'){
       h += '<h2 id="gt-h">Welche Daten sollen gelten?</h2><p>Angemeldet als <b>' + mail + '</b>. In der Cloud und auf diesem Gerät gibt es schon Daten.</p>' +
         '<p class="gt-muted">Auf einem zweiten Gerät ist «Cloud übernehmen» richtig.</p>' +
@@ -753,7 +772,7 @@
         (meta.err ? '<p class="gt-err">' + esc(meta.err) + '</p>' : '') +
         '<button class="gt-b1" id="gt-check">Erneut versuchen</button><button class="gt-b2" id="gt-out">Abmelden</button>';
     }
-    h += '<p id="gt-msg" aria-live="polite">' + esc(gNote) + '</p><p class="gt-copy"><span>© 2026 APC – Athlete Performance Centre.</span> <span>Alle Rechte vorbehalten.</span></p></div>';
+    h += '<p id="gt-msg" aria-live="polite">' + esc(gNote) + '</p><p class="gt-copy"><span>© 2026 APC – Athlete Performance Centre.</span> <span>Alle Rechte vorbehalten.</span><br><button type="button" class="gt-lnk" data-ds="open">Datenschutzerklärung</button></p></div>';
     var keep = {}; ['gt-vn', 'gt-nn', 'gt-mail'].forEach(function(id){ var i = gEl.querySelector('#' + id); if (i) keep[id] = i.value; });
     gEl.innerHTML = h;
     Object.keys(keep).forEach(function(id){ var i = gEl.querySelector('#' + id); if (i) i.value = keep[id]; });
@@ -772,8 +791,10 @@
       var vn = $('gt-vn').value.trim(), nn = $('gt-nn').value.trim();
       if (!vn || !nn){ say('Bitte Vorname und Name eingeben.'); return; }
       var c = mailPw(); if (!c) return;
+      if (!$('gt-ds').checked){ say('Bitte die Datenschutzerklärung lesen und bestätigen.'); return; }
       if (!$('gt-nw').checked){ say('Bitte bestätigen, dass das Login nicht an Dritte weitergegeben wird.'); return; }
-      run(this, function(){ return signUp(c[0], c[1], vn, nn); }, function(r){
+      var gh = $('gt-gh').checked;
+      run(this, function(){ return signUp(c[0], c[1], vn, nn, gh); }, function(r){
         if (r === 'confirm'){ gMode = 'login'; return 'Registrierung gespeichert. Bitte den Link in der Bestätigungs-Mail öffnen und dich danach hier anmelden.'; } });
     };
     if ($('gt-toreg')) $('gt-toreg').onclick = function(){ gMode = 'register'; gNote = ''; gate(); };
@@ -790,6 +811,12 @@
     if ($('gt-tolog')) $('gt-tolog').onclick = function(){ gMode = 'login'; gNote = ''; gate(); };
     if ($('gt-check')) $('gt-check').onclick = function(){ meta.err = ''; run(this, function(){ return cycle(); }, function(){
       return meta.status === 'wartend' ? 'Noch nicht freigeschaltet.' : meta.status === 'deaktiviert' ? 'Der Zugang ist weiterhin deaktiviert.' : ''; }); };
+    gEl.querySelectorAll('[data-ds]').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); e.stopPropagation(); var D = window.APCDatenschutz; if (D) (b.getAttribute('data-ds') === 'gh' ? D.ghInfo : D.open)(); }; });
+    if ($('gt-dsok')) $('gt-dsok').onclick = function(){
+      if (!$('gt-ds').checked){ say('Bitte die Datenschutzerklärung lesen und bestätigen.'); return; }
+      var gh = $('gt-gh').checked, before = health();
+      run(this, function(){ return api('/rest/v1/rpc/datenschutz_bestaetigen', { method:'POST', body:{ p_version:DS_VERSION, p_gesundheit:gh } }).then(function(){
+        meta.dsv = DS_VERSION; meta.gh = gh; saveMeta(); if (before !== gh) ghChanged(); return cycle(); }); }); };
     if ($('gt-nwok')) $('gt-nwok').onclick = function(){
       if (!$('gt-nw').checked){ say('Bitte das Kästchen ankreuzen.'); return; }
       run(this, function(){ return api('/rest/v1/rpc/weitergabe_bestaetigen', { method:'POST', body:{} }).then(function(){ meta.nw = true; saveMeta(); return cycle(); }); }); };
@@ -825,6 +852,7 @@
     '.gt-pn h2{margin:0;font:800 28px/1.1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.02em}' +
     '.gt-pn p{margin:0;color:var(--muted,#8697B3)}.gt-pn p b{color:var(--text,#ECF1F8)}' +
     '.gt-copy{margin:14px 0 0;text-align:center;font-size:.75rem;opacity:.65}' +
+    '.apc-gate .gt-lnk{display:inline;width:auto;min-height:0;margin:0;background:none;border:0;border-radius:0;padding:0;color:var(--ice,#7CC8FF);font:inherit;text-decoration:underline;cursor:pointer;vertical-align:baseline}.apc-gate .gt-copy .gt-lnk{margin-top:6px;padding:6px}' +
     '.gt-brand{font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ice,#7FD4FF)!important}' +
     '.gt-form{display:flex;flex-direction:column;gap:10px}' +
     '.gt-form label{display:flex;flex-direction:column;gap:4px;color:var(--muted,#8697B3);font-size:.9rem}' +
@@ -865,5 +893,13 @@
     return req('/auth/v1/token?grant_type=password', { method:'POST', body:{ email:meta.session.email, password:pw } })
       .then(function(){ return true; }, function(e){ if (e.status === 400 || e.status === 401) return false; throw e; });
   }
-  window.APCSync = { mount:mount, sync:cycle, screen:screen, verifyPassword:verifyPassword, changePassword:changePassword, status:function(){ return { enabled:enabled, logged:logged(), email:(meta.session && meta.session.email) || '', status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
+  // APC 3.9: Einwilligung Gesundheitsdaten. Ohne SQL-Skript oder vor der ersten Prüfung gilt sie als erteilt (Verhalten wie bisher).
+  function health(){ return meta.gh !== false; }
+  function ghChanged(){ setTimeout(function(){ try { window.dispatchEvent(new Event('apc-health')); } catch(e){} }, 0); }   // die App zeichnet neu
+  function setHealth(on){
+    on = !!on;
+    if (meta.dsv === 'ohne-sql' || !logged()){ return Promise.reject(new Error('Die Einstellung braucht das Skript 06_datenschutz.sql in Supabase.')); }
+    return api('/rest/v1/rpc/gesundheit_setzen', { method:'POST', body:{ p_ja:on } }).then(function(){ meta.gh = on; saveMeta(); return on; });
+  }
+  window.APCSync = { mount:mount, health:health, setHealth:setHealth, dsVersion:function(){ return meta.dsv; }, sync:cycle, screen:screen, verifyPassword:verifyPassword, changePassword:changePassword, status:function(){ return { enabled:enabled, logged:logged(), email:(meta.session && meta.session.email) || '', status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
 })();

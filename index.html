@@ -11,6 +11,7 @@
 <script src="anleitung.js"></script>
 <script src="lang/en-anleitung.js"></script>
 <script src="i18n.js"></script>
+<script src="datenschutz.js"></script>
 <script src="sync.js"></script>
 <script src="rescue.js"></script>
 <script src="lib/uebungen.js"></script>
@@ -1629,6 +1630,7 @@ html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba
 .fb-card h2{margin:0;font:800 1.4rem var(--f-display);text-transform:uppercase}
 .fb-card label{display:flex;flex-direction:column;gap:4px}.fb-card textarea{resize:vertical;min-height:110px}
 .fb-card label.fb-chk{flex-direction:row;align-items:center;gap:8px}
+.ds-chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
 .fb-tech summary{cursor:pointer;color:var(--muted);font-size:.85rem}
 .fb-tech pre{white-space:pre-wrap;word-break:break-word;font-size:.75rem;color:var(--muted);margin:6px 0 0;padding:8px;border-radius:8px;background:var(--panel-2)}
 .fb-to{font-size:.8rem;margin:0}
@@ -1921,9 +1923,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.82';
+const APP_VERSION = '3.9';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.9', date:'13.12.2026',
+    neu:["Datenschutzerklärung in der App: lesbar auf dem Anmelde-Bildschirm, bei der Registrierung, im Eltern-Bereich (App & Daten → Datenschutz) und im Meldungs-Formular, auf Deutsch und Englisch.","Registrierung mit Zustimmung zur Datenschutzerklärung und freiwilliger Einwilligung für Gesundheitsdaten («Welche Daten?» erklärt, was gespeichert wird). Bereits registrierte Familien bestätigen einmal beim nächsten Start.","Ohne Einwilligung für Gesundheitsdaten sind «Etwas tut weh», die Befinden-Abfrage, Schlaf-Vermerke und die Belastungsampel ausgeschaltet. Im Eltern-Bereich lässt sich die Einwilligung einschalten oder widerrufen; beim Widerruf werden die Gesundheitsdaten gelöscht."],
+    fix:[] },
   { v:'3.82', date:'13.12.2026',
     neu:[],
     fix:['Monatsbericht als PDF auf iPad und iPhone: öffnet sich jetzt im Teilen-Menü (In Dateien sichern, Mail, Drucken, AirDrop) statt in einer Browser-Ansicht mit «ps2000sr.github.io» oben.'] },
@@ -4345,12 +4350,13 @@ function openFeedback(who){
       <details class="fb-tech"><summary>Technische Angaben, die mitgesendet werden</summary><pre data-noi18n>${rpEsc(fbTech(from))}</pre></details>
       <p class="pin-msg" aria-live="polite">${msg || ''}</p>
       <div class="bk-row"><button type="button" class="btn btn-primary" id="fb-send" ${ok ? '' : 'disabled'}>In Mail-App öffnen</button><button type="button" class="btn btn-ghost btn-small" id="fb-copy" ${ok ? '' : 'disabled'}>Text kopieren</button></div>
-      <p class="muted fb-to">An: <span data-noi18n>${SUPPORT_MAIL}</span></p>
+      <p class="muted fb-to">An: <span data-noi18n>${SUPPORT_MAIL}</span> · <button type="button" class="pin-link" id="fb-ds">Datenschutzerklärung</button></p>
     </div>`;
     bind();
   }
   function bind(){
     $('fb-x').onclick = () => ov.remove();
+    $('fb-ds').onclick = dsOpen;
     ov.querySelectorAll('[data-fba]').forEach(b => b.onclick = () => { FB.art = b.dataset.fba; paint(); });
     $('fb-ber').onchange = e => { FB.bereich = e.target.value; };
     const tx = $('fb-tx'); tx.oninput = () => { FB.text = tx.value; const ok = FB.text.trim().length >= FB_MIN; $('fb-send').disabled = !ok; $('fb-copy').disabled = !ok; const c = $('fb-cnt'); if (c) c.textContent = fbCnt(); };
@@ -4487,6 +4493,69 @@ setInterval(() => {
   if (!pinSet() || !PIN_ZONE.has(curScreen) || pinOpen() || document.querySelector('.pin-ov') || (typeof Demo !== 'undefined' && Demo.active())) return;
   pinPad({ mode:'check', ok:() => {}, cancel:() => { renderCenter(); show('center'); } });
 }, 5e3);
+window.addEventListener('apc-health', () => {   // APC 3.9: Einwilligung geändert (Bestätigung, Eltern-Bereich oder anderes Gerät)
+  ampDirty(); if (typeof curScreen === 'undefined') return;
+  const sc = $('screen-' + curScreen), y = sc ? sc.scrollTop : 0;
+  if (curScreen === 'center') renderCenter(); else if (curScreen === 'parents') renderParents(); else return;
+  const s2 = $('screen-' + curScreen); if (s2) s2.scrollTop = y;
+});
+/* APC 3.9: Eltern → App & Daten → Datenschutz: Erklärung lesen, Einwilligung Gesundheitsdaten einschalten oder widerrufen */
+let dsStep = '';   // '' · 'on' (Einwilligung geben) · 'off' (Widerruf bestätigen)
+const dsOpen = () => { if (window.APCDatenschutz) APCDatenschutz.open(); };
+const dsGhInfo = () => { if (window.APCDatenschutz) APCDatenschutz.ghInfo(); };
+function ghOffHTML(){
+  return `<div class="parents"><div class="pbox" id="box-ghoff">
+    <p class="eyebrow">Gesundheit</p>
+    <p>Gesundheitsdaten sind ausgeschaltet. «Etwas tut weh», Befinden, Schlaf-Vermerke und die Belastungsampel werden nicht erfasst.</p>
+    <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="gh-goto">Einschalten unter «App & Daten»</button><button type="button" class="btn btn-ghost btn-small" data-dsgh>Welche Daten?</button></div>
+  </div></div>`;
+}
+function dsParentsHTML(){
+  let S = null; try { S = window.APCSync && APCSync.status ? APCSync.status() : null; } catch(e){}
+  const can = !!(S && S.logged && APCSync.setHealth && APCSync.dsVersion && APCSync.dsVersion() !== 'ohne-sql'), on = ghOn();
+  return `<div class="parents"><div class="pbox" id="box-ds">
+    <p class="eyebrow">Datenschutz</p>
+    <p class="muted"><span>Datenschutzerklärung, Stand</span> <span data-noi18n>${window.APCDatenschutz ? APCDatenschutz.stand : ''}</span></p>
+    <div class="bk-row"><button type="button" class="btn btn-ghost btn-small" id="ds-read">Datenschutzerklärung lesen</button></div>
+    <p class="pe-lbl" style="margin-top:10px">Gesundheitsdaten</p>
+    <p>${on ? 'Eingeschaltet: Schmerzen, Befinden, Belastung und Schlaf-Vermerke werden gespeichert (Gerät und Cloud in Zürich).' : 'Ausgeschaltet: «Etwas tut weh», Befinden, Schlaf-Vermerke und Belastungsampel sind aus.'} <button type="button" class="pin-link" data-dsgh>Welche Daten?</button></p>
+    ${!can ? '' : dsStep === 'on' ? `<label class="ds-chk"><input type="checkbox" id="ds-ghchk"><span>Ich willige ausdrücklich ein, dass Gesundheitsdaten meines Kindes gespeichert werden.</span></label>
+      <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="ds-ghon">Einschalten</button><button type="button" class="btn btn-ghost btn-small" id="ds-cancel">Abbrechen</button></div>`
+      : dsStep === 'off' ? `<p class="pain-alert">Widerrufen löscht alle Gesundheitsdaten: Schmerzmeldungen, Pausenmodus, Befinden, angepasste Anstrengung und Schlaf-Vermerke – auf diesem Gerät, in der Cloud und beim nächsten Abgleich auf den anderen Geräten. Das lässt sich nicht rückgängig machen.</p>
+      <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="ds-ghoff">Widerrufen und löschen</button><button type="button" class="btn btn-ghost btn-small" id="ds-cancel">Abbrechen</button></div>`
+      : `<div class="bk-row"><button type="button" class="btn ${on ? 'btn-ghost' : 'btn-primary'} btn-small" id="ds-step">${on ? 'Einwilligung widerrufen' : 'Gesundheitsdaten einschalten'}</button></div>`}
+    <p class="pin-msg" id="ds-msg" aria-live="polite"></p>
+  </div></div>`;
+}
+/* Alle Gesundheitsdaten löschen (Widerruf). Gelöschte Blöcke gehen mit dem Abgleich in die Cloud und auf die anderen Geräte */
+function ghWipe(){
+  progress.pain = []; progress.painPause = null; progress.painOk = null;
+  (progress.log || []).forEach(e => { if (e.fb && e.fb.pain) delete e.fb.pain; });
+  saveProgress();
+  Object.keys(loadOv).forEach(k => delete loadOv[k]); saveLoadOv();
+  Object.keys(sleepStore).forEach(k => delete sleepStore[k]); saveSleep();
+  Object.keys(feelHist).forEach(k => delete feelHist[k]); store.set(FEELH_KEY, feelHist);
+  try { localStorage.removeItem('apc.feel.v1'); } catch(e){}
+  ampDirty();
+}
+function bindDsParents(redraw){
+  const host = $('screen-parents'); if (!host) return;
+  host.querySelectorAll('[data-dsgh]').forEach(b => b.onclick = dsGhInfo);
+  { const b = $('ds-read'); if (b) b.onclick = dsOpen; }
+  { const b = $('gh-goto'); if (b) b.onclick = () => { pTab = 'daten'; dsStep = 'on'; redraw(); const bx = $('box-ds'); if (bx) bx.scrollIntoView({ block:'start' }); }; }
+  { const b = $('ds-step'); if (b) b.onclick = () => { dsStep = ghOn() ? 'off' : 'on'; redraw(); }; }
+  { const b = $('ds-cancel'); if (b) b.onclick = () => { dsStep = ''; redraw(); }; }
+  const msg = (t, bad) => { const m = $('ds-msg'); if (m){ m.textContent = APC_t(t); m.classList.toggle('bad', !!bad); } };
+  { const b = $('ds-ghon'); if (b) b.onclick = () => {
+    if (!$('ds-ghchk').checked){ msg('Bitte das Häkchen setzen.', true); return; }
+    b.disabled = true; msg('Bitte warten …');
+    APCSync.setHealth(true).then(() => { dsStep = ''; ampDirty(); redraw(); msg('Gesundheitsdaten eingeschaltet.'); }).catch(e => { b.disabled = false; msg((e && e.message) || 'Keine Verbindung zum Internet.', true); });
+  }; }
+  { const b = $('ds-ghoff'); if (b) b.onclick = () => {
+    b.disabled = true; msg('Bitte warten …');
+    APCSync.setHealth(false).then(() => { ghWipe(); dsStep = ''; redraw(); msg('Einwilligung widerrufen. Die Gesundheitsdaten sind gelöscht.'); }).catch(e => { b.disabled = false; msg((e && e.message) || 'Keine Verbindung zum Internet.', true); });
+  }; }
+}
 /* APC 3.8: Login-Passwort ändern (Eltern → App & Daten) – altes Passwort prüfen, neues setzen (sync.js changePassword) */
 function pwParentsHTML(){
   let S = null; try { S = window.APCSync && APCSync.status ? APCSync.status() : null; } catch(e){}
@@ -5738,6 +5807,8 @@ function weekStreak(prog){
   while (ok(k)){ n++; k = weekStart(new Date(k - 3 * 864e5).toISOString()); }
   return n;
 }
+/* APC 3.9: Einwilligung Gesundheitsdaten (sync.js). Ohne Einwilligung: kein «Etwas tut weh», keine Befinden-Abfrage, keine Schlaf-Vermerke, keine Belastungsampel */
+const ghOn = () => { try { return !window.APCSync || !APCSync.health || APCSync.health(); } catch(e){ return true; } };
 const FEELS = [
   { id:'fit',   label:'Voll fit',     icon:'M13 2L4 14h7l-1 8 9-12h-7z' },
   { id:'tired', label:'Etwas müde',   icon:'M21 13a9 9 0 1 1-10-10 7 7 0 0 0 10 10z' },
@@ -5785,6 +5856,7 @@ function markPauseWeek(){
 }
 /* none · schonung (heute gemeldet) · nachfragen (in den letzten Tagen gemeldet) · pause */
 function painState(){
+  if (!ghOn()) return { mode:'none' };
   if (progress.painPause){ markPauseWeek(); return { mode:'pause', area:progress.painPause.area }; }
   const L = painList(); if (!L.length) return { mode:'none' };
   const last = L[L.length - 1];
@@ -5838,7 +5910,8 @@ function bodySVG(sel){
 }
 /* Abfrage als Vollbild-Karte. steps: strain, fun, pain, area, level */
 function feedbackFlow(o){
-  const res = Object.assign({}, o.preset || {}), steps = o.steps.slice();
+  const res = Object.assign({}, o.preset || {}), steps = o.steps.filter(st => ghOn() || !['pain', 'area', 'level'].includes(st));
+  if (!steps.length){ if (o.onCancel) o.onCancel(); return; }
   res.sel = (res.sel || []).slice(); res.lv = res.lv || {};
   document.querySelectorAll('.fbk').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.className = 'fbk'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
@@ -5914,7 +5987,7 @@ document.addEventListener('click', e => {
   if (!confirm('Training wieder freigeben?')) return;
   progress.painPause = null; progress.painOk = new Date().toISOString(); saveProgress(); renderParents();
 });
-const feelStore = () => { const f = store.get('apc.feel.v1', null); return f && f.day === new Date().toDateString() ? f.id : null; };
+const feelStore = () => { if (!ghOn()) return null; const f = store.get('apc.feel.v1', null); return f && f.day === new Date().toDateString() ? f.id : null; };
 /* ---- Belastungsampel (APC 3.5) ----
    Belastungspunkte = Minuten × Anstrengung (Locker 2 · Leicht 4 · Mittel 6 · Streng 8 · Hammer 10). Keine Pflicht-Eingaben:
    Standardwerte – Club On-/Off-Ice Mittel (Dauer aus den Stunden-Einstellungen, ohne Angabe 60 / 45 Min), Match Streng 60 Min,
@@ -5970,6 +6043,7 @@ const phaseUntil = p => p.to ? ymd(addDays(ymdDate(p.to), 2)) : null;   // wirkt
 const phaseActive = (p, t) => p.from <= t && (!p.to || t <= phaseUntil(p));
 const sleepToday = () => !!sleepStore['n|' + ymd(new Date())];
 function ampelState(){
+  if (!ghOn()) return { lvl:'g', ratio:null, acute:0, chronic:0, ready:false, start:null, first:null, warn:[], low:false, I7:[], manual:0, show:false, off:true };
   const now = new Date(), t = ymd(now), day = n => ymd(addDays(now, -n)), sum = L => L.reduce((a, x) => a + x.pts, 0);
   const I = loadItems(day(120), t), first = I.length ? I[0].day : null;
   const win = (back) => { const L = I.filter(x => x.day >= day(back + 27) && x.day <= day(back)); return { ac:sum(L.filter(x => x.day >= day(back + 6))), ch:sum(L) / 4 }; };
@@ -6001,7 +6075,7 @@ function akkuHTML(){
   return `<details class="akku akku-${A.lvl}"><summary><span class="akku-bat" aria-hidden="true"><i style="width:${T[2]}%"></i></span><span class="akku-t"><b>${T[0]}</b><span>${T[1]}</span></span><span class="akku-more" aria-hidden="true">?</span></summary>
     <div class="akku-why"><p class="eyebrow">Warum?</p><ul>${why.map(x => `<li>${x}</li>`).join('')}</ul></div></details>`;
 }
-const sleepTogHTML = () => `<button type="button" class="mc2-sleep" id="mc2-sleep" aria-pressed="${sleepToday()}"><span aria-hidden="true">☾</span> <span>Kurz / schlecht geschlafen</span></button>`;
+const sleepTogHTML = () => !ghOn() ? '' : `<button type="button" class="mc2-sleep" id="mc2-sleep" aria-pressed="${sleepToday()}"><span aria-hidden="true">☾</span> <span>Kurz / schlecht geschlafen</span></button>`;
 function bindSleepTog(redraw){ const b = $('mc2-sleep'); if (!b) return; b.onclick = () => { const k = 'n|' + ymd(new Date()); if (sleepStore[k]) delete sleepStore[k]; else sleepStore[k] = 1; saveSleep(); redraw(); }; }
 /* Empfehlung an die Ampel anpassen (Schmerzmodus hat Vorrang) */
 function ampelAdjust(r){
@@ -6280,13 +6354,13 @@ function renderCenter(){
     }
     const m = r.m, blocked = MISSIONS.filter(x => !isLocked(x) && !gearOk(x));
     mainHTML = `
-      <div class="mc2-coach"><div class="mc2-bubble"><small>Coach · ${DAYS[(new Date().getDay() + 6) % 7][1]}</small><h1>${hello} ${PROFILE.name}! Wie fühlst du dich heute?</h1></div></div>
+      <div class="mc2-coach"><div class="mc2-bubble"><small>Coach · ${DAYS[(new Date().getDay() + 6) % 7][1]}</small><h1>${hello} ${PROFILE.name}!${ghOn() ? ' Wie fühlst du dich heute?' : ''}</h1></div></div>
       ${dayContextHTML()}
       <div class="mc2-akrow">${akkuHTML()}${sleepTogHTML()}</div>
       ${ps.mode === 'nachfragen' ? painFollowHTML(ps) : ''}
-      <div class="mc2-feels" role="group" aria-label="Wie fühlst du dich?">
+      ${ghOn() ? `<div class="mc2-feels" role="group" aria-label="Wie fühlst du dich?">
         ${FEELS.map(f => `<button class="mc2-feel" data-feel="${f.id}" aria-pressed="${f.id === feel}">${ICO(f.icon)}<span>${f.label}</span></button>`).join('')}
-      </div>
+      </div>` : ''}
       <article class="mc2-rec">
         <div class="mc2-rec-txt">
           <p class="eyebrow red">Dein Training heute · ${m.label}</p>
@@ -6820,9 +6894,7 @@ function renderParents(){
     </div></div>
     </div>
     <div class="ptab-panel" data-ppanel="gesundheit" ${pTab === 'gesundheit' ? '' : 'hidden'}>
-    ${ampelParentsHTML()}
-    ${sleepParentsHTML()}
-    ${painParentsHTML()}
+    ${ghOn() ? ampelParentsHTML() + sleepParentsHTML() + painParentsHTML() : ghOffHTML()}
     </div>
     <div class="ptab-panel" data-ppanel="auswertung" ${pTab === 'auswertung' ? '' : 'hidden'}>
     <div class="parents"><div class="pbox backup" id="box-hours">
@@ -6855,6 +6927,7 @@ function renderParents(){
     <div class="ptab-panel" data-ppanel="daten" ${pTab === 'daten' ? '' : 'hidden'}>
     ${pinParentsHTML()}
     ${pwParentsHTML()}
+    ${dsParentsHTML()}
     ${fbParentsHTML()}
     <div class="parents"><div class="pbox backup">
       <p class="eyebrow">Sicherung</p>
@@ -6917,6 +6990,7 @@ function renderParents(){
   bindPinParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   { const b = $('btn-fb'); if (b) b.onclick = () => openFeedback('eltern'); }
   bindPwParents();
+  bindDsParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   $('btn-hours').onclick = openHours;
   { const redraw = () => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; };
     bindCardImgInput($('btn-img-add'), redraw, $('img-msg'));
