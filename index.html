@@ -1921,9 +1921,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.81';
+const APP_VERSION = '3.82';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.82', date:'13.12.2026',
+    neu:[],
+    fix:['Monatsbericht als PDF auf iPad und iPhone: öffnet sich jetzt im Teilen-Menü (In Dateien sichern, Mail, Drucken, AirDrop) statt in einer Browser-Ansicht mit «ps2000sr.github.io» oben.'] },
   { v:'3.81', date:'13.12.2026',
     neu:[],
     fix:['Wenig Schlaf im Eltern-Bereich: Datumsfelder für Phasen und kurze Nächte waren zu klein und liessen sich kaum einstellen – jetzt normale Eingabefelder. Phasen lassen sich neu bearbeiten (Bezeichnung, Art, Von, Bis). Kurze Nächte als saubere Liste.'] },
@@ -7812,8 +7815,17 @@ async function exportReportPDF(){
     const { from, to } = reportRange(), D = reportData(from, to), bytes = await buildReportPDF(D);
     const who = (PROFILE.name || 'Champ').replace(/[^\wÀ-ž-]+/g, '');
     rpLastFile = new File([bytes], (window.APC_LANG === 'en' ? `APC-Report-${who}-${rpISO(from)}-to-${rpISO(to)}.pdf` : `APC-Bericht-${who}-${rpISO(from)}-bis-${rpISO(to)}.pdf`), { type:'application/pdf' });
-    downloadReportFile(rpLastFile);
-    msg(`Heruntergeladen: ${rpLastFile.name} (iPad: App «Dateien» → Downloads).`);
+    // APC 3.82: Auf iPad/iPhone über das Teilen-Menü (Sichern in Dateien, Mail, Drucken, AirDrop) statt der Browser-Ansicht mit der Adresse oben
+    const canShare = /iPad|iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    if (canShare && navigator.canShare && navigator.canShare({ files:[rpLastFile] })){
+      const f = rpLastFile, share = () => navigator.share({ files:[f], title:f.name }).then(() => msg(APC_t('PDF geteilt oder gesichert.')), e => { if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) msg(''); else { downloadReportFile(f); msg(`${APC_t('Heruntergeladen:')} ${f.name}`); } });
+      try { await share(); }
+      catch(e){ /* Teilen braucht einen frischen Tipp: Knopf anbieten */ }
+      const m = $('rp-msg'); if (m && !m.textContent.trim()){ m.innerHTML = `<button type="button" class="btn btn-primary btn-small" id="btn-rp-share">${APC_t('PDF öffnen / sichern')}</button>`; $('btn-rp-share').onclick = () => share(); }
+    } else {
+      downloadReportFile(rpLastFile);
+      msg(`Heruntergeladen: ${rpLastFile.name} (iPad: App «Dateien» → Downloads).`);
+    }
   } catch(e){ msg('PDF konnte nicht erstellt werden: ' + (e && e.message || e)); }
   finally { btn.disabled = false; }
 }
