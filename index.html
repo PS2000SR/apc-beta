@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
+<!doctype html><!-- APC – Athlete Performance Centre · © 2026 APC – Athlete Performance Centre. Alle Rechte vorbehalten. Siehe LICENSE. --><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script type="importmap">{"imports":{"three":"./three/three.module.min.js"}}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="APC">
@@ -1397,6 +1397,7 @@ html.theme-anim *,html.theme-anim *::before,html.theme-anim *::after{transition:
 .rp-note-print{min-height:70px;border:1px solid var(--l);border-radius:6px;padding:10px;white-space:pre-wrap;
   background-image:repeating-linear-gradient(transparent 0 23px,var(--l) 23px 24px)}
 .app-ver{display:flex;justify-content:center;margin:18px 0 6px}
+.app-copy{margin:0 0 8px;text-align:center;font-size:.78rem;color:var(--muted)}
 .app-ver-b{min-height:44px;padding:0 20px;border-radius:22px;border:1px solid var(--line);background:transparent;color:var(--muted);font-family:var(--f-display);font-weight:700;font-size:.95rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .app-ver-b:active{transform:scale(.97)}
 .wn .fbk-card{max-width:560px;text-align:left;max-height:calc(100vh - 40px);overflow:auto}
@@ -1883,9 +1884,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.51';
+const APP_VERSION = '3.52';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.52', date:'13.12.2026',
+    neu:['Copyright-Vermerk «© 2026 APC – Athlete Performance Centre. Alle Rechte vorbehalten.» unten im Eltern-Bereich und Lizenzdatei im Repository: Code und Inhalte dürfen ohne Zustimmung nicht kopiert oder verwendet werden.'],
+    fix:[] },
   { v:'3.51', date:'13.12.2026',
     neu:[],
     fix:['Mission Center auf dem iPad kompakter: Akku und «Kurz / schlecht geschlafen» in einer Zeile, flachere Befinden-Knöpfe, kleinere Abstände und Kästen rechts – der Wochenplan ist ohne Scrollen sichtbar. Hochkant steht der Wochenplan direkt unter dem Training.'] },
@@ -6567,6 +6571,7 @@ function renderParents(){
     </div></div>
     </div>
     <div class="app-ver"><button class="app-ver-b" id="btn-whatsnew" type="button">${APP_LABEL} · Was ist neu <span aria-hidden="true">›</span></button></div>
+    <p class="app-copy"><span>© 2026 APC – Athlete Performance Centre.</span> <span>Alle Rechte vorbehalten.</span></p>
   </div>`;
   if (window.APCSync) window.APCSync.mount($('sync-box')); else { const sb = $('sync-box'); if (sb) sb.parentNode.remove(); }
   document.querySelectorAll('#screen-parents [data-ptab]').forEach(b => b.onclick = () => { pSetTab(b.dataset.ptab); $('screen-parents').scrollTop = 0; });

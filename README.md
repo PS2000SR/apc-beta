@@ -25,3 +25,7 @@ Testversion der APC. Änderungen werden hier zuerst getestet und erst danach in 
 - `i18n.js` übersetzt die sichtbaren Texte, wenn auf dem Gerät eine andere Sprache gewählt ist (Eltern-Bereich → Sprache, gespeichert unter `apc.lang.v1`, nicht in der Cloud).
 - Der Code bleibt deutsch; der deutsche Text ist der Schlüssel. `lang/en.js` enthält die englische Textliste (`'Deutsch':'English'`, Platzhalter `{0}`, `{1}`). Fehlt ein Eintrag, bleibt der deutsche Text.
 - Weitere Sprache: neue Datei `lang/xx.js` nach demselben Muster, in `index.html` und `sw.js` eintragen und in der Sprachauswahl ergänzen.
+
+## Rechte
+
+© 2026 APC – Athlete Performance Centre. Alle Rechte vorbehalten. Öffentlich sichtbar heisst nicht frei nutzbar – siehe `LICENSE`.
