@@ -1711,6 +1711,12 @@ html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba
 .sl-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .sl-row b{display:block}.sl-row .muted{font-size:.85rem}.sl-acts{display:flex;gap:6px}
 .sl-x{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 0 0 4px}
+#box-sleep input[type=text],#box-sleep input[type=date]{width:100%;height:auto;min-height:46px;box-sizing:border-box;border-radius:10px;border:1.5px solid var(--line);background:var(--panel-2);color:var(--text);font:inherit;font-size:16px;padding:8px 12px;accent-color:auto;-webkit-appearance:none;appearance:none}
+#box-sleep .sl-addn input[type=date]{width:auto;min-width:170px;flex:0 1 200px}
+.sl-nights{display:flex;flex-wrap:wrap;gap:8px}
+.sl-n{display:inline-flex;align-items:center;gap:2px;padding:6px 6px 6px 12px;border:1px solid var(--line);border-radius:999px;font-weight:600;font-size:.9rem}
+.sl-n .sl-x{min-width:32px;min-height:32px;font-size:.9rem}
+
 .sl-addn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sl-addn input{max-width:180px}
 @media (max-width:620px){.amp-kpis{grid-template-columns:1fr}.akku-why{padding-left:16px}.sl-dates{grid-template-columns:1fr}}
 /* APC 3.51: Mission Center auf dem iPad kompakter, damit der Wochenplan sichtbar wird */
@@ -1915,9 +1921,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.8';
+const APP_VERSION = '3.81';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.81', date:'13.12.2026',
+    neu:[],
+    fix:['Wenig Schlaf im Eltern-Bereich: Datumsfelder für Phasen und kurze Nächte waren zu klein und liessen sich kaum einstellen – jetzt normale Eingabefelder. Phasen lassen sich neu bearbeiten (Bezeichnung, Art, Von, Bis). Kurze Nächte als saubere Liste.'] },
   { v:'3.8', date:'13.12.2026',
     neu:["Passwort vergessen: Auf der Anmeldeseite «Passwort vergessen?» – du bekommst einen Link per E-Mail und legst ein neues Passwort fest (öffnet sich auf iPhone/iPad in Safari). Danach in der APC mit dem neuen Passwort anmelden; alle Daten bleiben erhalten. Auf Wunsch werden dabei alle Geräte abgemeldet.", "Eltern → App & Daten: Login-Passwort ändern (mit dem aktuellen Passwort).", "Anleitung: Hinweis, das E-Mail-Konto des Logins nicht auf dem Gerät des Spielers einzurichten."],
     fix:[] },
@@ -6061,15 +6070,15 @@ function sleepParentsHTML(){
   return `<div class="parents"><div class="pbox sl-box" id="box-sleep">
     <div class="cu-sh"><p class="eyebrow" style="margin:0">☾ Wenig Schlaf</p>${F ? '' : '<button type="button" class="btn btn-primary btn-small" id="sl-add">+ Phase</button>'}</div>
     <p class="muted">Freiwillig: Phasen mit wenig Schlaf (Turnier, Reise, Prüfungen, krank) und kurze Nächte. Eine aktive Phase oder 2 kurze Nächte in 7 Tagen zählen als Warnzeichen.</p>
-    ${F ? `<div class="sl-form">
+    ${F ? `<div class="sl-form"><p class="pe-lbl" style="margin:0">${F.id ? 'Phase bearbeiten' : 'Neue Phase'}</p>
       <label><span class="pe-lbl">Bezeichnung</span><input type="text" id="sl-name" class="pselect" maxlength="40" value="${rpEsc(F.name)}" placeholder="z. B. Turnierreise"></label>
       <div class="cu-seg wrap">${SLEEP_ART.map(([k, n]) => `<button type="button" data-sla="${k}" aria-pressed="${F.art === k}">${n}</button>`).join('')}</div>
       <div class="sl-dates"><label><span class="pe-lbl">Von</span><input type="date" id="sl-from" class="pselect" value="${F.from}"></label><label><span class="pe-lbl">Bis (leer = läuft)</span><input type="date" id="sl-to" class="pselect" value="${F.to || ''}"></label></div>
       <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="sl-save">Speichern</button><button type="button" class="btn btn-ghost btn-small" id="sl-cancel">Abbrechen</button></div></div>` : ''}
     ${P.length ? `<div class="sl-list">${P.map(p => `<div class="sl-row"><div>${p.name ? `<b data-noi18n>${rpEsc(p.name)}</b>` : `<b>${artName(p.art)}</b>`}<span class="muted"><span>${artName(p.art)}</span> · <span>${ampDM(p.from)}${p.to ? '–' + ampDM(p.to) : ' – offen'}</span> · <span>${st(p)}</span></span></div>
-      <span class="sl-acts">${phaseActive(p, t) && (!p.to || p.to >= t) ? `<button type="button" class="btn btn-ghost btn-small" data-sle="${p.id}">Beenden</button>` : ''}<button type="button" class="btn btn-ghost btn-small" data-sld="${p.id}" aria-label="Phase löschen">✕</button></span></div>`).join('')}</div>` : ''}
+      <span class="sl-acts"><button type="button" class="btn btn-ghost btn-small" data-slb="${p.id}">Bearbeiten</button>${phaseActive(p, t) && (!p.to || p.to >= t) ? `<button type="button" class="btn btn-ghost btn-small" data-sle="${p.id}">Beenden</button>` : ''}<button type="button" class="btn btn-ghost btn-small" data-sld="${p.id}" aria-label="Phase löschen">✕</button></span></div>`).join('')}</div>` : ''}
     <p class="pe-lbl" style="margin-top:6px">Kurze Nächte (14 Tage)</p>
-    <div class="chips sl-nights">${N.length ? N.map(d => `<span class="chip"><span>${DAYS[(ymdDate(d).getDay() + 6) % 7][1]}</span> <span>${ampDM(d)}</span> <button type="button" class="sl-x" data-sln="${d}" aria-label="Entfernen">✕</button></span>`).join('') : '<span class="muted">Keine vermerkt.</span>'}</div>
+    <div class="sl-nights">${N.length ? N.map(d => `<span class="sl-n"><span>${DAYS[(ymdDate(d).getDay() + 6) % 7][1]}</span>&nbsp;<span>${ampDM(d)}</span><button type="button" class="sl-x" data-sln="${d}" aria-label="Entfernen">✕</button></span>`).join('') : '<span class="muted">Keine vermerkt.</span>'}</div>
     <div class="sl-addn"><input type="date" id="sl-nd" class="pselect" value="${t}" max="${t}"><button type="button" class="btn btn-ghost btn-small" id="sl-nadd">Kurze Nacht vermerken</button></div>
   </div></div>`;
 }
@@ -6096,8 +6105,10 @@ function bindAmpelParents(redraw){
   { const b = $('sl-save'); if (b) b.onclick = () => { const D = F(), ok = v => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
       if (!ok(D.from)){ alert('Bitte ein Startdatum wählen.'); return; }
       if (D.to && (!ok(D.to) || D.to < D.from)){ alert('Das Ende-Datum liegt vor dem Startdatum.'); return; }
-      sleepStore['p|' + Date.now().toString(36)] = { name:String(D.name || '').replace(/[<>"'`]/g, '').trim().slice(0, 40), art:D.art, from:D.from, to:D.to || '' };
+      sleepStore['p|' + (D.id || Date.now().toString(36))] = { name:String(D.name || '').replace(/[<>"'`]/g, '').trim().slice(0, 40), art:D.art, from:D.from, to:D.to || '' };
       sleepForm = null; saveSleep(); redraw(); }; }
+  host.querySelectorAll('[data-slb]').forEach(b => b.onclick = () => { const p = sleepStore['p|' + b.dataset.slb]; if (!p) return;
+    sleepForm = { id:b.dataset.slb, name:p.name || '', art:p.art || 'andere', from:p.from, to:p.to || '' }; redraw(); const f = $('box-sleep'); if (f) f.scrollIntoView({ block:'start' }); });
   host.querySelectorAll('[data-sle]').forEach(b => b.onclick = () => { const k = 'p|' + b.dataset.sle, p = sleepStore[k]; if (!p) return;
     const t = ymd(new Date()); sleepStore[k] = Object.assign({}, p, { to:t < p.from ? p.from : t }); saveSleep(); redraw(); });
   host.querySelectorAll('[data-sld]').forEach(b => b.onclick = () => { if (!confirm('Diese Phase löschen?')) return; delete sleepStore['p|' + b.dataset.sld]; saveSleep(); redraw(); });
