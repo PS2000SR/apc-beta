@@ -75,6 +75,7 @@
     var m = (j && (j.error_description || j.msg || j.message || j.error)) || ('Fehler ' + status);
     var T = { 'Invalid login credentials':'E-Mail oder Passwort falsch.', 'Email not confirmed':'E-Mail-Adresse noch nicht bestätigt. Bitte den Link in der Bestätigungs-Mail öffnen.',
               'User already registered':'Für diese E-Mail gibt es schon ein Konto. Bitte anmelden.',
+              'New password should be different from the old password.':'Das neue Passwort muss sich vom alten unterscheiden.',
               'Failed to fetch':'Keine Verbindung zum Internet.', 'Load failed':'Keine Verbindung zum Internet.' };
     return T[m] || m;
   }
@@ -639,13 +640,51 @@
   var TXT_DEV = 'Die Daten in der Cloud werden durch die Daten dieses Geräts ersetzt. Das andere Gerät übernimmt sie beim nächsten Abgleich. Weiter?';
   var TXT_OUT = 'Abmelden? Die Daten bleiben auf diesem Gerät. Die APC lässt sich erst nach einer neuen Anmeldung wieder öffnen.';
 
+  // ---- APC 3.8: Passwort vergessen / neues Passwort (Konzept «APC-Konzept-Passwort-vergessen») ----
+  // Der Link aus der E-Mail öffnet die App-Adresse mit #…type=recovery&access_token=… (auf iOS in Safari). Der Schlüssel bleibt nur im
+  // Arbeitsspeicher; die Zeichen nach # werden sofort entfernt. Safari wird NICHT angemeldet (sonst zählt es als Gerät).
+  var recov = null;   // { token } · { err } · { done, all }
+  function readRecovery(){
+    var h = location.hash || ''; if (h.indexOf('type=recovery') < 0 && h.indexOf('error_code=') < 0) return false;
+    var p = {}; h.replace(/^#/, '').split('&').forEach(function(kv){ var i = kv.indexOf('='); if (i > 0) try { p[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); } catch(e){} });
+    if (p.type === 'recovery' && p.access_token) recov = { token:p.access_token };
+    else if (p.error_code || p.error) recov = { err:p.error_code || p.error };
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+    return true;
+  }
+  readRecovery();
+  window.addEventListener('hashchange', function(){ if (readRecovery()) gate(); });   // Link in einem schon offenen Tab
+  function requestReset(email){
+    var back = location.origin + location.pathname;
+    return req('/auth/v1/recover?redirect_to=' + encodeURIComponent(back), { method:'POST', body:{ email:email } })
+      .then(function(){ return true; }, function(e){ if (e.status === 429) throw new Error('Zu viele Anfragen. Bitte in einer Stunde nochmals versuchen.'); if (e.status) return true; throw e; });   // gleiche Meldung, ob registriert oder nicht
+  }
+  function setNewPassword(pw, all){
+    var H = { Authorization:'Bearer ' + recov.token };
+    return req('/auth/v1/user', { method:'PUT', headers:H, body:{ password:pw } })
+      .catch(function(e){ if (e.status === 401 || e.status === 403) throw new Error('Der Link ist abgelaufen oder wurde schon benutzt. Bitte auf der Anmeldeseite einen neuen Link anfordern.'); throw e; })
+      .then(function(){ return req('/auth/v1/logout?scope=' + (all ? 'global' : 'local'), { method:'POST', headers:H }).catch(function(){}); })
+      .then(function(){ recov = { done:true, all:!!all }; });
+  }
+  // Passwort ändern im Eltern-Bereich: altes Passwort prüfen (eigene, kurze Sitzung), neues setzen, kurze Sitzung wieder abmelden
+  function changePassword(oldPw, newPw){
+    if (!enabled || !logged() || !meta.session.email) return Promise.reject(new Error('Ohne Familien-Login nicht möglich.'));
+    return req('/auth/v1/token?grant_type=password', { method:'POST', body:{ email:meta.session.email, password:oldPw } }).then(function(j){
+      var H = { Authorization:'Bearer ' + j.access_token };
+      return req('/auth/v1/user', { method:'PUT', headers:H, body:{ password:newPw } })
+        .then(function(){ return req('/auth/v1/logout?scope=local', { method:'POST', headers:H }).catch(function(){}); })
+        .then(function(){ return true; });
+    }, function(e){ if (e.status === 400 || e.status === 401) return false; throw e; });
+  }
+
   // ---- Login-Pflicht: Anmeldefenster über der ganzen App ----
   // Die App öffnet sich erst mit einem freigeschalteten Login (Status «aktiv»). Hinweis: Das Fenster läuft
   // im Browser; geschützt sind vor allem die Daten in der Cloud (Row Level Security in der Datenbank).
   var gEl = null, gMode = 'login', gNote = '', gBusy = false;
   function gateState(){
     if (!enabled) return '';
-    if (!logged()) return gMode;                       // 'login' oder 'register'
+    if (recov) return recov.done ? 'pwdone' : recov.err ? 'pwerr' : 'newpw';   // APC 3.8
+    if (!logged()) return gMode;   // 'login', 'register' oder 'forgot'                       // 'login' oder 'register'
     if (meta.status === 'wartend') return 'wartend';
     if (meta.status === 'deaktiviert') return 'deaktiviert';
     if (meta.status !== 'aktiv') return 'pruefen';
@@ -666,7 +705,23 @@
     if (st === 'login'){
       h += '<h2 id="gt-h">Anmelden</h2><p>Melde dich mit dem Login deiner Familie an. Neue Familien registrieren sich einmal und werden danach freigeschaltet.</p>' +
         '<div class="gt-form">' + field('gt-mail', 'E-Mail', 'email', 'username', ' inputmode="email"') + field('gt-pw', 'Passwort', 'password', 'current-password') + '</div>' +
-        '<button class="gt-b1" id="gt-in">Anmelden</button><button class="gt-b2" id="gt-toreg">Neu hier? Registrieren</button>';
+        '<button class="gt-b1" id="gt-in">Anmelden</button><button class="gt-b2" id="gt-toreg">Neu hier? Registrieren</button><button class="gt-b3" id="gt-tofg">Passwort vergessen?</button>';
+    } else if (st === 'forgot'){
+      h += '<h2 id="gt-h">Passwort vergessen</h2><p>Gib die E-Mail-Adresse deines Familien-Logins ein. Du bekommst einen Link, mit dem du ein neues Passwort festlegst. Deine Daten bleiben erhalten.</p>' +
+        '<div class="gt-form">' + field('gt-mail', 'E-Mail', 'email', 'username', ' inputmode="email"') + '</div>' +
+        '<button class="gt-b1" id="gt-send">Link senden</button><button class="gt-b2" id="gt-tolog">Zurück zur Anmeldung</button>';
+    } else if (st === 'newpw'){
+      h += '<h2 id="gt-h">Neues Passwort festlegen</h2><p>Mindestens 10 Zeichen. Danach meldest du dich in der APC mit dem neuen Passwort an. Deine Daten bleiben erhalten.</p>' +
+        '<div class="gt-form">' + field('gt-pw', 'Neues Passwort', 'password', 'new-password', ' minlength="10"') + field('gt-pw2', 'Neues Passwort wiederholen', 'password', 'new-password', ' minlength="10"') + '</div>' +
+        '<label class="gt-chk"><input type="checkbox" id="gt-all"><span>Alle Geräte abmelden (z. B. wenn jemand Fremdes das Passwort kennt). Eure Geräte müssen sich danach neu anmelden.</span></label>' +
+        '<button class="gt-b1" id="gt-pwsave">Passwort speichern</button>';
+    } else if (st === 'pwdone'){
+      h += '<h2 id="gt-h">Passwort geändert</h2><p>Öffne jetzt die APC vom Home-Bildschirm und melde dich mit dem neuen Passwort an. Dieser Browser wurde nicht angemeldet.</p>' +
+        (recov.all ? '<p>Alle Geräte wurden abgemeldet. Melde dich dort mit dem neuen Passwort neu an.</p>' : '') +
+        '<button class="gt-b2" id="gt-recok">Zur Anmeldung</button>';
+    } else if (st === 'pwerr'){
+      h += '<h2 id="gt-h">Link nicht mehr gültig</h2><p>Der Link ist abgelaufen oder wurde schon benutzt. Bitte einen neuen Link anfordern.</p>' +
+        '<button class="gt-b1" id="gt-recnew">Neuen Link anfordern</button><button class="gt-b2" id="gt-recok">Zur Anmeldung</button>';
     } else if (st === 'register'){
       h += '<h2 id="gt-h">Registrieren</h2><p>Nach der Registrierung wird dein Zugang geprüft und freigeschaltet. Vorname und Name dienen nur der Freigabe und sind für andere Familien nicht sichtbar.</p>' +
         '<div class="gt-form">' + field('gt-vn', 'Vorname', 'text', 'given-name', ' maxlength="60"') + field('gt-nn', 'Name', 'text', 'family-name', ' maxlength="60"') +
@@ -722,6 +777,16 @@
         if (r === 'confirm'){ gMode = 'login'; return 'Registrierung gespeichert. Bitte den Link in der Bestätigungs-Mail öffnen und dich danach hier anmelden.'; } });
     };
     if ($('gt-toreg')) $('gt-toreg').onclick = function(){ gMode = 'register'; gNote = ''; gate(); };
+    if ($('gt-tofg')) $('gt-tofg').onclick = function(){ gMode = 'forgot'; gNote = ''; gate(); };
+    if ($('gt-send')) $('gt-send').onclick = function(){ var e = $('gt-mail').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ say('Bitte eine gültige E-Mail-Adresse eingeben.'); return; }
+      run(this, function(){ return requestReset(e); }, function(){ gMode = 'login'; return 'Falls diese Adresse registriert ist, kommt in wenigen Minuten eine E-Mail mit einem Link. Auch im Spam-Ordner nachsehen.'; }); };
+    if ($('gt-pwsave')) $('gt-pwsave').onclick = function(){ var p = $('gt-pw').value, p2 = $('gt-pw2').value;
+      if (p.length < 10){ say('Das Passwort braucht mindestens 10 Zeichen.'); return; }
+      if (p !== p2){ say('Die beiden Passwörter stimmen nicht überein.'); return; }
+      var all = $('gt-all').checked; run(this, function(){ return setNewPassword(p, all); }); };
+    if ($('gt-recok')) $('gt-recok').onclick = function(){ recov = null; gMode = 'login'; gNote = ''; gate(); };
+    if ($('gt-recnew')) $('gt-recnew').onclick = function(){ recov = null; gMode = 'forgot'; gNote = ''; gate(); };
     if ($('gt-tolog')) $('gt-tolog').onclick = function(){ gMode = 'login'; gNote = ''; gate(); };
     if ($('gt-check')) $('gt-check').onclick = function(){ meta.err = ''; run(this, function(){ return cycle(); }, function(){
       return meta.status === 'wartend' ? 'Noch nicht freigeschaltet.' : meta.status === 'deaktiviert' ? 'Der Zugang ist weiterhin deaktiviert.' : ''; }); };
@@ -769,6 +834,7 @@
     '.gt-pn button:disabled{opacity:.6}' +
     '.gt-b1{background:var(--ice,#7FD4FF);color:var(--on-ice,#061220)}' +
     '.gt-b2{background:transparent;color:var(--text,#ECF1F8);box-shadow:inset 0 0 0 1.5px var(--line,#25334E)}' +
+    '.apc-gate .gt-b3{display:block;margin:6px auto 0;background:none;border:0;color:var(--ice,#7CC8FF);font:inherit;font-size:.92rem;cursor:pointer;padding:8px}' +
     '.gt-chk{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;color:var(--text,#ECF1F8);cursor:pointer}' +
     '.gt-chk input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0;accent-color:var(--ice,#7FD4FF)}' +
     '.sy-devbox{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line,#25334E);padding-top:12px}.sy-devbox p{margin:0}.sy-devn{font-weight:700}' +
@@ -799,5 +865,5 @@
     return req('/auth/v1/token?grant_type=password', { method:'POST', body:{ email:meta.session.email, password:pw } })
       .then(function(){ return true; }, function(e){ if (e.status === 400 || e.status === 401) return false; throw e; });
   }
-  window.APCSync = { mount:mount, sync:cycle, screen:screen, verifyPassword:verifyPassword, status:function(){ return { enabled:enabled, logged:logged(), email:(meta.session && meta.session.email) || '', status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
+  window.APCSync = { mount:mount, sync:cycle, screen:screen, verifyPassword:verifyPassword, changePassword:changePassword, status:function(){ return { enabled:enabled, logged:logged(), email:(meta.session && meta.session.email) || '', status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
 })();

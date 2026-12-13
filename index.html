@@ -1633,6 +1633,8 @@ html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba
 .fb-tech pre{white-space:pre-wrap;word-break:break-word;font-size:.75rem;color:var(--muted);margin:6px 0 0;padding:8px;border-radius:8px;background:var(--panel-2)}
 .fb-to{font-size:.8rem;margin:0}
 .fb-cnt{margin:-4px 0 0;font-size:.8rem}
+.pw-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.pw-form label{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:left}.pw-form .pe-lbl{text-align:left}
+#box-pw input[type=password]{width:100%;height:auto;min-height:46px;box-sizing:border-box;font-size:16px;padding:8px 12px;accent-color:auto}
 .mc2-idea{width:100%;display:flex;justify-content:center;margin-top:-6px}.mc2-idea .pin-link{font-size:.85rem;opacity:.85}
 /* APC 3.6: PIN für den Eltern-Bereich */
 .pin-ov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(6,12,24,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -1913,9 +1915,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.7';
+const APP_VERSION = '3.8';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.8', date:'13.12.2026',
+    neu:["Passwort vergessen: Auf der Anmeldeseite «Passwort vergessen?» – du bekommst einen Link per E-Mail und legst ein neues Passwort fest (öffnet sich auf iPhone/iPad in Safari). Danach in der APC mit dem neuen Passwort anmelden; alle Daten bleiben erhalten. Auf Wunsch werden dabei alle Geräte abgemeldet.", "Eltern → App & Daten: Login-Passwort ändern (mit dem aktuellen Passwort).", "Anleitung: Hinweis, das E-Mail-Konto des Logins nicht auf dem Gerät des Spielers einzurichten."],
+    fix:[] },
   { v:'3.7', date:'13.12.2026',
     neu:["Feedback und Fehler melden: Eltern → App & Daten → «Meldung schreiben» (Fehler, Verbesserungsvorschlag oder Frage). Die Meldung öffnet sich in der Mail-App mit Betreff, Text und technischen Angaben; ein Bildschirmfoto kann dort angehängt werden.", "Für den Spieler: «Idee für die App?» unten im Mission Center.", "Notfall-Bildschirm mit «Fehler melden». Technische Fehler werden auf dem Gerät gesammelt (letzte 10) und nur beim Melden mitgeschickt."],
     fix:[] },
@@ -4470,6 +4475,41 @@ setInterval(() => {
   if (!pinSet() || !PIN_ZONE.has(curScreen) || pinOpen() || document.querySelector('.pin-ov') || (typeof Demo !== 'undefined' && Demo.active())) return;
   pinPad({ mode:'check', ok:() => {}, cancel:() => { renderCenter(); show('center'); } });
 }, 5e3);
+/* APC 3.8: Login-Passwort ändern (Eltern → App & Daten) – altes Passwort prüfen, neues setzen (sync.js changePassword) */
+function pwParentsHTML(){
+  let S = null; try { S = window.APCSync && APCSync.status ? APCSync.status() : null; } catch(e){}
+  if (!S || !S.logged || !APCSync.changePassword) return '';
+  return `<div class="parents"><div class="pbox" id="box-pw">
+    <p class="eyebrow">Login-Passwort ändern</p>
+    <p class="muted"><span>Familien-Login:</span> <span data-noi18n>${rpEsc(S.email || '')}</span></p>
+    <div class="pw-form">
+      <label><span class="pe-lbl">Aktuelles Passwort</span><input type="password" id="pw-old" class="pselect" autocomplete="current-password"></label>
+      <label><span class="pe-lbl">Neues Passwort (mind. 10 Zeichen)</span><input type="password" id="pw-new" class="pselect" autocomplete="new-password" minlength="10"></label>
+      <label><span class="pe-lbl">Neues Passwort wiederholen</span><input type="password" id="pw-new2" class="pselect" autocomplete="new-password" minlength="10"></label>
+    </div>
+    <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="pw-save">Passwort ändern</button></div>
+    <p class="pin-msg" id="pw-msg" aria-live="polite"></p>
+    <p class="pnote">Das neue Passwort gilt danach auf allen Geräten der Familie. Tipp: Das E-Mail-Konto dieses Logins nicht auf dem Gerät des Spielers einrichten – sonst kann er «Passwort vergessen» und «PIN vergessen» selbst nutzen.</p>
+  </div></div>`;
+}
+function bindPwParents(){
+  const b = $('pw-save'); if (!b) return;
+  const msg = (t, bad) => { const m = $('pw-msg'); if (m){ m.textContent = APC_t(t); m.classList.toggle('bad', !!bad); } };
+  b.onclick = () => {
+    const o = $('pw-old').value, n = $('pw-new').value, n2 = $('pw-new2').value;
+    if (!o){ msg('Bitte das aktuelle Passwort eingeben.', true); return; }
+    if (n.length < 10){ msg('Das Passwort braucht mindestens 10 Zeichen.', true); return; }
+    if (n !== n2){ msg('Die beiden Passwörter stimmen nicht überein.', true); return; }
+    if (n === o){ msg('Das neue Passwort muss sich vom alten unterscheiden.', true); return; }
+    b.disabled = true; msg('Bitte warten …');
+    APCSync.changePassword(o, n).then(ok => {
+      b.disabled = false;
+      if (!ok){ msg('Das aktuelle Passwort stimmt nicht.', true); return; }
+      ['pw-old', 'pw-new', 'pw-new2'].forEach(id => { const i = $(id); if (i) i.value = ''; });
+      msg('Passwort geändert. Auf den anderen Geräten gilt ab der nächsten Anmeldung das neue Passwort.');
+    }).catch(e => { b.disabled = false; msg((e && e.message) || 'Keine Verbindung zum Internet.', true); });
+  };
+}
 /* Eltern → App & Daten: PIN festlegen, ändern, entfernen */
 function pinParentsHTML(){
   const on = pinSet(), r = pinRec();
@@ -6800,6 +6840,7 @@ function renderParents(){
     </div>
     <div class="ptab-panel" data-ppanel="daten" ${pTab === 'daten' ? '' : 'hidden'}>
     ${pinParentsHTML()}
+    ${pwParentsHTML()}
     ${fbParentsHTML()}
     <div class="parents"><div class="pbox backup">
       <p class="eyebrow">Sicherung</p>
@@ -6861,6 +6902,7 @@ function renderParents(){
   bindAmpelParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   bindPinParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   { const b = $('btn-fb'); if (b) b.onclick = () => openFeedback('eltern'); }
+  bindPwParents();
   $('btn-hours').onclick = openHours;
   { const redraw = () => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; };
     bindCardImgInput($('btn-img-add'), redraw, $('img-msg'));
