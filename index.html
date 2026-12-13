@@ -1623,6 +1623,24 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
 html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba(255,255,255,.85)}
 
 
+/* APC 3.6: PIN für den Eltern-Bereich */
+.pin-ov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(6,12,24,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pin-card{width:100%;max-width:360px;border-radius:22px;border:1px solid var(--line);background:var(--panel);padding:22px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.pin-card h2{margin:0;font:800 1.5rem var(--f-display);text-transform:uppercase;letter-spacing:.02em}
+.pin-card .muted{margin:0}
+.pin-dots{display:flex;justify-content:center;gap:16px;margin:8px 0 0}
+.pin-dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted)}
+.pin-dots i.on{background:var(--ice);border-color:var(--ice)}
+.pin-dots.shake{animation:pinShake .35s}
+@keyframes pinShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.pin-msg{margin:0;min-height:1.3em;font-size:.9rem}.pin-msg.bad{color:var(--red)}
+.pin-keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pin-k{min-height:60px;border-radius:16px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font:700 1.6rem var(--f-display);cursor:pointer}
+.pin-k:active{background:color-mix(in srgb,var(--ice) 22%,var(--panel-2))}.pin-k:disabled{opacity:.35}
+.pin-foot{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;margin-top:4px}
+.pin-link{border:0;background:none;color:var(--ice);font:600 .9rem var(--f-body);cursor:pointer;padding:8px}
+.pin-card input{text-align:left}
+@media (prefers-reduced-motion:reduce){.pin-dots.shake{animation:none}}
 /* APC 3.5: Belastungsampel */
 .akku{border:1.5px solid var(--line);border-radius:16px;background:var(--panel);margin:10px 0 0}
 .akku summary{list-style:none;display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer}
@@ -1884,9 +1902,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.53';
+const APP_VERSION = '3.6';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.6', date:'13.12.2026',
+    neu:["PIN für den Eltern-Bereich: Beim ersten Öffnen nach dem Update lässt sich ein vierstelliger PIN festlegen (oder «Ohne PIN weiter»). Er gilt auf allen Geräten der Familie und wird beim Öffnen des Eltern-Bereichs abgefragt.", "Entsperrt bis zum Verlassen des Eltern-Bereichs oder 5 Minuten ohne Tipp; nach 5 Fehlversuchen kurze Sperre. «PIN vergessen?» mit dem Passwort des Familien-Logins.", "Eltern → App & Daten: PIN festlegen, ändern oder entfernen."],
+    fix:[] },
   { v:'3.53', date:'13.12.2026',
     neu:['Copyright-Vermerk auch auf der Anmelde- und Registrierungsseite, in der Fusszeile jeder Seite des Monatsberichts (PDF) und am Ende der Anleitung.'],
     fix:[] },
@@ -4232,7 +4253,138 @@ function faceoffSVG(){
 }
 const MUSIC_SCREENS = new Set(['center','missions','briefing','progress','parents','log','card','avatar','trophies','records','season','music','report','camps','games','hours','editor']);
 let curScreen = 'center';
+/* ---- PIN für den Eltern-Bereich (APC 3.6, Konzept «APC-Konzept-PIN») ----
+   Entscheide 13.12.2026: ein PIN für die ganze Familie (apc.pin.v1 mit Cloud-Abgleich), 4 Ziffern, kein Eltern-Gerät ohne PIN,
+   «PIN vergessen» mit dem Passwort des Familien-Logins, beim ersten Öffnen fragen mit «Ohne PIN weiter».
+   apc.pin.v1: { h, s, at } = PIN gesetzt (nur SHA-256 aus Zusatz + PIN) · { skip:1, at } = bewusst ohne PIN · fehlt = noch nie gefragt.
+   Fehlversuche nur auf dem Gerät (apc.xseen.pintry): nach 5 Fehlern 1 Min Sperre, danach doppelt so lang, höchstens 30 Min.
+   Entsperrt bis zum Verlassen des Eltern-Bereichs oder 5 Min ohne Tipp; ein Neuladen wegen neuer Cloud-Daten innerhalb dieser Zeit behält die Entsperrung (sessionStorage).
+   Kindersicherung, keine echte Sicherheit (Code öffentlich, Daten auf dem Gerät). */
+const PIN_KEY = 'apc.pin.v1', PIN_TRY = 'apc.xseen.pintry', PIN_LEN = 4, PIN_IDLE = 5 * 60e3;
+const PIN_ZONE = new Set(['parents', 'report', 'camps', 'hours', 'music']);
+const pinRec = () => { const r = store.get(PIN_KEY, null); return r && typeof r === 'object' ? r : null; };
+const pinSet = () => { const r = pinRec(); return !!(r && r.h && r.s); };
+let pinUntil = 0;
+try { const u = +sessionStorage.getItem('apcPinUntil'); if (u > Date.now()) pinUntil = u; sessionStorage.removeItem('apcPinUntil'); } catch(e){}
+const pinOpen = () => pinUntil > Date.now();
+const pinTouch = () => { if (pinOpen()) pinUntil = Date.now() + PIN_IDLE; };
+const pinLock = () => { pinUntil = 0; };
+window.addEventListener('pagehide', () => { try { if (pinOpen()) sessionStorage.setItem('apcPinUntil', String(pinUntil)); } catch(e){} });
+document.addEventListener('pointerdown', pinTouch, true);
+document.addEventListener('keydown', pinTouch, true);
+async function pinHash(pin, salt){
+  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + '|' + pin));
+  return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const pinSalt = () => Array.from(crypto.getRandomValues(new Uint8Array(16))).map(x => x.toString(16).padStart(2, '0')).join('');
+const pinTries = () => { const t = store.get(PIN_TRY, null); return t && typeof t === 'object' ? t : { n:0, until:0, lv:0 }; };
+/* Zahlenfeld. mode: 'check' (öffnen), 'verify' (alten PIN prüfen), 'new' (festlegen, zweimal), firstAsk: mit «Ohne PIN weiter» */
+function pinPad(o){
+  document.querySelectorAll('.pin-ov').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'pin-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'pin-h');
+  let val = '', first = null, forgot = false, timer = null;
+  const title = () => o.mode === 'new' ? (first === null ? 'PIN für den Eltern-Bereich festlegen' : 'PIN wiederholen') : o.mode === 'verify' ? 'Aktuellen PIN eingeben' : 'Eltern-Bereich';
+  const sub = () => o.mode === 'new' ? (first === null ? (o.firstAsk ? 'Damit nur Eltern bestätigen, freigeben und Einstellungen ändern. Gilt auf allen Geräten der Familie.' : 'Vier Ziffern. Gilt auf allen Geräten der Familie.') : 'Zur Sicherheit nochmals eingeben.') : 'PIN eingeben';
+  const close = () => { clearInterval(timer); ov.remove(); };
+  function lockLeft(){ const t = pinTries(); return Math.max(0, (t.until || 0) - Date.now()); }
+  function paint(msg, bad){
+    const left = o.mode === 'new' ? 0 : lockLeft();
+    ov.innerHTML = `<div class="pin-card">
+      <p class="eyebrow" style="margin:0"><span aria-hidden="true">🔒</span> <span>Eltern</span></p>
+      <h2 id="pin-h">${forgot ? 'PIN vergessen' : title()}</h2>
+      ${forgot ? `<p class="muted">Passwort des Familien-Logins eingeben. Danach kannst du einen neuen PIN festlegen.</p>
+        <input type="password" id="pin-pw" class="pselect" autocomplete="current-password" aria-label="Passwort">
+        <p class="pin-msg${bad ? ' bad' : ''}" aria-live="polite">${msg || ''}</p>
+        <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="pin-pwok">Prüfen</button><button type="button" class="btn btn-ghost btn-small" id="pin-back">Zurück</button></div>` : `
+      <p class="muted">${left ? `Zu viele Versuche. Bitte warten: ${Math.ceil(left / 1000)} Sek.` : sub()}</p>
+      <div class="pin-dots${bad ? ' shake' : ''}" aria-hidden="true">${Array.from({ length:PIN_LEN }, (_, i) => `<i class="${i < val.length ? 'on' : ''}"></i>`).join('')}</div>
+      <p class="pin-msg${bad ? ' bad' : ''}" aria-live="polite">${msg || ''}</p>
+      <div class="pin-keys">${['1','2','3','4','5','6','7','8','9','','0','⌫'].map(k => k === '' ? '<span></span>' : `<button type="button" class="pin-k" data-pk="${k}" ${left ? 'disabled' : ''} aria-label="${k === '⌫' ? 'Löschen' : k}">${k}</button>`).join('')}</div>
+      <div class="pin-foot">
+        <button type="button" class="btn btn-ghost btn-small" id="pin-x">${o.firstAsk ? 'Später' : 'Abbrechen'}</button>
+        ${o.firstAsk ? '<button type="button" class="btn btn-ghost btn-small" id="pin-skip">Ohne PIN weiter</button>' : ''}
+        ${o.mode !== 'new' ? '<button type="button" class="pin-link" id="pin-forgot">PIN vergessen?</button>' : ''}
+      </div>`}
+    </div>`;
+    bind();
+  }
+  async function done(){
+    if (o.mode === 'new'){
+      if (first === null){ first = val; val = ''; paint(); return; }
+      if (val !== first){ first = null; val = ''; paint('Die beiden Eingaben stimmen nicht überein. Bitte neu festlegen.', true); return; }
+      const s = pinSalt(); store.set(PIN_KEY, { h:await pinHash(val, s), s, at:new Date().toISOString() });
+      store.set(PIN_TRY, { n:0, until:0, lv:0 });
+      pinUntil = Date.now() + PIN_IDLE; close(); toast('PIN festgelegt.'); if (o.ok) o.ok(); return;
+    }
+    const r = pinRec(); if (!r || !r.h){ close(); if (o.ok) o.ok(); return; }
+    if (await pinHash(val, r.s) === r.h){
+      store.set(PIN_TRY, { n:0, until:0, lv:0 }); pinUntil = Date.now() + PIN_IDLE; close(); if (o.ok) o.ok(); return;
+    }
+    const t = pinTries(); t.n = (t.n || 0) + 1;
+    if (t.n >= 5){ t.lv = (t.lv || 0) + 1; t.until = Date.now() + Math.min(30, Math.pow(2, t.lv - 1)) * 60e3; t.n = 0; }
+    store.set(PIN_TRY, t); val = '';
+    paint(t.until > Date.now() ? '' : 'Falscher PIN.', true);
+  }
+  function bind(){
+    ov.querySelectorAll('[data-pk]').forEach(b => b.onclick = () => {
+      if (b.dataset.pk === '⌫'){ val = val.slice(0, -1); paint(); return; }
+      if (val.length >= PIN_LEN) return; val += b.dataset.pk; paint(); if (val.length === PIN_LEN) setTimeout(done, 120); });
+    const x = ov.querySelector('#pin-x'); if (x) x.onclick = () => { close(); if (o.cancel) o.cancel(); };
+    const sk = ov.querySelector('#pin-skip'); if (sk) sk.onclick = () => { store.set(PIN_KEY, { skip:1, at:new Date().toISOString() }); close(); if (o.cancel) o.cancel(); };
+    const fg = ov.querySelector('#pin-forgot'); if (fg) fg.onclick = () => { forgot = true; paint(); const i = ov.querySelector('#pin-pw'); if (i) i.focus(); };
+    const bk = ov.querySelector('#pin-back'); if (bk) bk.onclick = () => { forgot = false; paint(); };
+    const pw = ov.querySelector('#pin-pwok'); if (pw) pw.onclick = () => {
+      const v = (ov.querySelector('#pin-pw') || {}).value || '';
+      const S = window.APCSync; if (!S || !S.verifyPassword){ paint('Ohne Familien-Login nicht möglich.', true); return; }
+      if (!v){ paint('Bitte das Passwort eingeben.', true); return; }
+      pw.disabled = true;
+      S.verifyPassword(v).then(okk => {
+        if (!okk){ paint('Passwort stimmt nicht.', true); return; }
+        store.set(PIN_TRY, { n:0, until:0, lv:0 }); close();
+        pinPad({ mode:'new', ok:o.resetOk || o.ok, cancel:o.cancel });
+      }).catch(e => paint((e && e.message) || 'Keine Verbindung zum Internet.', true)); };
+  }
+  document.addEventListener('keydown', function kd(e){ if (!document.body.contains(ov)){ document.removeEventListener('keydown', kd); return; }
+    if (forgot) return; if (/^[0-9]$/.test(e.key)){ const b = ov.querySelector(`[data-pk="${e.key}"]`); if (b && !b.disabled) b.click(); } else if (e.key === 'Backspace'){ const b = ov.querySelector('[data-pk="⌫"]'); if (b) b.click(); } });
+  document.body.appendChild(ov); paint();
+  timer = setInterval(() => { if (!forgot && o.mode !== 'new' && pinTries().until) { const l = lockLeft(); if (l <= 0){ const t = pinTries(); t.until = 0; store.set(PIN_TRY, t); } paint(); } }, 1000);
+}
+/* Wächter in show(): false = Seite noch nicht zeigen (Zahlenfeld offen) */
+let pinAsked = false;
+function pinGuard(name){
+  if (!PIN_ZONE.has(name)){ if (name !== 'editor' && window.APC_ready) pinLock(); return true; }   // beim Start (Neuladen) nicht sperren   // Editor/Mixer im Eltern-Modus gehören zum Bereich
+  if (typeof Demo !== 'undefined' && Demo.active()) return true;
+  if (pinOpen()){ pinTouch(); return true; }
+  const r = pinRec();
+  if (!pinSet()){
+    if (!r && !pinAsked && name === 'parents'){ pinAsked = true; setTimeout(() => pinPad({ mode:'new', firstAsk:true }), 0); }   // noch nie gefragt: festlegen anbieten, Bereich öffnet trotzdem
+    return true;
+  }
+  pinPad({ mode:'check', ok:() => show(name), cancel:() => { if (!PIN_ZONE.has(curScreen)) return; renderCenter(); show('center'); } });
+  return false;
+}
+/* Nach 5 Min ohne Tipp im Eltern-Bereich wieder sperren */
+setInterval(() => {
+  if (!pinSet() || !PIN_ZONE.has(curScreen) || pinOpen() || document.querySelector('.pin-ov') || (typeof Demo !== 'undefined' && Demo.active())) return;
+  pinPad({ mode:'check', ok:() => {}, cancel:() => { renderCenter(); show('center'); } });
+}, 5e3);
+/* Eltern → App & Daten: PIN festlegen, ändern, entfernen */
+function pinParentsHTML(){
+  const on = pinSet(), r = pinRec();
+  return `<div class="parents"><div class="pbox" id="box-pin">
+    <p class="eyebrow">PIN für den Eltern-Bereich</p>
+    <p>${on ? 'Der Eltern-Bereich ist mit einem PIN geschützt. Er gilt auf allen Geräten der Familie.' : r && r.skip ? 'Kein PIN festgelegt. Jeder, der die App bedient, kann den Eltern-Bereich öffnen.' : 'Noch kein PIN festgelegt.'}</p>
+    <div class="bk-row">${on ? '<button type="button" class="btn btn-primary btn-small" id="pin-chg">PIN ändern</button><button type="button" class="btn btn-ghost btn-small" id="pin-off">PIN entfernen</button>' : '<button type="button" class="btn btn-primary btn-small" id="pin-new">PIN festlegen</button>'}</div>
+    <p class="pnote">Kindersicherung: Der PIN verhindert, dass der Spieler selbst bestätigt oder freigibt. PIN vergessen? Im Zahlenfeld mit dem Passwort des Familien-Logins zurücksetzen.</p>
+  </div></div>`;
+}
+function bindPinParents(redraw){
+  const n = $('pin-new'); if (n) n.onclick = () => pinPad({ mode:'new', ok:redraw });
+  const c = $('pin-chg'); if (c) c.onclick = () => pinPad({ mode:'verify', ok:() => pinPad({ mode:'new', ok:redraw }), resetOk:redraw });
+  const f = $('pin-off'); if (f) f.onclick = () => pinPad({ mode:'verify', ok:() => { store.set(PIN_KEY, { skip:1, at:new Date().toISOString() }); toast('PIN entfernt.'); redraw(); }, resetOk:redraw });
+}
 function show(name){
+  if (!pinGuard(name)) return;   // APC 3.6: PIN für den Eltern-Bereich
   if (name !== 'avatar') closeAvatar3D();
   if (name !== 'card') closeCard3D();
   ['center','briefing','trophies','missions','music','records','test','card','avatar','season','setup','player','progress','parents','log','analytics','report','camps','games','hours','editor'].forEach(n => { $('screen-' + n).hidden = (n !== name); });
@@ -6543,6 +6695,7 @@ function renderParents(){
     </div></div>
     </div>
     <div class="ptab-panel" data-ppanel="daten" ${pTab === 'daten' ? '' : 'hidden'}>
+    ${pinParentsHTML()}
     <div class="parents"><div class="pbox backup">
       <p class="eyebrow">Sicherung</p>
       <p>Speichert Name, Fortschritt, Wochenplan, Camps, Einstellungen und Coach-Aufnahmen als Datei. Damit lässt sich der Stand nach einem Gerätewechsel oder Datenverlust wiederherstellen.</p>
@@ -6601,6 +6754,7 @@ function renderParents(){
   $('btn-camps').onclick = openCamps;
   bindCustParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   bindAmpelParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
+  bindPinParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   $('btn-hours').onclick = openHours;
   { const redraw = () => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; };
     bindCardImgInput($('btn-img-add'), redraw, $('img-msg'));

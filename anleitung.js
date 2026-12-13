@@ -85,6 +85,7 @@ window.APC_MANUAL = {
     "Der Eltern-Bereich ist in sechs Reiter aufgeteilt. Die Zahl am Reiter «Bestätigen» zeigt offene Tage; ist etwas offen, öffnet sich dieser Reiter zuerst.",
     "- **Bestätigen:** Club-Trainings, Matches und Turniere als gemacht, ausgelassen oder ausgefallen markieren.",
     "- **Planung:** Wochenplan für die aktuelle Woche und die Folgewoche (ein Tag öffnet den Tages-Editor mit Zusatztrainings, Sauna und Whirlpool), Standardwoche, Ferien, Vorbereitungsphase sowie Camps, Spezialtrainings und Turniere.",
+    "- **PIN:** Der Eltern-Bereich lässt sich mit einem vierstelligen PIN schützen (beim ersten Öffnen nach APC 3.6 gefragt, «Ohne PIN weiter» möglich). Er gilt auf allen Geräten der Familie. Entsperrt bleibt der Bereich, bis man ihn verlässt oder 5 Minuten nichts tippt; nach 5 Fehlversuchen kurze Sperre. Festlegen, ändern oder entfernen unter App & Daten.",
     "- **Gesundheit:** Belastungsampel, Anstrengung der letzten 7 Tage, wenig Schlaf und Schmerzen.",
     "- **Belastungsampel:** Punkte = Minuten × Anstrengung. Verglichen werden die letzten 7 Tage mit dem Wochenschnitt der letzten 4 Wochen: bis 1,3 grün, bis 1,5 gelb, darüber rot. Warnzeichen: Schmerzen, 2× «Etwas müde» in 3 Tagen, 2× «Hammer» hintereinander, 2 kurze Nächte in 7 Tagen, Phase mit wenig Schlaf; eines = mindestens gelb, zwei = rot. Die Ampel startet nach 3 Wochen mit Daten. Bei Rot erscheint beim Öffnen des Eltern-Bereichs einmal pro Tag eine Meldung.",
     "- **Wenig Schlaf:** Phasen (Turnier, Reise, Prüfungen, krank) mit Zeitraum anlegen oder beenden; eine Phase wirkt nach dem Ende noch 2 Tage nach. Kurze Nächte vermerken oder entfernen.",
@@ -113,6 +114,7 @@ window.APC_MANUAL = {
     "- **App bleibt gesperrt:** Der Zugang ist noch nicht freigeschaltet.",
     "- **Daten fehlen auf einem Gerät:** mit demselben Familien-Login anmelden und kurz warten.",
     "- **Darf ich das Login weitergeben?** Nein. Ein Login gilt nur für die eigene Familie und darf nicht an Dritte weitergegeben werden. Andere Familien registrieren sich selbst.",
+    "- **PIN vergessen:** Im Zahlenfeld «PIN vergessen?» tippen und das Passwort des Familien-Logins eingeben (braucht Internet). Danach einen neuen PIN festlegen.",
     "- **«Zu viele Geräte»:** Das Login wird schon auf 3 Geräten genutzt. Ein altes Gerät im Eltern-Bereich eines anderen Geräts entfernen (einmal in 30 Tagen) oder beim Betreiber melden. Auch eine neu installierte App zählt als neues Gerät.",
     "© 2026 APC – Athlete Performance Centre. Alle Rechte vorbehalten. Code, Inhalte und Design der App dürfen ohne Zustimmung nicht kopiert oder verwendet werden."
    ]

@@ -793,5 +793,11 @@
   window.addEventListener('online', badge);
   try { new MutationObserver(function(){ if (window.APC_screen === 'parents' && !document.getElementById('sy-banner')) banner(); })
     .observe(document.documentElement, { childList:true, subtree:true }); } catch(e){}
-  window.APCSync = { mount:mount, sync:cycle, screen:screen, status:function(){ return { enabled:enabled, logged:logged(), status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
+  // APC 3.6: Passwort des Familien-Logins prüfen («PIN vergessen»); die neue Sitzung wird nicht übernommen
+  function verifyPassword(pw){
+    if (!enabled || !logged() || !meta.session.email) return Promise.reject(new Error('Ohne Familien-Login nicht möglich.'));
+    return req('/auth/v1/token?grant_type=password', { method:'POST', body:{ email:meta.session.email, password:pw } })
+      .then(function(){ return true; }, function(e){ if (e.status === 400 || e.status === 401) return false; throw e; });
+  }
+  window.APCSync = { mount:mount, sync:cycle, screen:screen, verifyPassword:verifyPassword, status:function(){ return { enabled:enabled, logged:logged(), status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
 })();
