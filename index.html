@@ -1906,7 +1906,7 @@ const APP_VERSION = '3.6';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
   { v:'3.6', date:'13.12.2026',
-    neu:["PIN für den Eltern-Bereich: Beim ersten Öffnen nach dem Update lässt sich ein vierstelliger PIN festlegen (oder «Ohne PIN weiter»). Er gilt auf allen Geräten der Familie und wird beim Öffnen des Eltern-Bereichs abgefragt.", "Entsperrt bis zum Verlassen des Eltern-Bereichs oder 5 Minuten ohne Tipp; nach 5 Fehlversuchen kurze Sperre. «PIN vergessen?» mit dem Passwort des Familien-Logins.", "Eltern → App & Daten: PIN festlegen, ändern oder entfernen."],
+    neu:["PIN für den Eltern-Bereich: Beim ersten Öffnen nach dem Update lässt sich ein vierstelliger PIN festlegen (oder «Ohne PIN weiter»). Er gilt auf allen Geräten der Familie und wird beim Öffnen des Eltern-Bereichs abgefragt.", "Nach der Eingabe gilt der PIN 5 Minuten ab dem letzten Tipp im Eltern-Bereich, auch wenn zwischendurch ein anderer Bereich geöffnet wird; nach 5 Fehlversuchen kurze Sperre. «PIN vergessen?» mit dem Passwort des Familien-Logins.", "Eltern → App & Daten: PIN festlegen, ändern oder entfernen."],
     fix:[] },
   { v:'3.53', date:'13.12.2026',
     neu:['Copyright-Vermerk auch auf der Anmelde- und Registrierungsseite, in der Fusszeile jeder Seite des Monatsberichts (PDF) und am Ende der Anleitung.'],
@@ -4258,7 +4258,7 @@ let curScreen = 'center';
    «PIN vergessen» mit dem Passwort des Familien-Logins, beim ersten Öffnen fragen mit «Ohne PIN weiter».
    apc.pin.v1: { h, s, at } = PIN gesetzt (nur SHA-256 aus Zusatz + PIN) · { skip:1, at } = bewusst ohne PIN · fehlt = noch nie gefragt.
    Fehlversuche nur auf dem Gerät (apc.xseen.pintry): nach 5 Fehlern 1 Min Sperre, danach doppelt so lang, höchstens 30 Min.
-   Entsperrt bis zum Verlassen des Eltern-Bereichs oder 5 Min ohne Tipp; ein Neuladen wegen neuer Cloud-Daten innerhalb dieser Zeit behält die Entsperrung (sessionStorage).
+   Entsperrt 5 Min ab dem letzten Tipp im Eltern-Bereich, auch wenn man zwischendurch einen anderen Bereich öffnet; ein Neuladen wegen neuer Cloud-Daten innerhalb dieser Zeit behält die Entsperrung (sessionStorage).
    Kindersicherung, keine echte Sicherheit (Code öffentlich, Daten auf dem Gerät). */
 const PIN_KEY = 'apc.pin.v1', PIN_TRY = 'apc.xseen.pintry', PIN_LEN = 4, PIN_IDLE = 5 * 60e3;
 const PIN_ZONE = new Set(['parents', 'report', 'camps', 'hours', 'music']);
@@ -4267,7 +4267,7 @@ const pinSet = () => { const r = pinRec(); return !!(r && r.h && r.s); };
 let pinUntil = 0;
 try { const u = +sessionStorage.getItem('apcPinUntil'); if (u > Date.now()) pinUntil = u; sessionStorage.removeItem('apcPinUntil'); } catch(e){}
 const pinOpen = () => pinUntil > Date.now();
-const pinTouch = () => { if (pinOpen()) pinUntil = Date.now() + PIN_IDLE; };
+const pinTouch = () => { if (pinOpen() && PIN_ZONE.has(curScreen)) pinUntil = Date.now() + PIN_IDLE; };   // verlängert nur im Eltern-Bereich
 const pinLock = () => { pinUntil = 0; };
 window.addEventListener('pagehide', () => { try { if (pinOpen()) sessionStorage.setItem('apcPinUntil', String(pinUntil)); } catch(e){} });
 document.addEventListener('pointerdown', pinTouch, true);
@@ -4354,7 +4354,7 @@ function pinRefresh(){ if (curScreen !== 'parents') return; const sc = $('screen
 /* Wächter in show(): false = Seite noch nicht zeigen (Zahlenfeld offen) */
 let pinAsked = false;
 function pinGuard(name){
-  if (!PIN_ZONE.has(name)){ if (name !== 'editor' && window.APC_ready) pinLock(); return true; }   // beim Start (Neuladen) nicht sperren   // Editor/Mixer im Eltern-Modus gehören zum Bereich
+  if (!PIN_ZONE.has(name)) return true;   // Verlassen sperrt nicht: der PIN gilt 5 Min ab dem letzten Tipp im Eltern-Bereich   // Editor/Mixer im Eltern-Modus gehören zum Bereich
   if (typeof Demo !== 'undefined' && Demo.active()) return true;
   if (pinOpen()){ pinTouch(); return true; }
   const r = pinRec();
