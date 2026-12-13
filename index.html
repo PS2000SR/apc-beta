@@ -4349,6 +4349,8 @@ function pinPad(o){
   document.body.appendChild(ov); paint();
   timer = setInterval(() => { if (!forgot && o.mode !== 'new' && pinTries().until) { const l = lockLeft(); if (l <= 0){ const t = pinTries(); t.until = 0; store.set(PIN_TRY, t); } paint(); } }, 1000);
 }
+/* Eltern-Bereich nach PIN-Änderung neu zeichnen (Box «PIN für den Eltern-Bereich» aktuell halten) */
+function pinRefresh(){ if (curScreen !== 'parents') return; const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; }
 /* Wächter in show(): false = Seite noch nicht zeigen (Zahlenfeld offen) */
 let pinAsked = false;
 function pinGuard(name){
@@ -4357,7 +4359,7 @@ function pinGuard(name){
   if (pinOpen()){ pinTouch(); return true; }
   const r = pinRec();
   if (!pinSet()){
-    if (!r && !pinAsked && name === 'parents'){ pinAsked = true; setTimeout(() => pinPad({ mode:'new', firstAsk:true }), 0); }   // noch nie gefragt: festlegen anbieten, Bereich öffnet trotzdem
+    if (!r && !pinAsked && name === 'parents'){ pinAsked = true; setTimeout(() => pinPad({ mode:'new', firstAsk:true, ok:pinRefresh, cancel:pinRefresh }), 0); }   // noch nie gefragt: festlegen anbieten, Bereich öffnet trotzdem
     return true;
   }
   pinPad({ mode:'check', ok:() => show(name), cancel:() => { if (!PIN_ZONE.has(curScreen)) return; renderCenter(); show('center'); } });
