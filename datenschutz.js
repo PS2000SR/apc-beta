@@ -56,6 +56,7 @@
         'Die Trainings- und Gesundheitsdaten werden nur bei Supabase in Zürich gespeichert.',
         'Meldungen an den Support laufen zusätzlich über den E-Mail-Anbieter der Familie, mit dem sie versendet werden.',
         'Weil die Dienstleister ihren Sitz in den USA haben, ist ein Zugriff aus den USA nicht ausgeschlossen.',
+        'Für Übermittlungen in die USA stützen sich die Dienstleister auf Standardvertragsklauseln (Supabase, Apple).',
         'Der Betreiber gibt keine Daten an andere Dritte weiter, ausser er ist gesetzlich dazu verpflichtet.'
       ]],
       ['h', '5. Datensicherheit'],
@@ -167,6 +168,7 @@
         'Training and health data is stored only at Supabase in Zurich.',
         'Messages to support also pass through the email provider the family uses to send them.',
         'As the service providers are based in the USA, access from the USA cannot be ruled out.',
+        'For transfers to the USA, the service providers rely on standard contractual clauses (Supabase, Apple).',
         'The operator does not pass data on to other third parties unless required by law.'
       ]],
       ['h', '5. Data security'],
