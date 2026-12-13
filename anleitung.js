@@ -1,6 +1,6 @@
 /* APC Anleitung (APC 2.84): Text auf Deutsch; Übersetzungen in lang/xx-anleitung.js (deutscher Text = Schlüssel). Vorlage: Dokument «APC – Bedienungsanleitung». */
 window.APC_MANUAL = {
- "stand": "12.12.2026",
+ "stand": "13.12.2026",
  "kap": [
   {
    "t": "Einstieg",
@@ -113,7 +113,8 @@ window.APC_MANUAL = {
     "- **App bleibt gesperrt:** Der Zugang ist noch nicht freigeschaltet.",
     "- **Daten fehlen auf einem Gerät:** mit demselben Familien-Login anmelden und kurz warten.",
     "- **Darf ich das Login weitergeben?** Nein. Ein Login gilt nur für die eigene Familie und darf nicht an Dritte weitergegeben werden. Andere Familien registrieren sich selbst.",
-    "- **«Zu viele Geräte»:** Das Login wird schon auf 3 Geräten genutzt. Ein altes Gerät im Eltern-Bereich eines anderen Geräts entfernen (einmal in 30 Tagen) oder beim Betreiber melden. Auch eine neu installierte App zählt als neues Gerät."
+    "- **«Zu viele Geräte»:** Das Login wird schon auf 3 Geräten genutzt. Ein altes Gerät im Eltern-Bereich eines anderen Geräts entfernen (einmal in 30 Tagen) oder beim Betreiber melden. Auch eine neu installierte App zählt als neues Gerät.",
+    "© 2026 APC – Athlete Performance Centre. Alle Rechte vorbehalten. Code, Inhalte und Design der App dürfen ohne Zustimmung nicht kopiert oder verwendet werden."
    ]
   }
  ]

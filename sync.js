@@ -698,7 +698,7 @@
         (meta.err ? '<p class="gt-err">' + esc(meta.err) + '</p>' : '') +
         '<button class="gt-b1" id="gt-check">Erneut versuchen</button><button class="gt-b2" id="gt-out">Abmelden</button>';
     }
-    h += '<p id="gt-msg" aria-live="polite">' + esc(gNote) + '</p></div>';
+    h += '<p id="gt-msg" aria-live="polite">' + esc(gNote) + '</p><p class="gt-copy"><span>© 2026 APC – Athlete Performance Centre.</span> <span>Alle Rechte vorbehalten.</span></p></div>';
     var keep = {}; ['gt-vn', 'gt-nn', 'gt-mail'].forEach(function(id){ var i = gEl.querySelector('#' + id); if (i) keep[id] = i.value; });
     gEl.innerHTML = h;
     Object.keys(keep).forEach(function(id){ var i = gEl.querySelector('#' + id); if (i) i.value = keep[id]; });
@@ -759,6 +759,7 @@
     '.gt-pn{background:var(--panel,#101A2C);color:var(--text,#ECF1F8);border:1.5px solid var(--line,#25334E);border-radius:18px;padding:24px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px;font:16px/1.45 Barlow,system-ui,sans-serif}' +
     '.gt-pn h2{margin:0;font:800 28px/1.1 "Barlow Condensed",system-ui,sans-serif;letter-spacing:.02em}' +
     '.gt-pn p{margin:0;color:var(--muted,#8697B3)}.gt-pn p b{color:var(--text,#ECF1F8)}' +
+    '.gt-copy{margin:14px 0 0;text-align:center;font-size:.75rem;opacity:.65}' +
     '.gt-brand{font-weight:700;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ice,#7FD4FF)!important}' +
     '.gt-form{display:flex;flex-direction:column;gap:10px}' +
     '.gt-form label{display:flex;flex-direction:column;gap:4px;color:var(--muted,#8697B3);font-size:.9rem}' +
