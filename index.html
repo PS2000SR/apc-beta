@@ -1623,6 +1623,16 @@ html[lang="en"] .pday.ph-goal .pd-name small::after{content:" · Goal"}
 html[data-theme="light"] .cu-pm,html[data-theme="light"] .cu-row{background:rgba(255,255,255,.85)}
 
 
+/* APC 3.7: Feedback und Fehlermeldungen */
+.fb-ov{position:fixed;inset:0;z-index:8500;display:grid;place-items:center;padding:16px;background:rgba(6,12,24,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);overflow:auto}
+.fb-card{width:100%;max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;border-radius:20px;border:1px solid var(--line);background:var(--panel);padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.fb-card h2{margin:0;font:800 1.4rem var(--f-display);text-transform:uppercase}
+.fb-card label{display:flex;flex-direction:column;gap:4px}.fb-card textarea{resize:vertical;min-height:110px}
+.fb-card label.fb-chk{flex-direction:row;align-items:center;gap:8px}
+.fb-tech summary{cursor:pointer;color:var(--muted);font-size:.85rem}
+.fb-tech pre{white-space:pre-wrap;word-break:break-word;font-size:.75rem;color:var(--muted);margin:6px 0 0;padding:8px;border-radius:8px;background:var(--panel-2)}
+.fb-to{font-size:.8rem;margin:0}
+.mc2-idea{width:100%;display:flex;justify-content:center;margin-top:-6px}.mc2-idea .pin-link{font-size:.85rem;opacity:.85}
 /* APC 3.6: PIN für den Eltern-Bereich */
 .pin-ov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:20px;background:rgba(6,12,24,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .pin-card{width:100%;max-width:360px;border-radius:22px;border:1px solid var(--line);background:var(--panel);padding:22px;display:flex;flex-direction:column;gap:10px;text-align:center}
@@ -1902,9 +1912,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.6';
+const APP_VERSION = '3.7';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'3.7', date:'13.12.2026',
+    neu:["Feedback und Fehler melden: Eltern → App & Daten → «Meldung schreiben» (Fehler, Verbesserungsvorschlag oder Frage). Die Meldung öffnet sich in der Mail-App mit Betreff, Text und technischen Angaben; ein Bildschirmfoto kann dort angehängt werden.", "Für den Spieler: «Idee für die App?» unten im Mission Center.", "Notfall-Bildschirm mit «Fehler melden». Technische Fehler werden auf dem Gerät gesammelt (letzte 10) und nur beim Melden mitgeschickt."],
+    fix:[] },
   { v:'3.6', date:'13.12.2026',
     neu:["PIN für den Eltern-Bereich: Beim ersten Öffnen nach dem Update lässt sich ein vierstelliger PIN festlegen (oder «Ohne PIN weiter»). Er gilt auf allen Geräten der Familie und wird beim Öffnen des Eltern-Bereichs abgefragt.", "Nach der Eingabe gilt der PIN 5 Minuten ab dem letzten Tipp im Eltern-Bereich, auch wenn zwischendurch ein anderer Bereich geöffnet wird; nach 5 Fehlversuchen kurze Sperre. «PIN vergessen?» mit dem Passwort des Familien-Logins.", "Eltern → App & Daten: PIN festlegen, ändern oder entfernen."],
     fix:[] },
@@ -4253,6 +4266,91 @@ function faceoffSVG(){
 }
 const MUSIC_SCREENS = new Set(['center','missions','briefing','progress','parents','log','card','avatar','trophies','records','season','music','report','camps','games','hours','editor']);
 let curScreen = 'center';
+/* ---- Feedback und Fehlermeldungen (APC 3.7, Konzept «APC-Konzept-Feedback») ----
+   Entscheide 13.12.2026: Übermittlung über die Mail-App des Geräts (mailto), Eltern (App & Daten, hinter dem PIN) und Spieler
+   («Idee für die App?» im Mission Center, nur Ideen), Bildschirmfoto in der Mail-App anhängen, technische Fehler automatisch anhängen.
+   Fehlerspeicher nur auf dem Gerät (apc.xseen.errlog, letzte 10, ohne Daten). Nie dabei: Trainings-/Gesundheitsdaten, Name des Spielers. */
+const SUPPORT_MAIL = 'obere-sisal6r@icloud.com', IS_BETA = /\/apc-beta\//.test(location.pathname);
+const ERRLOG_KEY = 'apc.xseen.errlog';
+function errLogAdd(msg, src){
+  try { const L = store.get(ERRLOG_KEY, []), list = Array.isArray(L) ? L : [];
+    list.push({ t:new Date().toISOString(), v:APP_VERSION, m:String(msg || '').slice(0, 160), s:String(src || '').replace(/^.*\//, '').slice(0, 60) });
+    store.set(ERRLOG_KEY, list.slice(-10)); } catch(e){}
+}
+window.addEventListener('error', e => errLogAdd(e.message, e.filename ? e.filename + ':' + e.lineno : ''));
+window.addEventListener('unhandledrejection', e => errLogAdd('Promise: ' + ((e.reason && e.reason.message) || e.reason), ''));
+const FB_ART = [['fehler', 'Fehler'], ['vorschlag', 'Verbesserungsvorschlag'], ['frage', 'Frage']];
+const FB_BEREICH = ['Mission Center', 'Trainings', 'Mission / Training', 'Fortschritt', 'Eltern-Bereich', 'Cloud-Abgleich / Login', 'Anderes'];
+const FB_SCREEN = { center:'Mission Center', missions:'Trainings', briefing:'Mission / Training', setup:'Mission / Training', player:'Mission / Training', editor:'Trainings',
+  progress:'Fortschritt', card:'Fortschritt', avatar:'Fortschritt', trophies:'Fortschritt', records:'Fortschritt', test:'Fortschritt', season:'Fortschritt', log:'Fortschritt', analytics:'Fortschritt', games:'Fortschritt',
+  parents:'Eltern-Bereich', report:'Eltern-Bereich', camps:'Eltern-Bereich', hours:'Eltern-Bereich', music:'Eltern-Bereich' };
+function fbTech(from){
+  const ua = navigator.userAgent, ios = (/OS (\d+)[._](\d+)/.exec(ua) || []).slice(1).join('.'),
+        dev = /iPad|Macintosh/.test(ua) && navigator.maxTouchPoints > 1 ? 'iPad' : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'Computer';
+  let sy = ''; try { const S = window.APCSync && APCSync.status ? APCSync.status() : null; sy = S ? (S.linked ? 'verbunden' : S.logged ? 'angemeldet, nicht verbunden' : 'nicht angemeldet') + (S.lastSync ? ', letzter Abgleich ' + new Date(S.lastSync).toISOString().slice(0, 16).replace('T', ' ') : '') : 'aus'; } catch(e){}
+  const errs = (() => { const L = store.get(ERRLOG_KEY, []); return Array.isArray(L) ? L : []; })();
+  return [
+    `App: APC ${APP_VERSION}${IS_BETA ? ' Beta' : ''} · Sprache ${window.APC_LANG || 'de'}`,
+    `Gerät: ${dev}${ios ? ' · iOS ' + ios : ''} · ${screen.width}×${screen.height} · ${innerWidth > innerHeight ? 'quer' : 'hochkant'}${matchMedia('(display-mode: standalone)').matches || navigator.standalone ? ' · Home-Bildschirm' : ' · Browser'}`,
+    `Bildschirm: ${from || '–'} · Cloud-Abgleich: ${sy}`,
+    `Technische Fehler: ${errs.length ? '' : 'keine'}`
+  ].concat(errs.slice(-5).reverse().map(x => `- ${x.t.slice(5, 16).replace('T', ' ')} (${x.v}) ${x.m}${x.s ? ' @' + x.s : ''}`)).join('\n');
+}
+let FB = null;
+function openFeedback(who){
+  const from = curScreen, kid = who === 'spieler';
+  FB = { who, art:kid ? 'idee' : 'fehler', bereich:FB_SCREEN[from] || 'Anderes', text:'', reply:!kid, from };
+  document.querySelectorAll('.fb-ov').forEach(x => x.remove());
+  const ov = document.createElement('div'); ov.className = 'fb-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'fb-h');
+  document.body.appendChild(ov);
+  const mail = (() => { try { const S = window.APCSync && APCSync.status ? APCSync.status() : null; return (S && S.email) || ''; } catch(e){ return ''; } })();
+  const body = () => {
+    const art = kid ? 'Idee vom Spieler' : (FB_ART.find(a => a[0] === FB.art) || FB_ART[0])[1];
+    const L = [`Art: ${art}`, `Bereich: ${FB.bereich}`, '', FB.text.trim(), ''];
+    if (!kid) L.push(FB.reply ? `Antwort erwünscht${mail ? ' an ' + mail : ' (an diese Absender-Adresse)'}` : 'Keine Antwort nötig', '');
+    L.push('— Technische Angaben —', fbTech(from));
+    return L.join('\n').slice(0, 1800);
+  };
+  const subject = () => `APC ${kid ? 'Idee' : (FB_ART.find(a => a[0] === FB.art) || FB_ART[0])[1]} · ${FB.bereich} · ${APP_VERSION}${IS_BETA ? ' Beta' : ''}`;
+  function paint(msg){
+    const ok = FB.text.trim().length >= 10;
+    ov.innerHTML = `<div class="fb-card">
+      <div class="cu-sh"><p class="eyebrow" style="margin:0">${kid ? 'Idee für die App' : 'Feedback und Fehler melden'}</p><button type="button" class="btn btn-ghost btn-small" id="fb-x">${APC_t('Abbrechen')}</button></div>
+      <h2 id="fb-h">${kid ? 'Was würdest du an der App verbessern?' : 'Was möchtest du melden?'}</h2>
+      ${kid ? '' : `<div class="cu-seg wrap">${FB_ART.map(([k, n]) => `<button type="button" data-fba="${k}" aria-pressed="${FB.art === k}">${n}</button>`).join('')}</div>`}
+      <label><span class="pe-lbl">Bereich</span><select id="fb-ber" class="pselect">${FB_BEREICH.map(b => `<option value="${b}" ${b === FB.bereich ? 'selected' : ''}>${b}</option>`).join('')}</select></label>
+      <label><span class="pe-lbl">${kid ? 'Deine Idee' : 'Beschreibung'}</span><textarea id="fb-tx" class="pselect" rows="6" maxlength="1200" placeholder="${kid ? 'z. B. eine neue Übung, ein Abzeichen oder etwas, das dich stört' : FB.art === 'fehler' ? 'Was hast du gemacht? Was ist passiert? Was hast du erwartet?' : 'Beschreibe deinen Vorschlag oder deine Frage'}">${rpEsc(FB.text)}</textarea></label>
+      ${kid ? '' : `<label class="fb-chk"><input type="checkbox" id="fb-rep" ${FB.reply ? 'checked' : ''}><span>Antwort erwünscht${mail ? ` <span class="muted" data-noi18n>(${rpEsc(mail)})</span>` : ''}</span></label>`}
+      <p class="pnote">Bitte keine Gesundheitsdaten und keinen Namen des Kindes eintragen. Ein Bildschirmfoto kannst du in der Mail-App anhängen.</p>
+      <details class="fb-tech"><summary>Technische Angaben, die mitgesendet werden</summary><pre data-noi18n>${rpEsc(fbTech(from))}</pre></details>
+      <p class="pin-msg" aria-live="polite">${msg || ''}</p>
+      <div class="bk-row"><button type="button" class="btn btn-primary" id="fb-send" ${ok ? '' : 'disabled'}>In Mail-App öffnen</button><button type="button" class="btn btn-ghost btn-small" id="fb-copy" ${ok ? '' : 'disabled'}>Text kopieren</button></div>
+      <p class="muted fb-to">An: <span data-noi18n>${SUPPORT_MAIL}</span></p>
+    </div>`;
+    bind();
+  }
+  function bind(){
+    $('fb-x').onclick = () => ov.remove();
+    ov.querySelectorAll('[data-fba]').forEach(b => b.onclick = () => { FB.art = b.dataset.fba; paint(); });
+    $('fb-ber').onchange = e => { FB.bereich = e.target.value; };
+    const tx = $('fb-tx'); tx.oninput = () => { FB.text = tx.value; const ok = FB.text.trim().length >= 10; $('fb-send').disabled = !ok; $('fb-copy').disabled = !ok; };
+    const rp = $('fb-rep'); if (rp) rp.onchange = () => { FB.reply = rp.checked; };
+    $('fb-send').onclick = () => {
+      const a = document.createElement('a'); a.href = `mailto:${SUPPORT_MAIL}?subject=${encodeURIComponent(subject())}&body=${encodeURIComponent(body())}`;
+      document.body.appendChild(a); a.click(); a.remove();
+      paint('Die Mail-App sollte sich jetzt öffnen. Falls nicht: «Text kopieren» und an die Adresse unten senden.');
+    };
+    $('fb-copy').onclick = () => {
+      const t = `An: ${SUPPORT_MAIL}\nBetreff: ${subject()}\n\n${body()}`;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => paint('Text kopiert. In eine E-Mail einfügen und senden.'), () => paint('Kopieren nicht möglich. Bitte die Adresse unten von Hand verwenden.'));
+    };
+  }
+  paint(); setTimeout(() => { const t = $('fb-tx'); if (t && !kid) t.focus(); }, 50);
+}
+const fbParentsHTML = () => `<div class="parents"><div class="pbox" id="box-fb">
+  <p class="eyebrow">Feedback und Fehler melden</p>
+  <p>Fehler gefunden, Idee oder Frage? Die Meldung öffnet sich in der Mail-App, mit den technischen Angaben für die Fehlersuche.</p>
+  <div class="bk-row"><button type="button" class="btn btn-primary btn-small" id="btn-fb">Meldung schreiben</button></div></div></div>`;
 /* ---- PIN für den Eltern-Bereich (APC 3.6, Konzept «APC-Konzept-PIN») ----
    Entscheide 13.12.2026: ein PIN für die ganze Familie (apc.pin.v1 mit Cloud-Abgleich), 4 Ziffern, kein Eltern-Gerät ohne PIN,
    «PIN vergessen» mit dem Passwort des Familien-Logins, beim ersten Öffnen fragen mit «Ohne PIN weiter».
@@ -6179,10 +6277,12 @@ function renderCenter(){
       </aside>
     </div>
     ${weekViewHTML()}
+    <div class="mc2-idea"><button type="button" class="pin-link" id="btn-idea"><span aria-hidden="true">💡</span> <span>Idee für die App?</span></button></div>
   </div>`;
   const fig = ps.mode === 'pause' ? null : today.done ? today.m : renderCenter.rec;
   if (fig) Anim.mount($('mc2-fig'), fig.demo);
   bindMissionButtons($('screen-center'));
+  { const b = $('btn-idea'); if (b) b.onclick = () => openFeedback('spieler'); }
   bindWheelCenter();
   document.querySelectorAll('[data-feel]').forEach(b => b.onclick = () => {
     if (b.dataset.feel === 'pain'){
@@ -6698,6 +6798,7 @@ function renderParents(){
     </div>
     <div class="ptab-panel" data-ppanel="daten" ${pTab === 'daten' ? '' : 'hidden'}>
     ${pinParentsHTML()}
+    ${fbParentsHTML()}
     <div class="parents"><div class="pbox backup">
       <p class="eyebrow">Sicherung</p>
       <p>Speichert Name, Fortschritt, Wochenplan, Camps, Einstellungen und Coach-Aufnahmen als Datei. Damit lässt sich der Stand nach einem Gerätewechsel oder Datenverlust wiederherstellen.</p>
@@ -6757,6 +6858,7 @@ function renderParents(){
   bindCustParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   bindAmpelParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
   bindPinParents(() => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); $('screen-parents').scrollTop = y; });
+  { const b = $('btn-fb'); if (b) b.onclick = () => openFeedback('eltern'); }
   $('btn-hours').onclick = openHours;
   { const redraw = () => { const sc = $('screen-parents'), y = sc.scrollTop; renderParents(); sc.scrollTop = y; };
     bindCardImgInput($('btn-img-add'), redraw, $('img-msg'));

@@ -799,5 +799,5 @@
     return req('/auth/v1/token?grant_type=password', { method:'POST', body:{ email:meta.session.email, password:pw } })
       .then(function(){ return true; }, function(e){ if (e.status === 400 || e.status === 401) return false; throw e; });
   }
-  window.APCSync = { mount:mount, sync:cycle, screen:screen, verifyPassword:verifyPassword, status:function(){ return { enabled:enabled, logged:logged(), status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
+  window.APCSync = { mount:mount, sync:cycle, screen:screen, verifyPassword:verifyPassword, status:function(){ return { enabled:enabled, logged:logged(), email:(meta.session && meta.session.email) || '', status:meta.status || '', linked:linked(), voll:!!meta.voll, device:meta.device, dirty:Object.keys(meta.dirty).length, lastSync:meta.lastSync }; }, _cfg:CFG, _merge:mergeText };
 })();

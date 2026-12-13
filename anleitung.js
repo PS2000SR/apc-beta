@@ -29,6 +29,7 @@ window.APC_MANUAL = {
    "z": [
     "Im Mission Center startet der Spieler die Mission des Tages und sieht die Woche auf einen Blick.",
     "- **Mission des Tages:** «Mission starten» beginnt das Training.",
+    "- **Idee für die App?:** Ganz unten im Mission Center kann der Spieler eine Idee schicken. Sie öffnet sich in der Mail-App des Geräts.",
     "- **Akku:** Unter der Coach-Begrüssung zeigt der Akku, wie viel Energie für heute da ist: «Akku voll», «Akku halb» oder «Heute Akku laden». Antippen erklärt kurz, warum. Bei halbem oder leerem Akku schlägt der Coach ein ruhigeres Training vor; harte Missionen bleiben mit Hinweis möglich.",
     "- **Kurz / schlecht geschlafen:** freiwilliger Knopf unter «Wie fühlst du dich heute?». Gilt nur für den Tag; zwei kurze Nächte in 7 Tagen zählen als Warnzeichen für die Belastungsampel.",
     "- **Wochenplan:** APC-Missionen, Club-Trainings, Matches und Zusatztrainings pro Tag.",
@@ -85,6 +86,7 @@ window.APC_MANUAL = {
     "Der Eltern-Bereich ist in sechs Reiter aufgeteilt. Die Zahl am Reiter «Bestätigen» zeigt offene Tage; ist etwas offen, öffnet sich dieser Reiter zuerst.",
     "- **Bestätigen:** Club-Trainings, Matches und Turniere als gemacht, ausgelassen oder ausgefallen markieren.",
     "- **Planung:** Wochenplan für die aktuelle Woche und die Folgewoche (ein Tag öffnet den Tages-Editor mit Zusatztrainings, Sauna und Whirlpool), Standardwoche, Ferien, Vorbereitungsphase sowie Camps, Spezialtrainings und Turniere.",
+    "- **Feedback und Fehler melden:** Unter App & Daten «Meldung schreiben»: Art (Fehler, Verbesserungsvorschlag, Frage), Bereich und Beschreibung. «In Mail-App öffnen» erstellt eine E-Mail an den Support mit den technischen Angaben (Version, Gerät, letzte technische Fehler, keine Trainings- oder Gesundheitsdaten); ein Bildschirmfoto in der Mail-App anhängen. Ohne Mail-App: «Text kopieren».",
     "- **PIN:** Der Eltern-Bereich lässt sich mit einem vierstelligen PIN schützen (beim ersten Öffnen nach APC 3.6 gefragt, «Ohne PIN weiter» möglich). Er gilt auf allen Geräten der Familie. Nach der Eingabe gilt der PIN 5 Minuten ab dem letzten Tipp im Eltern-Bereich, auch wenn man zwischendurch einen anderen Bereich öffnet; nach 5 Fehlversuchen kurze Sperre. Festlegen, ändern oder entfernen unter App & Daten.",
     "- **Gesundheit:** Belastungsampel, Anstrengung der letzten 7 Tage, wenig Schlaf und Schmerzen.",
     "- **Belastungsampel:** Punkte = Minuten × Anstrengung. Verglichen werden die letzten 7 Tage mit dem Wochenschnitt der letzten 4 Wochen: bis 1,3 grün, bis 1,5 gelb, darüber rot. Warnzeichen: Schmerzen, 2× «Etwas müde» in 3 Tagen, 2× «Hammer» hintereinander, 2 kurze Nächte in 7 Tagen, Phase mit wenig Schlaf; eines = mindestens gelb, zwei = rot. Die Ampel startet nach 3 Wochen mit Daten. Bei Rot erscheint beim Öffnen des Eltern-Bereichs einmal pro Tag eine Meldung.",
@@ -114,6 +116,7 @@ window.APC_MANUAL = {
     "- **App bleibt gesperrt:** Der Zugang ist noch nicht freigeschaltet.",
     "- **Daten fehlen auf einem Gerät:** mit demselben Familien-Login anmelden und kurz warten.",
     "- **Darf ich das Login weitergeben?** Nein. Ein Login gilt nur für die eigene Familie und darf nicht an Dritte weitergegeben werden. Andere Familien registrieren sich selbst.",
+    "- **Etwas funktioniert nicht:** Eltern → App & Daten → «Meldung schreiben». Startet die App gar nicht, erscheint der Notfall-Bildschirm mit «Fehler melden».",
     "- **PIN vergessen:** Im Zahlenfeld «PIN vergessen?» tippen und das Passwort des Familien-Logins eingeben (braucht Internet). Danach einen neuen PIN festlegen.",
     "- **«Zu viele Geräte»:** Das Login wird schon auf 3 Geräten genutzt. Ein altes Gerät im Eltern-Bereich eines anderen Geräts entfernen (einmal in 30 Tagen) oder beim Betreiber melden. Auch eine neu installierte App zählt als neues Gerät.",
     "© 2026 APC – Athlete Performance Centre. Alle Rechte vorbehalten. Code, Inhalte und Design der App dürfen ohne Zustimmung nicht kopiert oder verwendet werden."
