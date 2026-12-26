@@ -33,6 +33,7 @@
 "Die App ist bewusst ohne Ton.": "The app is deliberately silent.",
 "Training": "Training",
 "**Trainings-Equipment:** jedes Gerät mit Häkchen; «Alle verfügbar» setzt alle auf einmal.": "**Training equipment:** each item with a checkmark; “All available” sets them all at once.",
+"**Technik-Check:** Unter Trainings «Squat prüfen» antippen und ein Video auswählen oder filmen (3 bis 30 Sekunden, genau von der Seite, ganzer Körper im Bild, nur eine Person). Die App zeigt, wie viele Squats sauber waren, und gibt einen Tipp. Jede Nummer lässt sich antippen. Die Zielwerte sind Richtwerte zum Testen. Das Video bleibt auf dem Gerät und wird nicht gespeichert.": "**Technique check:** Under Training, tap “Check squat” and choose or record a video (3 to 30 seconds, exactly from the side, whole body in the picture, only one person). The app shows how many squats were clean and gives one tip. Each number can be tapped. The target values are guidelines for testing. The video stays on the device and is not stored.",
 "**Fehlende Geräte:** Missionen mit einem nicht verfügbaren Gerät tragen einen Vermerk und lassen sich nicht starten.": "**Missing equipment:** missions that need an unavailable item are marked and can’t be started.",
 "**Missionsliste:** alle Missionen nach Bereich, mit Dauer und Inhalt, inklusive Ersatztrainings.": "**Mission list:** all missions by area, with duration and content, including replacement sessions.",
 "Fortschritt": "Progress",

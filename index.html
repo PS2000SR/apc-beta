@@ -8,6 +8,7 @@
 <script src="lang/en.js"></script>
 <script src="lang/en-missionen.js"></script>
 <script src="lang/en-rest.js"></script>
+<script src="lang/en-technik.js"></script>
 <script src="anleitung.js"></script>
 <script src="lang/en-anleitung.js"></script>
 <script src="i18n.js"></script>
@@ -16,6 +17,7 @@
 <script src="rescue.js"></script>
 <script src="lib/uebungen.js"></script>
 <script src="lib/missionen.js"></script>
+<script src="technik.js"></script>
 <link rel="preload" as="image" href="img/intro.jpg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -1881,6 +1883,7 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
     <section id="screen-camps" class="screen" hidden></section>
     <section id="screen-hours" class="screen" hidden></section>
     <section id="screen-editor" class="screen" hidden></section>
+    <section id="screen-technik" class="screen" hidden></section>
     <section id="screen-games" class="screen" hidden></section>
     <section id="screen-setup" class="screen" hidden></section>
     <section id="screen-player" class="screen" hidden>
@@ -1923,9 +1926,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '3.9';
+const APP_VERSION = '4.0';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'4.0', date:'26.12.2026',
+    neu:["Technik-Check: Unter Trainings ein Squat-Video auswählen, die App erkennt Knie, Hüfte und Oberkörper und zeigt, wie viele Squats sauber waren.","Ein einziger Tipp für den nächsten Satz, dazu das eigene Video mit Linien und Winkeln. Jeder Squat lässt sich einzeln antippen.","Das Video bleibt auf dem Gerät und wird nicht gespeichert. Die Zielwerte sind Richtwerte zum Testen."],
+    fix:[] },
   { v:'3.9', date:'13.12.2026',
     neu:["Datenschutzerklärung in der App: lesbar auf dem Anmelde-Bildschirm, bei der Registrierung, im Eltern-Bereich (App & Daten → Datenschutz) und im Meldungs-Formular, auf Deutsch und Englisch.","Registrierung mit Zustimmung zur Datenschutzerklärung und freiwilliger Einwilligung für Gesundheitsdaten («Welche Daten?» erklärt, was gespeichert wird). Bereits registrierte Familien bestätigen einmal beim nächsten Start.","Ohne Einwilligung für Gesundheitsdaten sind «Etwas tut weh», die Befinden-Abfrage, Schlaf-Vermerke und die Belastungsampel ausgeschaltet. Im Eltern-Bereich lässt sich die Einwilligung einschalten oder widerrufen; beim Widerruf werden die Gesundheitsdaten gelöscht."],
     fix:[] },
@@ -4287,7 +4293,7 @@ function faceoffSVG(){
     <line class="fo-hash" x1="78" y1="182" x2="78" y2="196"/><line class="fo-hash" x1="122" y1="182" x2="122" y2="196"/>
     <circle class="fo-dot" cx="100" cy="100" r="6"/></svg>`;
 }
-const MUSIC_SCREENS = new Set(['center','missions','briefing','progress','parents','log','card','avatar','trophies','records','season','music','report','camps','games','hours','editor']);
+const MUSIC_SCREENS = new Set(['center','missions','briefing','progress','parents','log','card','avatar','trophies','records','season','music','report','camps','games','hours','editor','technik']);
 let curScreen = 'center';
 /* ---- Feedback und Fehlermeldungen (APC 3.7, Konzept «APC-Konzept-Feedback») ----
    Entscheide 13.12.2026: Übermittlung über die Mail-App des Geräts (mailto), Eltern (App & Daten, hinter dem PIN) und Spieler
@@ -4610,9 +4616,10 @@ function show(name){
   if (!pinGuard(name)) return;   // APC 3.6: PIN für den Eltern-Bereich
   if (name !== 'avatar') closeAvatar3D();
   if (name !== 'card') closeCard3D();
-  ['center','briefing','trophies','missions','music','records','test','card','avatar','season','setup','player','progress','parents','log','analytics','report','camps','games','hours','editor'].forEach(n => { $('screen-' + n).hidden = (n !== name); });
+  if (name !== 'technik' && curScreen === 'technik') APCTechnik.leave();   // APC 4.0: Video schliessen
+  ['center','briefing','trophies','missions','music','records','test','card','avatar','season','setup','player','progress','parents','log','analytics','report','camps','games','hours','editor','technik'].forEach(n => { $('screen-' + n).hidden = (n !== name); });
   window.APC_screen = name;   // für den Cloud-Abgleich: neue Daten nur auf ruhigen Seiten übernehmen
-  { const tab = { center:'heute', music:'eltern', missions:'trainings', briefing:'trainings', setup:'trainings', editor:'trainings', progress:'fortschritt', card:'fortschritt', avatar:'fortschritt', trophies:'fortschritt', records:'fortschritt', test:'fortschritt', season:'fortschritt', log:'fortschritt', analytics:'fortschritt', parents:'eltern', report:'eltern', camps:'eltern', hours:'eltern', games:'fortschritt' }[name];
+  { const tab = { center:'heute', music:'eltern', missions:'trainings', briefing:'trainings', setup:'trainings', editor:'trainings', technik:'trainings', progress:'fortschritt', card:'fortschritt', avatar:'fortschritt', trophies:'fortschritt', records:'fortschritt', test:'fortschritt', season:'fortschritt', log:'fortschritt', analytics:'fortschritt', parents:'eltern', report:'eltern', camps:'eltern', hours:'eltern', games:'fortschritt' }[name];
     document.querySelectorAll('#tabbar [data-tab]').forEach(b => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }); }
   $('btn-home').hidden = (name === 'center');
   $('tog-theme').hidden = (name !== 'center');
@@ -5687,12 +5694,14 @@ function openMissions(){
     <p class="muted">Öffne ein Set, um es im Briefing per Tipp auf einen Wochentag in den Wochenplan zu übernehmen.</p>
     ${gearHTML()}
     <div class="ld-wrap" id="ld-wrap">${loadEditHTML()}</div>
+    ${APCTechnik.kachel()}
     ${custTrainingsHTML(t)}
     <div class="lib-grid">${tiles}</div>
     <button class="btn btn-primary" id="btn-ms-back2"><span class="arrow back" aria-hidden="true"></span> Zurück zum Mission Center</button>
   </div>`;
   SETS.forEach(m => Anim.mount($('lib-' + m.id), m.playable ? m.demo : 'jumpSquat', { still:.35 }));
   bindMissionButtons($('screen-missions'));
+  APCTechnik.bind({ show, zurueck:openMissions, still:() => Voice.stop() });
   bindCustTrainings();
   bindGear();
   { const w = $('ld-wrap'), redraw = () => { w.innerHTML = loadEditHTML(); bindLoadEdit(w, redraw); }; bindLoadEdit(w, redraw); }

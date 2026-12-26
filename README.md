@@ -26,6 +26,13 @@ Testversion der APC. Änderungen werden hier zuerst getestet und erst danach in 
 - Der Code bleibt deutsch; der deutsche Text ist der Schlüssel. `lang/en.js` enthält die englische Textliste (`'Deutsch':'English'`, Platzhalter `{0}`, `{1}`). Fehlt ein Eintrag, bleibt der deutsche Text.
 - Weitere Sprache: neue Datei `lang/xx.js` nach demselben Muster, in `index.html` und `sw.js` eintragen und in der Sprachauswahl ergänzen.
 
+## Technik-Check (ab APC 4.0)
+
+- `technik.js`: eigenständiger Bereich unter Trainings (Squat-Video auswählen, messen, ein Tipp). Zielwerte oben in der Datei (`ZIEL`), vorläufig, noch nicht fachlich bestätigt.
+- `pose/`: Körpererkennung, läuft nur auf dem Gerät. `person.bin` und `punkte.bin` sind die Modelle «pose_detection» und «pose_landmark_full» aus Google MediaPipe v0.8.10 (Apache-Lizenz 2.0), umgewandelt mit `pose/umwandeln.py`; Rechenkern `pose.wasm` aus `pose/pose.c`.
+- Messwerte: `apc.technik.v1`, nur auf dem Gerät (in `sync.js` vom Cloud-Abgleich ausgenommen). Videos werden nie gespeichert oder übertragen.
+- Zurück auf 3.9: Branch `sicherung-apc-beta-3.9`. Beim Zurücknehmen Cache-Nummer in `sw.js` und die Versionsnummer weiter erhöhen.
+
 ## Rechte
 
 © 2026 APC – Athlete Performance Centre. Alle Rechte vorbehalten. Öffentlich sichtbar heisst nicht frei nutzbar – siehe `LICENSE`.

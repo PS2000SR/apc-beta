@@ -16,6 +16,8 @@ Ausgenommen sind Bestandteile Dritter mit eigener Lizenz:
 - three/ (three.js) – MIT-Lizenz
 - pdf-lib.min.js (pdf-lib) – MIT-Lizenz
 - fonts/ (Barlow, Barlow Condensed) – SIL Open Font License 1.1, siehe fonts/OFL.txt
+- pose/person.bin und pose/punkte.bin (Google MediaPipe) – Apache-Lizenz 2.0, umgewandelt,
+  siehe pose/LICENSE-MediaPipe.txt
 
 ---
 
@@ -35,3 +37,5 @@ Third-party components with their own licence are excluded:
 - three/ (three.js) – MIT licence
 - pdf-lib.min.js (pdf-lib) – MIT licence
 - fonts/ (Barlow, Barlow Condensed) – SIL Open Font License 1.1, see fonts/OFL.txt
+- pose/person.bin and pose/punkte.bin (Google MediaPipe) – Apache License 2.0, converted,
+  see pose/LICENSE-MediaPipe.txt
