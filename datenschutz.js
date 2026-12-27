@@ -25,7 +25,7 @@
         ['Gesundheitsdaten (nur mit Einwilligung)', 'Schmerzmeldungen (Körperstelle, Stärke, Datum), Pausenmodus; Befinden im Mission Center (z. B. «Etwas müde», letzte 30 Tage); Belastung (Dauer × Anstrengung pro Einheit, von Hand angepasste Anstrengung); Vermerke zu wenig Schlaf (kurze Nächte, Phasen mit Art wie «krank» oder «Prüfungen»); daraus berechnete Belastungsampel', 'Gerät und Cloud'],
         ['PIN des Eltern-Bereichs', 'nur eine Prüfsumme, nie der PIN selbst', 'Gerät und Cloud'],
         ['Meldungen an den Support', 'Art (Fehler, Vorschlag, Frage, Idee), Bereich, Beschreibung, technische Angaben (App-Version, Gerätetyp, Betriebssystem, Bildschirm, Status Cloud-Abgleich, letzte technische Fehler der App), auf Wunsch die Login-E-Mail für die Antwort', 'E-Mail-Postfach des Betreibers'],
-        ['Nur auf dem Gerät', 'Name des Spielers in der App, eigene Bilder, Coach-Aufnahmen, Musik, Spracheinstellung, Darstellung, Fehlversuche beim PIN, Liste der letzten 10 technischen Fehler, Messwerte aus dem Technik-Check (Winkel und Anzahl Squats). Videos für den Technik-Check wertet die App nur auf dem Gerät aus; sie werden weder gespeichert noch übertragen', 'Gerät'],
+        ['Nur auf dem Gerät', 'Name des Spielers in der App, eigene Bilder, Coach-Aufnahmen, Musik, Spracheinstellung, Darstellung, Fehlversuche beim PIN, Liste der letzten 10 technischen Fehler, Messwerte aus dem Technik-Check (Winkel und Anzahl Wiederholungen). Videos für den Technik-Check wertet die App nur auf dem Gerät aus; sie werden weder gespeichert noch übertragen', 'Gerät'],
         ['Technische Daten', 'IP-Adresse und Zeitpunkt beim Laden der App, beim Login und beim Versand von E-Mails (Bestätigung, neues Passwort)', 'Protokolle der Dienstleister']
       ]],
       ['ul', [
@@ -137,7 +137,7 @@
         ['Health data (only with consent)', 'pain reports (body part, intensity, date), pause mode; how the player feels in the Mission Center (e.g. «A bit tired», last 30 days); load (duration × effort per session, effort adjusted by hand); notes on little sleep (short nights, phases with a type such as «sick» or «exams»); the load traffic light calculated from them', 'Device and cloud'],
         ['PIN of the parents\' area', 'only a checksum, never the PIN itself', 'Device and cloud'],
         ['Messages to support', 'type (bug, suggestion, question, idea), area, description, technical details (app version, device type, operating system, screen, cloud sync status, the app\'s last technical errors), on request the login email for the reply', 'Operator\'s mailbox'],
-        ['Device only', 'player\'s name in the app, own pictures, coach recordings, music, language setting, appearance, failed PIN attempts, list of the last 10 technical errors, Technique check measurements (angles and number of squats). Videos for the Technique check are analysed on the device only; they are neither stored nor transmitted', 'Device'],
+        ['Device only', 'player\'s name in the app, own pictures, coach recordings, music, language setting, appearance, failed PIN attempts, list of the last 10 technical errors, Technique check measurements (angles and number of repetitions). Videos for the Technique check are analysed on the device only; they are neither stored nor transmitted', 'Device'],
         ['Technical data', 'IP address and time when the app is loaded, at login and when emails are sent (confirmation, new password)', 'Service providers\' logs']
       ]],
       ['ul', [
