@@ -1,6 +1,6 @@
 /* APC Anleitung (APC 2.84): Text auf Deutsch; Übersetzungen in lang/xx-anleitung.js (deutscher Text = Schlüssel). Vorlage: Dokument «APC – Bedienungsanleitung». */
 window.APC_MANUAL = {
- "stand": "26.12.2026",
+ "stand": "27.12.2026",
  "kap": [
   {
    "t": "Einstieg",
@@ -52,7 +52,7 @@ window.APC_MANUAL = {
    "t": "Training",
    "z": [
     "- **Trainings-Equipment:** jedes Gerät mit Häkchen; «Alle verfügbar» setzt alle auf einmal.",
-    "- **Technik-Check:** Unter Trainings «Squat prüfen» antippen und ein Video auswählen oder filmen (3 bis 30 Sekunden, genau von der Seite, ganzer Körper im Bild, nur eine Person). Die App zeigt, wie viele Squats sauber waren, und gibt einen Tipp. Jede Nummer lässt sich antippen. Die Zielwerte sind Richtwerte zum Testen. Das Video bleibt auf dem Gerät und wird nicht gespeichert.",
+    "- **Technik-Check:** Unter Trainings «Squat prüfen» antippen und auf «Jetzt filmen» tippen. Vor der Aufnahme zeigt die App, ob der ganze Körper im Bild ist und der Spieler seitlich steht. Linien, Winkel und die Zahl der Squats erscheinen live auf dem Kamerabild. Nach «Start» läuft ein Countdown von 10 Sekunden, danach filmt die App 20 Sekunden ohne Ton und wertet sofort aus. Ein vorhandenes Video (3 bis 30 Sekunden) lässt sich auch auswählen. Die App zeigt, wie viele Squats sauber waren, und gibt einen Tipp. Jede Nummer lässt sich antippen. Die Zielwerte sind Richtwerte zum Testen. Das Video bleibt auf dem Gerät und wird nicht gespeichert.",
     "- **Fehlende Geräte:** Missionen mit einem nicht verfügbaren Gerät tragen einen Vermerk und lassen sich nicht starten.",
     "- **Missionsliste:** alle Missionen nach Bereich, mit Dauer und Inhalt, inklusive Ersatztrainings.",
    "- **Eigene Missionen:** Unter Trainings → «Neue Mission» ein Training als Vorlage wählen, Übungen tauschen, hinzufügen, entfernen oder verschieben und Arbeitszeit, Durchgänge und Pausen mit Plus/Minus einstellen. Der Hauptteil läuft nacheinander oder als Zirkel. Dauer, Belastung, Schwerpunkt und Equipment rechnet die App selbst aus.",
