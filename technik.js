@@ -312,6 +312,7 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
       <div class="tk-wahl">${schalter()}<button class="btn btn-primary" id="tk-los" disabled>Start</button><button class="btn btn-ghost" id="tk-dreh">Kamera wechseln</button></div>
       <p class="tk-small" style="text-align:center">Nach «Start» hast du 10 Sekunden, um dich hinzustellen. Danach filmt die App 20 Sekunden.</p></div>`;
     zurueck(); const v = el('tk-live'), box = el('tk-cam'), hin = el('tk-hin'), gross = el('tk-gross'), los = el('tk-los'), dreh = el('tk-dreh');
+    bindSchalter(() => {});   // schon bedienbar, bevor die Kamera offen ist
     dreh.onclick = () => { try { localStorage.setItem(SEITE, vorne ? 'hinten' : 'vorne'); } catch(e){} kamera(); };
     let s; try { s = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:vorne ? 'user' : 'environment', width:{ ideal:1280 }, height:{ ideal:720 }, frameRate:{ ideal:30 } } }); }
     catch(e){ if (!stop()) fehler(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'erlaubnis' : 'kamera'); return; }
