@@ -234,9 +234,10 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
 
   function kachel(){ style(); const L = load(), x = L[L.length - 1];
     return `<div class="cu-head"><h2>Technik-Check</h2></div><button class="tk-tile" id="btn-technik">${ICON}<span><b>Squat prüfen</b><small>${x ? `Letzter Check: ${x.ok} von ${x.n} sauber` : 'Direkt filmen und einen Tipp bekommen'}</small></span></button>`; }
-  function bind(o){ if (o) app = o; const b = el('btn-technik'); if (b) b.onclick = () => { ansicht = 'seite'; open(); }; }
+  function bind(o){ if (o) app = o; const b = el('btn-technik'); if (b) b.onclick = open; }
   function leave(){ lauf++; cancelAnimationFrame(raf); kameraAus(); if (url){ URL.revokeObjectURL(url); url = ''; } Pose.reset(); const s = el('screen-technik'); if (s) s.innerHTML = ''; }
   const kopf = t => `<div class="tk-head"><h1>${t}</h1><button class="btn btn-ghost btn-small" id="tk-back"><span class="arrow back" aria-hidden="true"></span> Trainings</button></div>`;
+  const kopfCam = t => kopf(t).replace('Trainings</button>', 'Zurück</button>');   // aus dem Kamerabild zurück zu «Squat filmen»
   const zurueck = () => { el('tk-back').onclick = () => app.zurueck(); };
   const schalter = () => `<div class="tk-seg" role="group" aria-label="Ansicht"><button data-ans="seite" aria-pressed="${ansicht === 'seite'}">Seitlich</button><button data-ans="vorne" aria-pressed="${ansicht === 'vorne'}">Von vorne</button></div>`;
   const bindSchalter = danach => document.querySelectorAll('.tk-seg button').forEach(b => { b.onclick = () => { if (ansicht === b.dataset.ans) return; ansicht = b.dataset.ans; document.querySelectorAll('.tk-seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.ans === ansicht)); danach(); }; });
@@ -245,23 +246,23 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
 
   function open(){
     style(); app.still();
-    leave(); const L = load().slice(-5).reverse();
+    leave(); ansicht = 'seite'; const L = load().slice(-5).reverse();
     el('screen-technik').innerHTML = `<div class="inner">${kopf('Squat-Technik prüfen')}
-      <div class="tk"><div class="tk-up">${ICON.replace('<svg', '<svg width="84" height="84"')}<h2>Squat filmen</h2>${schalter()}<p class="muted">${ansicht === 'vorne' ? 'Zeigt, ob die Knie nach innen kippen.' : 'Zeigt Tiefe, Oberkörper und Fersen.'}</p>${wahl}</div>
+      <div class="tk"><div class="tk-up">${ICON.replace('<svg', '<svg width="84" height="84"')}<h2>Squat filmen</h2><p class="muted">Im Kamerabild wählst du «Seitlich» oder «Von vorne». Die Aufnahme startet und stoppt von selbst.</p>${wahl}</div>
       <div class="tk-col">
         <div class="tk-box"><h2>So wird das Video gut</h2>
-          <p><b>${ansicht === 'vorne' ? 'Gesicht zur Kamera.' : 'Von der Seite.'}</b> <span class="muted">Gerät gerade und fest aufstellen, etwa 3 Meter entfernt.</span></p>
+          <p><b>Seitlich oder von vorne.</b> <span class="muted">Gerät gerade und fest aufstellen, etwa 3 Meter entfernt.</span></p>
           <p><b>Ganzer Körper im Bild.</b> <span class="muted">Von den Schuhen bis zum Kopf, auch ganz unten.</span></p>
           <p><b>Nur eine Person.</b> <span class="muted">Im Stehen beginnen und nach jedem Squat ganz aufrichten.</span></p></div>
         ${L.length ? `<div class="tk-box"><h2>Letzte Checks</h2>${L.map(x => `<div class="tk-row"><span><span data-noi18n>${day(x.at)}</span> · <span>${x.a === 'v' ? 'Von vorne' : 'Seitlich'}</span></span><b class="${x.ok === x.n ? 'tk-good' : 'tk-bad'}">${x.ok} von ${x.n} sauber</b></div>`).join('')}</div>` : ''}
         <p class="tk-small">Das Video bleibt auf diesem Gerät und wird nicht gespeichert. Gespeichert werden nur die Messwerte, ebenfalls nur auf diesem Gerät.</p>
       </div></div></div>`;
-    zurueck(); bindWahl(); bindSchalter(open); app.show('technik');
+    zurueck(); bindWahl(); app.show('technik');
   }
   function fehler(art){
     const f = FEHLER[art] || FEHLER.sonst; leave();
-    el('screen-technik').innerHTML = `<div class="inner">${kopf('Squat-Technik prüfen')}<div class="tk-up" role="alert"><h2>${f[0]}</h2><p class="muted">${f[1]}</p>${schalter()}${wahl}</div></div>`;
-    zurueck(); bindWahl(); bindSchalter(() => {});
+    el('screen-technik').innerHTML = `<div class="inner">${kopf('Squat-Technik prüfen')}<div class="tk-up" role="alert"><h2>${f[0]}</h2><p class="muted">${f[1]}</p>${wahl}</div></div>`;
+    zurueck(); bindWahl();
   }
   /* ---------- Direkt filmen (APC 4.1) ----------
      Livebild ohne Ton mit Linien, Winkeln und Zähler, laufende Prüfung des Standorts, 10 Sekunden Countdown, 20 Sekunden Aufnahme, danach sofort Auswertung. */
@@ -308,10 +309,10 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
     leave(); const ich = ++lauf, stop = () => ich !== lauf;
     let vorne = true; try { vorne = localStorage.getItem(SEITE) !== 'hinten'; } catch(e){}
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return fehler('kamera');
-    el('screen-technik').innerHTML = `<div class="inner">${kopf('Squat filmen')}<div class="tk-cam${vorne ? ' spiegel' : ''}" id="tk-cam"><video id="tk-live" muted playsinline autoplay></video><canvas id="tk-lc"></canvas><div class="tk-zahl" id="tk-n" role="status"></div><div class="tk-gross" id="tk-gross" data-noi18n></div><div class="tk-hin" id="tk-hin" role="status">Kamera wird geöffnet</div></div>
+    el('screen-technik').innerHTML = `<div class="inner">${kopfCam('Squat filmen')}<div class="tk-cam${vorne ? ' spiegel' : ''}" id="tk-cam"><video id="tk-live" muted playsinline autoplay></video><canvas id="tk-lc"></canvas><div class="tk-zahl" id="tk-n" role="status"></div><div class="tk-gross" id="tk-gross" data-noi18n></div><div class="tk-hin" id="tk-hin" role="status">Kamera wird geöffnet</div></div>
       <div class="tk-wahl">${schalter()}<button class="btn btn-primary" id="tk-los" disabled>Start</button><button class="btn btn-ghost" id="tk-dreh">Kamera wechseln</button></div>
       <p class="tk-small" style="text-align:center">Nach «Start» hast du 10 Sekunden, um dich hinzustellen. Danach filmt die App 20 Sekunden.</p></div>`;
-    zurueck(); const v = el('tk-live'), box = el('tk-cam'), hin = el('tk-hin'), gross = el('tk-gross'), los = el('tk-los'), dreh = el('tk-dreh');
+    el('tk-back').onclick = open; const v = el('tk-live'), box = el('tk-cam'), hin = el('tk-hin'), gross = el('tk-gross'), los = el('tk-los'), dreh = el('tk-dreh');
     bindSchalter(() => {});   // schon bedienbar, bevor die Kamera offen ist
     dreh.onclick = () => { try { localStorage.setItem(SEITE, vorne ? 'hinten' : 'vorne'); } catch(e){} kamera(); };
     let s; try { s = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:vorne ? 'user' : 'environment', width:{ ideal:1280 }, height:{ ideal:720 }, frameRate:{ ideal:30 } } }); }
@@ -385,7 +386,8 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
         await new Promise(r => setTimeout(r, 0)); if (stop()) return;
         if (i === Math.floor(n * .3) && F.every(f => !f.p)) throw new Error('person');
       }
-      const A = ansicht === 'vorne' ? auswertenVorn(F) : auswerten(F); if (A.fehler) throw new Error(A.fehler);
+      let A = perKamera && ansicht === 'vorne' ? auswertenVorn(F) : auswerten(F);
+      if (!perKamera){ ansicht = 'seite'; if (A.fehler === 'seite'){ ansicht = 'vorne'; A = auswertenVorn(F); } }   // ausgewähltes Video: Ansicht selbst erkennen if (A.fehler) throw new Error(A.fehler);
       ergebnis(v, A);
     } catch(e){ if (stop()) return; const m = e && e.message; if (!FEHLER[m]) { try { console.error('Technik-Check', e); } catch(_){} } fehler(e instanceof TypeError && /fetch|load/i.test(m) ? 'laden' : m); }
   }
