@@ -7,7 +7,7 @@
   'use strict';
   const KEY = 'apc.technik.v1', MAX = 60;
   /* Vorläufige Zielwerte – vom Athletiktrainer bestätigen lassen. Nur hier ändern. */
-  const ZIEL = { knie:90, neigung:45, ferse:.15 };
+  const ZIEL = { knie:90, neigung:45, ferse:.15, innen:.12, schief:8 };   // innen: Knie weiter innen als der Fuss, in Schulterbreiten; schief: Schultern in Grad
   const MIN_SEK = 3, MAX_SEK = 30, MAX_BILDER = 260;
   const el = id => document.getElementById(id);
   const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } };
@@ -130,21 +130,55 @@
     if (!reps.length) return { fehler:'squat' };
     return { reps, kurve:M };
   }
-  function tipp(reps){
-    const n = reps.length, zahl = { kipp:0, tief:0, ferse:0 }; reps.forEach(r => r.f.forEach(f => zahl[f]++));
-    const art = ['ferse', 'kipp', 'tief'].sort((a, b) => zahl[b] - zahl[a])[0], hit = reps.map((r, i) => r.f.includes(art) ? i + 1 : 0).filter(Boolean);
-    if (!hit.length) return { art:'ok', h:'Genau so weiter', d:'Alle Squats waren sauber.', i:reps.reduce((b, r, i) => r.k < reps[b].k ? i : b, 0) };
+  /* Ansicht von vorne (APC 4.1): Knie gegenüber den Füssen und Schultern. Tiefe und Neigung sind von vorne nicht messbar. */
+  const VORN = [11, 12, 23, 24, 25, 26, 27, 28, 31, 32];   // je links, rechts: Schulter, Hüfte, Knie, Knöchel, Fussspitze
+  const schulterBreite = p => { const r = Math.hypot((p[11][0] + p[12][0] - p[23][0] - p[24][0]) / 2, (p[11][1] + p[12][1] - p[23][1] - p[24][1]) / 2) || 1; return Math.hypot(p[11][0] - p[12][0], p[11][1] - p[12][1]) / r; };
+  function vornMass(q, B, H){   // B = Schulterbreite im Stand, H = Höhe Hüfte über Knöchel im Stand
+    const m = q[6][0] < q[7][0] ? 1 : -1;
+    return { hoch:((q[6][1] + q[7][1] - q[2][1] - q[3][1]) / 2) / (H || 1), li:(q[4][0] - q[6][0]) * m / (B || 1), re:(q[7][0] - q[5][0]) * m / (B || 1), schief:Math.atan2(Math.abs(q[0][1] - q[1][1]), Math.abs(q[0][0] - q[1][0]) || 1) * 180 / Math.PI };
+  }
+  function auswertenVorn(F){
+    const G = F.filter(f => f.p); if (G.length < 10 || G.length < F.length * .6) return { fehler:'person' };
+    const vis = ids => G.reduce((s, f) => s + ids.reduce((q, i) => q + f.p[i][2], 0) / ids.length, 0) / G.length;
+    if (vis([23, 24, 25, 26]) < .5 || vis([27, 28, 31, 32]) < .4) return { fehler:'koerper' };
+    const at = (k, i, c) => G[Math.max(0, Math.min(G.length - 1, k))].p[i][c];
+    const m1 = G.map((f, k) => VORN.map(i => [0, 1].map(c => med([at(k - 1, i, c), at(k, i, c), at(k + 1, i, c)]))));
+    const Q = m1.map((a, k) => { const b = m1[Math.max(0, k - 1)], d = m1[Math.min(m1.length - 1, k + 1)]; return a.map((p, i) => [0, 1].map(c => (b[i][c] + 4 * p[c] + d[i][c]) / 6)); });
+    const hoehe = Q.map(q => (q[6][1] + q[7][1] - q[2][1] - q[3][1]) / 2), H = pct(hoehe, .85), steht = Q.map((q, k) => k).filter(k => hoehe[k] > H * .93);
+    if (med(steht.map(k => schulterBreite(G[k].p))) <= .5) return { fehler:'vorne' };
+    const B = med(steht.map(k => Math.hypot(Q[k][0][0] - Q[k][1][0], Q[k][0][1] - Q[k][1][1]))), M = Q.map((q, k) => Object.assign({ t:G[k].t, q }, vornMass(q, B, H))), reps = [];
+    let on = -1, lo = 0;
+    const ende = k => {
+      if (M[lo].hoch > .75) return;
+      const fen = M.slice(on, k + 1).filter(m => m.hoch < M[lo].hoch + .1), z = a => +a.toFixed(2);
+      const r = { t:M[lo].t, li:z(med(fen.map(m => m.li))), re:z(med(fen.map(m => m.re))), s:Math.round(med(fen.map(m => m.schief))), f:[] };
+      r.i = Math.max(r.li, r.re); if (r.i > ZIEL.innen) r.f.push('innen'); if (r.s > ZIEL.schief) r.f.push('schief'); reps.push(r);
+    };
+    for (let k = 0; k < M.length; k++){
+      if (on < 0){ if (M[k].hoch < .82) on = lo = k; }
+      else { if (M[k].hoch < M[lo].hoch) lo = k; if (M[k].hoch > .9){ ende(k); on = -1; } }
+    }
+    if (on >= 0 && M[M.length - 1].hoch > M[lo].hoch + .2) ende(M.length - 1);
+    if (!reps.length) return { fehler:'squat' };
+    return { reps, kurve:M };
+  }
+  function tipp(reps, vorn){
+    const n = reps.length, zahl = { kipp:0, tief:0, ferse:0, innen:0, schief:0 }; reps.forEach(r => r.f.forEach(f => zahl[f]++));
+    const art = (vorn ? ['innen', 'schief'] : ['ferse', 'kipp', 'tief']).sort((a, b) => zahl[b] - zahl[a])[0], hit = reps.map((r, i) => r.f.includes(art) ? i + 1 : 0).filter(Boolean);
+    if (!hit.length) return { art:'ok', h:'Genau so weiter', d:'Alle Squats waren sauber.', i:vorn ? 0 : reps.reduce((b, r, i) => r.k < reps[b].k ? i : b, 0) };
     const spaet = n >= 4 && hit.length < n && hit[0] > n / 2;   // Fehler erst in der zweiten Hälfte
     const wo = hit.length === n ? 'Bei allen Squats' : hit.length === 1 ? `Bei Squat ${hit[0]}` : `Bei Squat ${hit.slice(0, -1).join(', ')} und ${hit[hit.length - 1]}`;
     const T = { kipp:['Brust oben lassen', 'Brust oben lassen, auch wenn du müde wirst', 'kippst du nach vorne.'],
       tief:['Geh etwas tiefer', 'Bleib tief, auch wenn du müde wirst', 'gehst du zu wenig tief.'],
-      ferse:['Fersen am Boden lassen', 'Fersen am Boden lassen, auch wenn du müde wirst', 'heben die Fersen ab.'] }[art];
-    const feld = { kipp:'l', tief:'k', ferse:'h' }[art];
+      ferse:['Fersen am Boden lassen', 'Fersen am Boden lassen, auch wenn du müde wirst', 'heben die Fersen ab.'],
+      innen:['Knie nach aussen drücken', 'Knie nach aussen drücken, auch wenn du müde wirst', 'kippen die Knie nach innen.'],
+      schief:['Schultern gerade halten', 'Schultern gerade halten, auch wenn du müde wirst', 'sind die Schultern schief.'] }[art];
+    const feld = { kipp:'l', tief:'k', ferse:'h', innen:'i', schief:'s' }[art];
     return { art, h:T[spaet ? 1 : 0], d:`${wo} ${T[2]}`, i:hit.map(x => x - 1).reduce((b, i) => reps[i][feld] > reps[b][feld] ? i : b, hit[0] - 1) };
   }
 
   /* ---------- Bildschirm ---------- */
-  let app = null, strom = null, sperre = null, perKamera = false, lauf = 0, url = '', raf = 0;
+  let app = null, ansicht = 'seite', strom = null, sperre = null, perKamera = false, lauf = 0, url = '', raf = 0;
   const FEHLER = {
     erlaubnis:['Kamera nicht erlaubt', 'Erlaube APC den Zugriff auf die Kamera: APC schliessen, neu öffnen und bei der Frage auf «Erlauben» tippen. Sonst in den Einstellungen des Geräts unter Safari → Kamera.'],
     kamera:['Kamera nicht bereit', 'Die Kamera lässt sich nicht öffnen. Schliess andere Apps mit Kamera oder wähle ein Video aus.'],
@@ -157,7 +191,8 @@
     lang:['Video zu lang', 'Höchstens 30 Sekunden. Kürze das Video in der Fotos-App und wähle es nochmals aus.'],
     person:['Niemand erkannt', 'Achte auf genug Licht und darauf, dass nur eine Person im Bild ist.'],
     koerper:['Nicht der ganze Körper im Bild', 'Stell die Kamera weiter weg. Kopf und Schuhe müssen immer zu sehen sein, auch ganz unten.'],
-    seite:['Bitte von der Seite filmen', 'Von vorne lassen sich Tiefe und Oberkörper nicht messen. Stell die Kamera genau seitlich auf.'],
+    seite:['Bitte von der Seite filmen', 'Der Schalter steht auf «Seitlich». Dreh dich zur Seite oder stell den Schalter auf «Von vorne».'],
+    vorne:['Bitte von vorne filmen', 'Der Schalter steht auf «Von vorne». Dreh dich zur Kamera oder stell den Schalter auf «Seitlich».'],
     stand:['Kein Stand erkannt', 'Beginne im Stehen und richte dich nach jedem Squat ganz auf.'],
     squat:['Kein Squat erkannt', 'Zeig im Video mindestens einen ganzen Squat: runter und wieder ganz hoch.'],
     sonst:['Das hat nicht geklappt', 'Versuche es nochmals oder nimm ein anderes Video.']
@@ -172,7 +207,8 @@
 .tk-up{position:relative;min-height:380px;border:2px dashed var(--ice);border-radius:18px;background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px}
 .tk-up h2{margin:0;font-size:1.9rem}.tk-up p{margin:0;max-width:30em}
 .tk-pick{position:relative;overflow:hidden}.tk-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.tk-pick:focus-within{outline:3px solid var(--ice);outline-offset:3px}
-.tk-wahl{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.tk-seg{display:inline-flex;align-self:center;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}.tk-seg button{min-height:46px;padding:0 20px;border:0;border-radius:9px;background:none;color:var(--text);font:700 1.05rem var(--f-body,Barlow,sans-serif);cursor:pointer}.tk-seg button[aria-pressed=true]{background:var(--ice);color:#061220}html[data-theme="light"] .tk-seg button[aria-pressed=true]{color:#fff}
+.tk-wahl{align-items:center;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .tk-cam{position:relative;background:#000;border-radius:16px;overflow:hidden;width:100%;height:max(300px,calc(100dvh - 350px));border:6px solid var(--line)}.tk-cam.gut{border-color:#3FE0A5}.tk-cam.zahl{border-color:#F4C64E}.tk-cam.rec{border-color:#FF4458}
 .tk-cam video{width:100%;height:100%;object-fit:contain;display:block}.tk-cam.spiegel video{transform:scaleX(-1)}.tk-cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .tk-zahl{position:absolute;left:14px;bottom:14px;background:rgba(9,17,31,.9);color:#fff;border-radius:12px;padding:8px 16px;font:800 1.9rem/1.15 var(--f-display)}.tk-zahl:empty{display:none}.tk-zahl.ok{color:#3FE0A5}.tk-zahl.no{color:#F4C64E}
@@ -192,15 +228,18 @@
 html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad{color:#8A5A00}
 .tk-tile{width:100%;display:flex;align-items:center;gap:16px;text-align:left;padding:14px 18px;border-radius:16px;border:1.5px solid var(--ice);background:var(--panel);color:var(--text);cursor:pointer;font:inherit;min-height:84px}
 .tk-tile svg{flex:none;width:56px;height:56px}.tk-tile b{display:block;font-family:var(--f-display);font-weight:800;font-size:1.4rem;text-transform:uppercase;letter-spacing:.03em}.tk-tile small{color:var(--muted);font-size:.95rem}
+@media (min-width:821px){.tk-hin{left:14px;transform:none}}
 @media (max-width:820px){.tk-cam{height:max(300px,calc(100dvh - 410px))}.tk-hin{font-size:1rem}.tk{grid-template-columns:minmax(0,1fr)}.tk-up{min-height:260px}.tk-vid video{max-height:52vh}}`; document.head.appendChild(s); };
   const ICON = '<svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="33" cy="10" r="5.5" fill="var(--ice)"/><path d="M50 21H31L19 34L34 37L29 51H38" fill="none" stroke="var(--ice)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function kachel(){ style(); const L = load(), x = L[L.length - 1];
     return `<div class="cu-head"><h2>Technik-Check</h2></div><button class="tk-tile" id="btn-technik">${ICON}<span><b>Squat prüfen</b><small>${x ? `Letzter Check: ${x.ok} von ${x.n} sauber` : 'Direkt filmen und einen Tipp bekommen'}</small></span></button>`; }
-  function bind(o){ if (o) app = o; const b = el('btn-technik'); if (b) b.onclick = open; }
+  function bind(o){ if (o) app = o; const b = el('btn-technik'); if (b) b.onclick = () => { ansicht = 'seite'; open(); }; }
   function leave(){ lauf++; cancelAnimationFrame(raf); kameraAus(); if (url){ URL.revokeObjectURL(url); url = ''; } Pose.reset(); const s = el('screen-technik'); if (s) s.innerHTML = ''; }
   const kopf = t => `<div class="tk-head"><h1>${t}</h1><button class="btn btn-ghost btn-small" id="tk-back"><span class="arrow back" aria-hidden="true"></span> Trainings</button></div>`;
   const zurueck = () => { el('tk-back').onclick = () => app.zurueck(); };
+  const schalter = () => `<div class="tk-seg" role="group" aria-label="Ansicht"><button data-ans="seite" aria-pressed="${ansicht === 'seite'}">Seitlich</button><button data-ans="vorne" aria-pressed="${ansicht === 'vorne'}">Von vorne</button></div>`;
+  const bindSchalter = danach => document.querySelectorAll('.tk-seg button').forEach(b => { b.onclick = () => { if (ansicht === b.dataset.ans) return; ansicht = b.dataset.ans; document.querySelectorAll('.tk-seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.ans === ansicht)); danach(); }; });
   const wahl = `<div class="tk-wahl"><button class="btn btn-primary" id="tk-film">Jetzt filmen</button><span class="btn btn-ghost tk-pick">Video auswählen<input type="file" accept="video/*" id="tk-file" aria-label="Video auswählen"></span></div>`;
   const bindWahl = () => { el('tk-file').onchange = e => { const f = e.target.files && e.target.files[0]; if (f){ perKamera = false; pruefen(f); } }; el('tk-film').onclick = kamera; };
 
@@ -208,21 +247,21 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
     style(); app.still();
     leave(); const L = load().slice(-5).reverse();
     el('screen-technik').innerHTML = `<div class="inner">${kopf('Squat-Technik prüfen')}
-      <div class="tk"><div class="tk-up">${ICON.replace('<svg', '<svg width="84" height="84"')}<h2>Squat filmen</h2><p class="muted">Gerät aufstellen, auf «Jetzt filmen» tippen und seitlich hinstellen. Die Aufnahme startet und stoppt von selbst.</p>${wahl}</div>
+      <div class="tk"><div class="tk-up">${ICON.replace('<svg', '<svg width="84" height="84"')}<h2>Squat filmen</h2>${schalter()}<p class="muted">${ansicht === 'vorne' ? 'Zeigt, ob die Knie nach innen kippen.' : 'Zeigt Tiefe, Oberkörper und Fersen.'}</p>${wahl}</div>
       <div class="tk-col">
         <div class="tk-box"><h2>So wird das Video gut</h2>
-          <p><b>Von der Seite.</b> <span class="muted">Gerät gerade und fest aufstellen, etwa 3 Meter entfernt.</span></p>
+          <p><b>${ansicht === 'vorne' ? 'Gesicht zur Kamera.' : 'Von der Seite.'}</b> <span class="muted">Gerät gerade und fest aufstellen, etwa 3 Meter entfernt.</span></p>
           <p><b>Ganzer Körper im Bild.</b> <span class="muted">Von den Schuhen bis zum Kopf, auch ganz unten.</span></p>
           <p><b>Nur eine Person.</b> <span class="muted">Im Stehen beginnen und nach jedem Squat ganz aufrichten.</span></p></div>
-        ${L.length ? `<div class="tk-box"><h2>Letzte Checks</h2>${L.map(x => `<div class="tk-row"><span data-noi18n>${day(x.at)}</span><b class="${x.ok === x.n ? 'tk-good' : 'tk-bad'}">${x.ok} von ${x.n} sauber</b></div>`).join('')}</div>` : ''}
+        ${L.length ? `<div class="tk-box"><h2>Letzte Checks</h2>${L.map(x => `<div class="tk-row"><span><span data-noi18n>${day(x.at)}</span> · <span>${x.a === 'v' ? 'Von vorne' : 'Seitlich'}</span></span><b class="${x.ok === x.n ? 'tk-good' : 'tk-bad'}">${x.ok} von ${x.n} sauber</b></div>`).join('')}</div>` : ''}
         <p class="tk-small">Das Video bleibt auf diesem Gerät und wird nicht gespeichert. Gespeichert werden nur die Messwerte, ebenfalls nur auf diesem Gerät.</p>
       </div></div></div>`;
-    zurueck(); bindWahl(); app.show('technik');
+    zurueck(); bindWahl(); bindSchalter(open); app.show('technik');
   }
   function fehler(art){
     const f = FEHLER[art] || FEHLER.sonst; leave();
-    el('screen-technik').innerHTML = `<div class="inner">${kopf('Squat-Technik prüfen')}<div class="tk-up" role="alert"><h2>${f[0]}</h2><p class="muted">${f[1]}</p>${wahl}</div></div>`;
-    zurueck(); bindWahl();
+    el('screen-technik').innerHTML = `<div class="inner">${kopf('Squat-Technik prüfen')}<div class="tk-up" role="alert"><h2>${f[0]}</h2><p class="muted">${f[1]}</p>${schalter()}${wahl}</div></div>`;
+    zurueck(); bindWahl(); bindSchalter(() => {});
   }
   /* ---------- Direkt filmen (APC 4.1) ----------
      Livebild ohne Ton mit Linien, Winkeln und Zähler, laufende Prüfung des Standorts, 10 Sekunden Countdown, 20 Sekunden Aufnahme, danach sofort Auswertung. */
@@ -233,7 +272,8 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
     const im = i => p[i][2] > .5 && p[i][0] > w * .01 && p[i][0] < w * .99 && p[i][1] > h * .01 && p[i][1] < h * .985;
     if (!im(0) || !(im(27) || im(28)) || !(im(31) || im(32))) return ['Geh weiter weg: Kopf und Schuhe müssen zu sehen sein', false];
     const r = Math.hypot((p[11][0] + p[12][0] - p[23][0] - p[24][0]) / 2, (p[11][1] + p[12][1] - p[23][1] - p[24][1]) / 2) || 1;
-    if (Math.hypot(p[11][0] - p[12][0], p[11][1] - p[12][1]) / r > .5) return ['Dreh dich zur Seite', false];
+    const breit = Math.hypot(p[11][0] - p[12][0], p[11][1] - p[12][1]) / r > .5;
+    if (ansicht === 'vorne' ? !breit : breit) return [ansicht === 'vorne' ? 'Dreh dich zur Kamera' : 'Dreh dich zur Seite', false];
     return ['Gut so, ganzer Körper im Bild', true];
   }
   /* Live: Punkte eines Bildes in Winkel umrechnen und Squats mitzählen (grob; die genaue Auswertung folgt aus der Aufnahme) */
@@ -251,13 +291,26 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
       return { m, r };
     } };
   }
+  function liveVorn(){
+    let alt = null, H = 0, B = 0, unten = false, tief = null, n = 0;
+    return { neu(){ unten = false; tief = null; n = 0; }, bild(p, w, spiegel){
+      let q = VORN.map(i => [spiegel ? w - p[i][0] : p[i][0], p[i][1]]);
+      if (alt) q = q.map((a, i) => { const d = Math.hypot(a[0] - alt[i][0], a[1] - alt[i][1]) > w * .15 ? 1 : .65; return [0, 1].map(c => alt[i][c] + (a[c] - alt[i][c]) * d); }); alt = q;
+      const h = (q[6][1] + q[7][1] - q[2][1] - q[3][1]) / 2; H = Math.max(h, H * .998); if (h > H * .95 || !B) B = Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]);
+      const m = Object.assign({ t:0, q }, vornMass(q, B, H)); let r = null;
+      if (m.hoch < .75){ unten = true; if (!tief || m.hoch < tief.hoch) tief = m; }
+      else if (unten && m.hoch > .88){ n++; r = { n, f:Math.max(tief.li, tief.re) > ZIEL.innen ? 'innen' : tief.schief > ZIEL.schief ? 'schief' : '' }; unten = false; tief = null; }
+      return { m, r };
+    } };
+  }
+  const malen = (c, v, K, t) => (ansicht === 'vorne' ? linienVorn : linien)(c, v, K, t);
   async function kamera(){
     leave(); const ich = ++lauf, stop = () => ich !== lauf;
     let vorne = true; try { vorne = localStorage.getItem(SEITE) !== 'hinten'; } catch(e){}
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return fehler('kamera');
     el('screen-technik').innerHTML = `<div class="inner">${kopf('Squat filmen')}<div class="tk-cam${vorne ? ' spiegel' : ''}" id="tk-cam"><video id="tk-live" muted playsinline autoplay></video><canvas id="tk-lc"></canvas><div class="tk-zahl" id="tk-n" role="status"></div><div class="tk-gross" id="tk-gross" data-noi18n></div><div class="tk-hin" id="tk-hin" role="status">Kamera wird geöffnet</div></div>
-      <div class="tk-wahl"><button class="btn btn-primary" id="tk-los" disabled>Start</button><button class="btn btn-ghost" id="tk-dreh">Kamera wechseln</button></div>
-      <p class="tk-small" style="text-align:center">Nach «Start» hast du 10 Sekunden, um dich seitlich hinzustellen. Danach filmt die App 20 Sekunden.</p></div>`;
+      <div class="tk-wahl">${schalter()}<button class="btn btn-primary" id="tk-los" disabled>Start</button><button class="btn btn-ghost" id="tk-dreh">Kamera wechseln</button></div>
+      <p class="tk-small" style="text-align:center">Nach «Start» hast du 10 Sekunden, um dich hinzustellen. Danach filmt die App 20 Sekunden.</p></div>`;
     zurueck(); const v = el('tk-live'), box = el('tk-cam'), hin = el('tk-hin'), gross = el('tk-gross'), los = el('tk-los'), dreh = el('tk-dreh');
     dreh.onclick = () => { try { localStorage.setItem(SEITE, vorne ? 'hinten' : 'vorne'); } catch(e){} kamera(); };
     let s; try { s = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:vorne ? 'user' : 'environment', width:{ ideal:1280 }, height:{ ideal:720 }, frameRate:{ ideal:30 } } }); }
@@ -268,7 +321,8 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { if (stop()) w.release(); else sperre = w; }, () => {}); } catch(e){}
     los.disabled = false; hin.textContent = 'Stell dich ins Bild';
     const warten = ms => new Promise(r => setTimeout(r, ms));
-    let phase = 'bereit'; const live = liveMessung(), num = el('tk-n'), lc = el('tk-lc');
+    let phase = 'bereit'; let live = ansicht === 'vorne' ? liveVorn() : liveMessung(); const num = el('tk-n'), lc = el('tk-lc');
+    bindSchalter(() => { live = ansicht === 'vorne' ? liveVorn() : liveMessung(); num.textContent = ''; });
     (async () => {   // Livebild mit Linien; fehlt die Erkennung, geht Filmen trotzdem
       try { await Pose.init(); } catch(e){ return; }
       let gute = 0;
@@ -277,14 +331,14 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
         if (v.videoWidth && v.readyState >= 2){
           const p = Pose.bild(v), W = v.videoWidth, [t, gut] = standort(p, W, v.videoHeight); gute = gut ? 3 : Math.max(0, gute - 1);
           if (phase !== 'film'){ const h = gute && !gut ? hin.dataset.t : t; if (h && hin.dataset.t !== h) hin.textContent = hin.dataset.t = h; box.classList.toggle('gut', gute > 0); }
-          if (p && (gute || phase === 'film')){ const { m, r } = live.bild(p, W, vorne); linien(lc, v, [m, m], 0); if (r){ num.className = 'tk-zahl ' + (r.f ? 'no' : 'ok'); num.textContent = `Squat ${r.n}: ${{ kipp:'Brust höher', tief:'tiefer', '':'gut' }[r.f]}`; } }
+          if (p && (gute || phase === 'film')){ const { m, r } = live.bild(p, W, vorne); malen(lc, v, [m, m], 0); if (r){ num.className = 'tk-zahl ' + (r.f ? 'no' : 'ok'); num.textContent = `Squat ${r.n}: ${{ kipp:'Brust höher', tief:'tiefer', innen:'Knie nach aussen', schief:'Schultern gerade', '':'gut' }[r.f]}`; } }
           else lc.getContext('2d').clearRect(0, 0, lc.width, lc.height);
         }
         await warten(Math.max(12, (performance.now() - ab) * .4));   // Luft für Kamera und Aufnahme lassen
       }
     })();
     los.onclick = async () => {
-      if (phase !== 'bereit') return; phase = 'zahl'; dreh.hidden = true; los.disabled = true; box.classList.add('zahl');
+      if (phase !== 'bereit') return; phase = 'zahl'; dreh.hidden = true; box.parentNode.querySelector('.tk-seg').hidden = true; los.disabled = true; box.classList.add('zahl');
       box.scrollIntoView({ block:'center' });
       for (let i = COUNTDOWN; i > 0; i--){ gross.textContent = i; await warten(1000); if (stop()) return; }
       phase = 'film'; live.neu(); num.textContent = ''; box.classList.remove('zahl', 'gut'); box.classList.add('rec'); hin.textContent = 'Los! Mach jetzt deine Squats'; los.textContent = 'Fertig'; los.disabled = false;
@@ -330,7 +384,7 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
         await new Promise(r => setTimeout(r, 0)); if (stop()) return;
         if (i === Math.floor(n * .3) && F.every(f => !f.p)) throw new Error('person');
       }
-      const A = auswerten(F); if (A.fehler) throw new Error(A.fehler);
+      const A = ansicht === 'vorne' ? auswertenVorn(F) : auswerten(F); if (A.fehler) throw new Error(A.fehler);
       ergebnis(v, A);
     } catch(e){ if (stop()) return; const m = e && e.message; if (!FEHLER[m]) { try { console.error('Technik-Check', e); } catch(_){} } fehler(e instanceof TypeError && /fetch|load/i.test(m) ? 'laden' : m); }
   }
@@ -353,9 +407,27 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
     schild(tr(`Knie ${knie}°`), kn[0], kn[1], '#fff', vorn);
     schild(tr(`Neigung ${neig}°`), Math.min(hi[0], sh[0]) * (vorn ? 1 : 0) + Math.max(hi[0], sh[0]) * (vorn ? 0 : 1), (hi[1] + sh[1]) / 2, neig > ZIEL.neigung ? '#F4C64E' : '#3FE0A5', !vorn);
   }
+  /* Von vorne: pro Bein Hüfte – Knie – Fuss, in der Hocke grün oder gelb; gestrichelt das Lot über dem Fuss */
+  function linienVorn(c, v, K, t){
+    let a = 0, b = K.length - 1; while (b - a > 1){ const m = (a + b) >> 1; if (K[m].t <= t) a = m; else b = m; }
+    const u = Math.max(0, Math.min(1, (t - K[a].t) / ((K[b].t - K[a].t) || 1))), mix = (x, y) => x + (y - x) * u, wert = k => mix(K[a][k], K[b][k]);
+    if (c.width !== v.videoWidth){ c.width = v.videoWidth; c.height = v.videoHeight; }
+    const g = c.getContext('2d'), W = c.width, H = c.height, s = Math.max(W, H) / 900, q = K[a].q.map((p, i) => [mix(p[0], K[b].q[i][0]), mix(p[1], K[b].q[i][1])]), hocke = wert('hoch') < .8;
+    g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = 'round';
+    const zug = (P, f, w) => { g.strokeStyle = f; g.lineWidth = w * s; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+    const doppelt = (P, f) => { zug(P, 'rgba(5,12,24,.55)', 11); zug(P, f, 6); };
+    [6, 7].forEach(i => { g.setLineDash([9 * s, 8 * s]); zug([q[i], [q[i][0], q[i - 2][1] - 40 * s]], '#fff', 3); }); g.setLineDash([]);
+    doppelt([q[0], q[1], q[3], q[2], q[0]], hocke && wert('schief') > ZIEL.schief ? '#F4C64E' : '#7FE3FF');
+    const tr = window.APC_t || (x => x), z = Math.max(s, W / (Math.min(c.clientWidth, c.clientHeight * W / H) || W) * 15 / 24);
+    [['li', 0], ['re', 1]].forEach(([k, i]) => {
+      const innen = wert(k) > ZIEL.innen, f = !hocke ? '#7FE3FF' : innen ? '#F4C64E' : '#3FE0A5'; doppelt([q[2 + i], q[4 + i], q[6 + i], q[8 + i]], f);
+      if (hocke && innen){ const txt = tr('Knie nach innen'), kn = q[4 + i], rechts = kn[0] > q[5 - i][0]; g.font = `700 ${22 * z}px Barlow, sans-serif`; const w = g.measureText(txt).width + 22 * z, h = 38 * z, x = Math.max(6, Math.min(W - w - 6, rechts ? kn[0] + 34 * s : kn[0] - w - 34 * s)), y = kn[1] - h / 2; g.fillStyle = 'rgba(9,17,31,.92)'; g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, 9 * s); else g.rect(x, y, w, h); g.fill(); g.fillStyle = f; g.textBaseline = 'middle'; g.fillText(txt, x + 11 * z, y + h / 2); }
+    });
+    q.forEach(p => { g.beginPath(); g.arc(p[0], p[1], 8 * s, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3 * s; g.strokeStyle = '#0B84A8'; g.stroke(); });
+  }
   function ergebnis(v, A){
-    const R = A.reps, n = R.length, ok = R.filter(r => !r.f.length).length, T = tipp(R), D = v.duration;
-    const L = load(); L.push({ at:new Date().toISOString(), u:'squat', n, ok, tipp:T.art, z:ZIEL, r:R.map(r => ({ k:r.k, l:r.l, h:r.h, f:r.f })) }); const da = save(L);
+    const vorn = ansicht === 'vorne', R = A.reps, n = R.length, ok = R.filter(r => !r.f.length).length, T = tipp(R, vorn), D = v.duration;
+    const L = load(); L.push({ at:new Date().toISOString(), u:'squat', a:vorn ? 'v' : 's', n, ok, tipp:T.art, z:ZIEL, r:R.map(r => vorn ? { li:r.li, re:r.re, s:r.s, f:r.f } : { k:r.k, l:r.l, h:r.h, f:r.f }) }); const da = save(L);
     const inner = el('screen-technik').firstElementChild, vid = el('tk-vid');
     inner.innerHTML = `${kopf(`${ok} von ${n} ${n === 1 ? 'Squat war' : 'Squats waren'} sauber`)}<div class="tk"><div class="tk-col" id="tk-l"><div class="tk-ctl"><button class="btn btn-primary btn-small" id="tk-play">Abspielen</button><input type="range" id="tk-r" min="0" max="${D}" step="0.01" aria-label="Stelle im Video"></div></div>
       <div class="tk-col"><div class="tk-tip${T.art === 'ok' ? ' ok' : ''}"><b>Dein Tipp für den nächsten Satz</b><h2>${T.h}</h2><p>${T.d}</p></div>
@@ -364,18 +436,18 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
       <p class="tk-small">Richtwerte zum Testen, noch nicht von einem Athletiktrainer bestätigt. Die Winkel sind aus dem Video geschätzt und ersetzen keinen Trainer.</p>${da ? '' : '<p class="tk-small">Die Messwerte konnten nicht gespeichert werden.</p>'}</div></div>`;
     el('tk-l').prepend(vid); zurueck(); el('tk-neu').onclick = perKamera ? kamera : open;
     const c = el('tk-c'), r = el('tk-r'), pl = el('tk-play'); let geplant = null;
-    const mal = () => linien(c, v, A.kurve, v.currentTime);
+    const mal = () => malen(c, v, A.kurve, v.currentTime);
     const tick = () => { if (v.paused || v.ended) return; r.value = v.currentTime; mal(); raf = requestAnimationFrame(tick); };
     // beim Schieben immer nur einen Sprung gleichzeitig, danach den letzten Wunsch nachholen
     const zu = t => { t = Math.max(0, Math.min(D - .04, t)); if (v.seeking){ geplant = t; return; } if (Math.abs(v.currentTime - t) < .001) return mal(); v.currentTime = t; };
     v.onseeked = () => { mal(); if (geplant !== null){ const t = geplant; geplant = null; zu(t); } };
     v.onplay = () => { pl.textContent = 'Pause'; raf = requestAnimationFrame(tick); }; v.onpause = v.onended = () => { pl.textContent = 'Abspielen'; mal(); };
     const waehl = i => { v.pause(); document.querySelectorAll('#tk-l ~ * .tk-reps button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const x = R[i], z = (name, wert, gut) => `<div class="tk-row"><span>${name}</span><b class="${gut ? 'tk-good' : 'tk-bad'}">${wert}</b></div>`;
-      el('tk-d').innerHTML = `<div class="tk-col" style="gap:8px;margin-top:4px">${z('Kniewinkel ganz unten', x.k + '°', !x.f.includes('tief'))}${z('Neigung Oberkörper', x.l + '°', !x.f.includes('kipp'))}${z('Fersen', x.f.includes('ferse') ? 'Heben ab' : 'Am Boden', !x.f.includes('ferse'))}</div>`; r.value = x.t; zu(x.t); };
+      el('tk-d').innerHTML = `<div class="tk-col" style="gap:8px;margin-top:4px">${vorn ? z('Linkes Knie', x.li > ZIEL.innen ? 'Nach innen' : 'Über dem Fuss', x.li <= ZIEL.innen) + z('Rechtes Knie', x.re > ZIEL.innen ? 'Nach innen' : 'Über dem Fuss', x.re <= ZIEL.innen) + z('Schultern', x.f.includes('schief') ? 'Schief' : 'Gerade', !x.f.includes('schief')) : `${z('Kniewinkel ganz unten', x.k + '°', !x.f.includes('tief'))}${z('Neigung Oberkörper', x.l + '°', !x.f.includes('kipp'))}${z('Fersen', x.f.includes('ferse') ? 'Heben ab' : 'Am Boden', !x.f.includes('ferse'))}`}</div>`; r.value = x.t; zu(x.t); };
     document.querySelectorAll('.tk-reps button').forEach(b => { b.onclick = () => waehl(+b.dataset.r); });
     r.oninput = () => { v.pause(); zu(+r.value); };
     pl.onclick = () => { if (v.paused){ if (v.currentTime > D - .15) v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); };
     waehl(T.i); mal(); el('screen-technik').scrollTop = 0;
   }
-  window.APCTechnik = { kachel, bind, open, leave, _:{ auswerten, tipp, Pose, ZIEL } };
+  window.APCTechnik = { kachel, bind, open, leave, _:{ auswerten, auswertenVorn, tipp, Pose, ZIEL } };
 })();
