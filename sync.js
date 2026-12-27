@@ -21,7 +21,7 @@
   var SP = Storage.prototype, rawGet = SP.getItem, rawSet = SP.setItem, rawRem = SP.removeItem;
   var META = 'apc.sync.v1';
   // apc.cardimg deckt die Auswahl (apc.cardimg.v1) UND die eigenen Bilder (apc.cardimgs.v1) ab – bis APC 2.3 fehlten die Bilder (Tippfehler)
-  var SKIP = ['apc.sync.', 'apc.seenVersion', 'apc.cardimg', 'apc.clips.', 'apc.name', 'apc.theme', 'apc.xseen.', 'apc.defekt.', 'apc.lang.', 'apc.manualOffer', 'apc.technik.'];   // apc.technik: Messwerte Technik-Check, nur auf dem Gerät (APC 4.0)   // apc.lang: Sprache pro Gerät (APC 2.7)   // apc.defekt: Kopien beschädigter Blöcke (APC 2.32), nur auf dem Gerät   // apc.xseen: gesehene Bonus-Meldungen pro Gerät
+  var SKIP = ['apc.sync.', 'apc.seenVersion', 'apc.cardimg', 'apc.clips.', 'apc.name', 'apc.theme', 'apc.xseen.', 'apc.defekt.', 'apc.lang.', 'apc.manualOffer', 'apc.technik.kamera'];   // apc.technik.kamera: gewählte Kamera pro Gerät; die Messwerte (apc.technik.v1) werden seit 4.1 abgeglichen   // apc.lang: Sprache pro Gerät (APC 2.7)   // apc.defekt: Kopien beschädigter Blöcke (APC 2.32), nur auf dem Gerät   // apc.xseen: gesehene Bonus-Meldungen pro Gerät
   var syncable = function(k){ k = String(k); return k.indexOf('apc.') === 0 && !SKIP.some(function(p){ return k.indexOf(p) === 0; }); };
   var enabled = !!(CFG.url && CFG.key);
   // APC 3.9: Version der Datenschutzerklärung (datenschutz.js). Höher als die bestätigte → einmal neu bestätigen
@@ -52,6 +52,9 @@
   var appView = {};
   try { for (var i0 = 0; i0 < LS.length; i0++){ var k0 = LS.key(i0); if (k0 && syncable(k0)) appView[k0] = rawGet.call(LS, k0); } } catch(e){}
   saveMeta();
+
+  // Messwerte des Technik-Checks von vor dem Abgleich (4.0/4.1) einmal nachreichen
+  if (!meta.technik1){ meta.technik1 = 1; try { if (rawGet.call(LS, 'apc.technik.v1') !== null) meta.dirty['apc.technik.v1'] = { t:Date.now(), del:false }; } catch(e){} saveMeta(); }
 
   // ---- Änderungen der App mitschreiben ----
   var pushTimer = null;
@@ -760,7 +763,7 @@
       h += '<h2 id="gt-h">Datenschutz</h2><p>' + (meta.dsv > 0 ? 'Die Datenschutzerklärung wurde angepasst. Bitte lies sie und bestätige einmal neu.' : 'Die APC hat jetzt eine Datenschutzerklärung. Bitte lies sie und bestätige einmal.') + '</p>' +
         '<button class="gt-b2" type="button" data-ds="open">Datenschutzerklärung lesen</button>' +
         '<label class="gt-chk"><input type="checkbox" id="gt-ds"><span>Ich habe die <button type="button" class="gt-lnk" data-ds="open">Datenschutzerklärung</button> gelesen und bin einverstanden.</span></label>' +
-        '<label class="gt-chk"><input type="checkbox" id="gt-gh"><span>Freiwillig: Ich willige ausdrücklich ein, dass Gesundheitsdaten meines Kindes gespeichert werden (Schmerzen, Befinden, Belastung, Schlaf-Vermerke). <button type="button" class="gt-lnk" data-ds="gh">Welche Daten?</button></span></label>' +
+        '<label class="gt-chk"><input type="checkbox" id="gt-gh"' + (meta.dsv > 0 && meta.gh === true ? ' checked' : '') + '><span>Freiwillig: Ich willige ausdrücklich ein, dass Gesundheitsdaten meines Kindes gespeichert werden (Schmerzen, Befinden, Belastung, Schlaf-Vermerke). <button type="button" class="gt-lnk" data-ds="gh">Welche Daten?</button></span></label>' +   // bestehende Einwilligung bleibt beim erneuten Bestätigen erhalten
         '<p class="gt-muted">Ohne dieses zweite Häkchen sind «Etwas tut weh», Befinden, Schlaf-Vermerke und Belastungsampel ausgeschaltet. Ändern geht jederzeit im Eltern-Bereich.</p>' +
         '<button class="gt-b1" id="gt-dsok">Bestätigen</button><button class="gt-b2" id="gt-out">Abmelden</button>';
     } else if (st === 'choice'){

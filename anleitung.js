@@ -68,7 +68,7 @@ window.APC_MANUAL = {
     "- **XP und Level:** Jede Mission gibt XP; Zusatztrainings als «Extra-Schicht» +50 XP (höchstens 3 pro Woche).",
     "- **Serie:** Wochen in Folge mit erreichtem Wochenziel; Joker können sie retten.",
     "- **Abzeichen, Profikarten, Avatar und Spielerkarte:** werden mit dem Fortschritt freigeschaltet.",
-    "- **Analytics:** Feedback (Belastung, Spass, Schmerzen) und Leistungstests als Kurven."
+    "- **Analytics:** Feedback (Belastung, Spass, Schmerzen), Leistungstests als Kurven, Trainingsstunden und Technik (Verlauf der Technik-Checks, jeder Check lässt sich antippen)."
    ]
   },
   {

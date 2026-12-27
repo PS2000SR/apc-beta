@@ -30,8 +30,8 @@ Testversion der APC. Änderungen werden hier zuerst getestet und erst danach in 
 
 - `technik.js`: eigenständiger Bereich unter Trainings (Squat mit Livebild filmen oder Video auswählen, messen, ein Tipp). Zielwerte oben in der Datei (`ZIEL`), vorläufig, noch nicht fachlich bestätigt.
 - `pose/`: Körpererkennung, läuft nur auf dem Gerät. `person.bin` und `punkte.bin` sind die Modelle «pose_detection» und «pose_landmark_full» aus Google MediaPipe v0.8.10 (Apache-Lizenz 2.0), umgewandelt mit `pose/umwandeln.py`; Rechenkern `pose.wasm` aus `pose/pose.c`.
-- Messwerte: `apc.technik.v1`, nur auf dem Gerät (in `sync.js` vom Cloud-Abgleich ausgenommen). Videos werden nie gespeichert oder übertragen.
-- Zurück: Branch `sicherung-apc-beta-4.1` (4.1 ohne Schalter, nur seitlich), `sicherung-apc-beta-4.0` (ohne Kamera) `sicherung-apc-beta-4.1-nur-squat` (vor dem Liegestütz) oder `sicherung-apc-beta-3.9` (ohne Technik-Check). Beim Zurücknehmen Cache-Nummer in `sw.js` und die Versionsnummer weiter erhöhen.
+- Messwerte: `apc.technik.v1`, mit Cloud-Abgleich (nur `apc.technik.kamera` bleibt auf dem Gerät), Verlauf unter Fortschritt → Analytics → Technik; Datenschutzerklärung Version 2. Videos werden nie gespeichert oder übertragen.
+- Zurück: Branch `sicherung-apc-beta-4.1` (4.1 ohne Schalter, nur seitlich), `sicherung-apc-beta-4.0` (ohne Kamera) `sicherung-apc-beta-4.1-ohne-verlauf` (vor Analytics und Abgleich), `sicherung-apc-beta-4.1-nur-squat` (vor dem Liegestütz) oder `sicherung-apc-beta-3.9` (ohne Technik-Check). Beim Zurücknehmen Cache-Nummer in `sw.js` und die Versionsnummer weiter erhöhen.
 
 ## Rechte
 

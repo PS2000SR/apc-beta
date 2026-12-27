@@ -1,7 +1,7 @@
 /* APC 4.1 Beta – Technik-Check (Variante A «Ein Tipp»): Squat oder Liegestütz direkt filmen oder Video auswählen, Körperpunkte erkennen, Haltung messen, ein Tipp.
    Eigenständige Datei: Der Rest der App ruft nur APCTechnik.kachel(), .bind(), .open() und .leave() auf.
    - Das Video wird nur auf dem Gerät ausgewertet: nie hochgeladen, nie gespeichert.
-   - Gespeichert werden nur Messwerte (apc.technik.v1, nur auf dem Gerät, in sync.js vom Cloud-Abgleich ausgenommen).
+   - Gespeichert werden nur Messwerte (apc.technik.v1, mit Cloud-Abgleich); der Verlauf steht unter Fortschritt → Analytics → Technik.
    - Erkennung: pose/ (Modelle von Google MediaPipe, Apache-Lizenz 2.0; Rechenkern pose.wasm, Quelle pose/pose.c). Keine fremden Server. */
 (function(){
   'use strict';
@@ -277,6 +277,8 @@
 .tk-reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:7px}
 .tk-reps button{min-height:46px;border:3px solid transparent;border-radius:10px;font:700 1.05rem var(--f-body,Barlow,sans-serif);background:#3FE0A5;color:#061220;cursor:pointer}.tk-reps button.no{background:#F4C64E}.tk-reps button[aria-pressed=true]{border-color:var(--text)}
 .tk-row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:8px}.tk-row:first-of-type{border-top:0;padding-top:0}
+.tk-check{width:100%;min-height:48px;align-items:center;background:none;border:0;border-top:1px solid var(--line);padding:6px 2px;color:var(--text);font:inherit;text-align:left;cursor:pointer}.tk-check:first-of-type{border-top:0}.tk-check b{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tk-panel{width:min(560px,100%)}.tk-an .td-val{font-size:1.9rem}.tk-an-t{width:100%;max-width:880px}
 .tk-small{font-size:.9rem;color:var(--muted);margin:0}.tk-good{color:var(--ok)}.tk-bad{color:var(--gold)}
 html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad{color:#8A5A00}
 .tk-seg#tk-ueb{align-self:flex-start}.tk-seg#tk-ueb button{padding:0 26px;font-size:1.15rem}
@@ -303,6 +305,57 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
   const wahl = `<div class="tk-wahl"><button class="btn btn-primary" id="tk-film">Jetzt filmen</button><span class="btn btn-ghost tk-pick">Video auswählen<input type="file" accept="video/*" id="tk-file" aria-label="Video auswählen"></span></div>`;
   const bindWahl = () => { el('tk-file').onchange = e => { const f = e.target.files && e.target.files[0]; if (f){ perKamera = false; pruefen(f); } }; el('tk-film').onclick = kamera; };
 
+  /* ---------- Verlauf (Technik-Check und Analytics → Technik) ---------- */
+  const artVon = x => x.u === 'liege' ? 'liege' : x.a === 'v' ? 'vorne' : 'seite';
+  const NAME = { seite:'Squat seitlich', vorne:'Squat von vorne', liege:'Liegestütz' };
+  const gueltig = x => x && typeof x.at === 'string' && x.n > 0 && Array.isArray(x.r);
+  const checkZeile = (x, ansichtZeigen) => `<button class="tk-row tk-check" data-check="${x.at.replace(/[^0-9TZ:.-]/g, '')}"><span><span data-noi18n>${day(x.at)}</span>${ansichtZeigen && x.u !== 'liege' ? ` · <span>${x.a === 'v' ? 'Von vorne' : 'Seitlich'}</span>` : ''}</span><b class="${x.ok === x.n ? 'tk-good' : 'tk-bad'}"><span>${+x.ok} von ${+x.n} sauber</span> <span class="arrow" aria-hidden="true"></span></b></button>`;
+  const bindZeilen = wo => wo.querySelectorAll('[data-check]').forEach(b => { b.onclick = () => zeigeCheck(b.dataset.check, wo, b); });
+  /* Messwerte einer Wiederholung als Zeilen */
+  function werte(x, art){
+    const z = (name, wert, gut) => `<div class="tk-row"><span>${name}</span><b class="${gut ? 'tk-good' : 'tk-bad'}">${wert}</b></div>`, f = k => x.f.includes(k);
+    return `<div class="tk-col" style="gap:8px;margin-top:4px">${art === 'liege' ? z('Ellbogen ganz unten', +x.k + '°', !f('flach')) + z('Körperlinie', f('haengt') ? 'Hüfte hängt' : f('hoch') ? 'Hüfte zu hoch' : 'Gerade', !f('haengt') && !f('hoch'))
+      : art === 'vorne' ? z('Linkes Knie', x.li > ZIEL.innen ? 'Nach innen' : 'Über dem Fuss', x.li <= ZIEL.innen) + z('Rechtes Knie', x.re > ZIEL.innen ? 'Nach innen' : 'Über dem Fuss', x.re <= ZIEL.innen) + z('Schultern', f('schief') ? 'Schief' : 'Gerade', !f('schief'))
+      : z('Kniewinkel ganz unten', +x.k + '°', !f('tief')) + z('Neigung Oberkörper', +x.l + '°', !f('kipp')) + z('Fersen', f('ferse') ? 'Heben ab' : 'Am Boden', !f('ferse'))}</div>`;
+  }
+  const knoepfe = (R, art) => R.map((r, i) => `<button class="${r.f.length ? 'no' : ''}" data-r="${i}" aria-label="${art === 'liege' ? 'Liegestütz' : 'Squat'} ${i + 1} ansehen">${i + 1}</button>`).join('');
+  /* Ein gespeicherter Check: Ergebnis, Tipp und jede Wiederholung (ohne Video, das wird nie gespeichert) */
+  function zeigeCheck(at, wo, knopf){
+    const x = load().find(e => gueltig(e) && e.at === at); if (!x) return;
+    const art = artVon(x), R = x.r.map(r => Object.assign({}, r, { f:Array.isArray(r.f) ? r.f : [], i:Math.max(+r.li || 0, +r.re || 0), o:-(+r.w || 0) })), T = tipp(R, art);
+    const ov = document.createElement('div'); ov.className = 'overlay td-ov';
+    ov.innerHTML = `<div class="panel td-panel tk-panel" role="dialog" aria-modal="true" aria-labelledby="tk-oh"><div class="td-phead"><div><p class="eyebrow"><span>${NAME[art]}</span> · <span data-noi18n>${day(x.at)}</span></p><h2 id="tk-oh">${+x.ok} von ${+x.n} sauber</h2></div><button class="td-x" data-zu aria-label="Schliessen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tk-tip${T.art === 'ok' ? ' ok' : ''}"><b>Tipp</b><h2>${T.h}</h2><p>${T.d}</p></div>
+      <div class="tk-reps">${knoepfe(R, art)}</div><div data-werte></div></div>`;
+    const zu = () => { ov.remove(); if (knopf && knopf.isConnected) knopf.focus(); }, B = [...ov.querySelectorAll('[data-r]')];
+    const waehl = i => { B.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); ov.querySelector('[data-werte]').innerHTML = werte(R[i], art); };
+    B.forEach(b => { b.onclick = () => waehl(+b.dataset.r); }); ov.querySelector('[data-zu]').onclick = zu;
+    ov.onclick = e => { if (e.target === ov) zu(); }; ov.onkeydown = e => { if (e.key === 'Escape') zu(); };
+    wo.appendChild(ov); waehl(Math.min(T.i, R.length - 1)); ov.querySelector('[data-zu]').focus();
+  }
+  /* Kurve: Anteil sauberer Wiederholungen pro Check, 0 bis 100 % */
+  function kurve(S){
+    const schmal = innerWidth < 560, W = schmal ? 340 : 640, H = schmal ? 200 : 230, l = 48, r = 22, o = 34, u = 38, x = i => S.length < 2 ? (l + W - r) / 2 : l + 24 + i * (W - l - r - 24) / (S.length - 1), y = v => o + (1 - v) * (H - o - u), P = S.map((e, i) => [x(i), y(e.ok / e.n)]), f = n => n.toFixed(1), jede = Math.ceil(S.length / (schmal ? 4 : 6));
+    const kurz = iso => new Date(iso).toLocaleDateString(window.APC_LOCALE || 'de-CH', { day:'2-digit', month:'2-digit' });
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Verlauf: Anteil sauberer Wiederholungen" data-noi18n>${[0, .5, 1].map(v => `<line x1="${l}" x2="${W - r}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)"/><text x="${l - 10}" y="${f(y(v) + 5)}" fill="var(--muted)" font-size="15" text-anchor="end">${v * 100}%</text>`).join('')}
+      ${P.length > 1 ? `<polyline points="${P.map(p => f(p[0]) + ',' + f(p[1])).join(' ')}" fill="none" stroke="var(--ice)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+      ${P.map((p, i) => { const z = i % jede === 0 && (i === S.length - 1 || S.length - 1 - i >= jede) || i === S.length - 1; return `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="7" fill="${S[i].ok === S[i].n ? 'var(--ok)' : 'var(--panel)'}" stroke="${S[i].ok === S[i].n ? 'var(--ok)' : 'var(--ice)'}" stroke-width="3"/>${z ? `<text x="${f(p[0])}" y="${f(p[1] - 14)}" fill="var(--text)" font-size="16" font-weight="700" text-anchor="middle">${+S[i].ok}/${+S[i].n}</text><text x="${f(p[0])}" y="${H - 10}" fill="var(--muted)" font-size="14" text-anchor="middle">${kurz(S[i].at)}</text>` : ''}`; }).join('')}</svg>`;
+  }
+  /* Inhalt für Analytics → Technik */
+  let alleZeigen = {};
+  function verlauf(){
+    style(); const L = load().filter(gueltig).sort((a, b) => a.at < b.at ? -1 : 1);
+    if (!L.length) return `<section class="an-box"><p class="eyebrow">Technik-Check</p><h3>Noch kein Technik-Check</h3><p class="muted">Nach dem ersten Check erscheinen hier die Ergebnisse, ab dem zweiten auch die Kurven.</p><button class="btn btn-primary btn-small" id="tk-hin1">Technik-Check öffnen <span class="arrow" aria-hidden="true"></span></button></section>`;
+    return ['seite', 'vorne', 'liege'].map(art => {
+      const S = L.filter(x => artVon(x) === art); if (!S.length) return '';
+      const a = S[S.length - 1], b = S[S.length - 2], d = b ? Math.round((a.ok / a.n - b.ok / b.n) * 100) : 0, Z = S.slice().reverse(), alle = alleZeigen[art] || Z.length <= 5;
+      return `<section class="an-box tk-an"><div class="td-top"><h3>${NAME[art]}</h3><span class="muted">${S.length} ${S.length === 1 ? 'Check' : 'Checks'}</span></div>
+        <div class="td-val"><span>${+a.ok} von ${+a.n} sauber</span>${b ? `<em class="${d > 0 ? 'up' : 'down'}"><span data-noi18n>${d > 0 ? '▲' : d < 0 ? '▼' : '='}</span> <span>${d > 0 ? 'besser als beim letzten Check' : d < 0 ? 'schwächer als beim letzten Check' : 'gleich wie beim letzten Check'}</span></em>` : ''}</div>
+        ${S.length > 1 ? kurve(S.slice(-20)) : '<p class="muted">Ab dem zweiten Check entsteht eine Kurve.</p>'}
+        <div>${(alle ? Z : Z.slice(0, 5)).map(x => checkZeile(x)).join('')}</div>${alle ? '' : `<button class="btn btn-ghost btn-small" data-alle="${art}">Alle Checks anzeigen</button>`}</section>`; }).join('') + '<p class="tk-small tk-an-t">Tippe einen Check an, um jede Wiederholung zu sehen. Videos werden nie gespeichert.</p>';
+  }
+  function bindVerlauf(wo, neu, start){ bindZeilen(wo); wo.querySelectorAll('[data-alle]').forEach(b => { b.onclick = () => { alleZeigen[b.dataset.alle] = 1; neu(); }; }); const h = el('tk-hin1'); if (h) h.onclick = start; }
+
   function open(){
     style(); app.still();
     leave(); ansicht = 'seite'; const L = load().filter(x => (x.u || 'squat') === uebung).slice(-5).reverse(), li = liegt();
@@ -313,10 +366,10 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
           <p><b>${li ? 'Genau von der Seite.' : 'Seitlich oder von vorne.'}</b> <span class="muted">${li ? 'Gerät quer, gerade und tief aufstellen, etwa 3 Meter entfernt.' : 'Gerät gerade und fest aufstellen, etwa 3 Meter entfernt.'}</span></p>
           <p><b>Ganzer Körper im Bild.</b> <span class="muted">${li ? 'Kopf, Hände und Füsse müssen immer zu sehen sein.' : 'Von den Schuhen bis zum Kopf, auch ganz unten.'}</span></p>
           <p><b>Nur eine Person.</b> <span class="muted">${li ? 'Mit gestreckten Armen beginnen und jedes Mal ganz hochdrücken.' : 'Im Stehen beginnen und nach jedem Squat ganz aufrichten.'}</span></p></div>
-        ${L.length ? `<div class="tk-box"><h2>Letzte Checks</h2>${L.map(x => `<div class="tk-row"><span><span data-noi18n>${day(x.at)}</span> · <span>${x.a === 'v' ? 'Von vorne' : 'Seitlich'}</span></span><b class="${x.ok === x.n ? 'tk-good' : 'tk-bad'}">${x.ok} von ${x.n} sauber</b></div>`).join('')}</div>` : ''}
-        <p class="tk-small">Das Video bleibt auf diesem Gerät und wird nicht gespeichert. Gespeichert werden nur die Messwerte, ebenfalls nur auf diesem Gerät.</p>
+        ${L.length ? `<div class="tk-box"><h2>Letzte Checks</h2>${L.map(x => checkZeile(x, true)).join('')}</div>` : ''}
+        <p class="tk-small">Das Video bleibt auf diesem Gerät und wird nicht gespeichert. Gespeichert werden nur die Messwerte. Du findest sie auch unter Fortschritt → Analytics → Technik.</p>
       </div></div></div>`;
-    zurueck(); bindWahl(); bindAuswahl(); app.show('technik');
+    zurueck(); bindWahl(); bindAuswahl(); bindZeilen(el('screen-technik')); app.show('technik');
   }
   function fehler(art){
     const f = (liegt() && FEHLER_LIEGE[art]) || FEHLER[art] || FEHLER.sonst; leave();
@@ -532,7 +585,7 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
     const inner = el('screen-technik').firstElementChild, vid = el('tk-vid');
     inner.innerHTML = `${kopf(`${ok} von ${n} ${li ? (n === 1 ? 'Liegestütz war' : 'Liegestützen waren') : n === 1 ? 'Squat war' : 'Squats waren'} sauber`)}<div class="tk"><div class="tk-col" id="tk-l"><div class="tk-ctl"><button class="btn btn-primary btn-small" id="tk-play">Abspielen</button><input type="range" id="tk-r" min="0" max="${D}" step="0.01" aria-label="Stelle im Video"></div></div>
       <div class="tk-col"><div class="tk-tip${T.art === 'ok' ? ' ok' : ''}"><b>Dein Tipp für den nächsten Satz</b><h2>${T.h}</h2><p>${T.d}</p></div>
-      <div class="tk-box"><b>${li ? 'Deine Liegestütze' : 'Deine Squats'}</b><div class="tk-reps">${R.map((r, i) => `<button class="${r.f.length ? 'no' : ''}" data-r="${i}" aria-label="${li ? 'Liegestütz' : 'Squat'} ${i + 1} ansehen">${i + 1}</button>`).join('')}</div><div id="tk-d"></div></div>
+      <div class="tk-box"><b>${li ? 'Deine Liegestütze' : 'Deine Squats'}</b><div class="tk-reps">${knoepfe(R, modus())}</div><div id="tk-d"></div></div>
       <button class="btn btn-primary" id="tk-neu">Nächsten Satz prüfen</button>
       <p class="tk-small">Richtwerte zum Testen, noch nicht von einem Athletiktrainer bestätigt. Die Winkel sind aus dem Video geschätzt und ersetzen keinen Trainer.</p>${da ? '' : '<p class="tk-small">Die Messwerte konnten nicht gespeichert werden.</p>'}</div></div>`;
     el('tk-l').prepend(vid); zurueck(); el('tk-neu').onclick = perKamera ? kamera : open;
@@ -543,12 +596,12 @@ html[data-theme="light"] .tk-good{color:#0A7A55}html[data-theme="light"] .tk-bad
     const zu = t => { t = Math.max(0, Math.min(D - .04, t)); if (v.seeking){ geplant = t; return; } if (Math.abs(v.currentTime - t) < .001) return mal(); v.currentTime = t; };
     v.onseeked = () => { mal(); if (geplant !== null){ const t = geplant; geplant = null; zu(t); } };
     v.onplay = () => { pl.textContent = 'Pause'; raf = requestAnimationFrame(tick); }; v.onpause = v.onended = () => { pl.textContent = 'Abspielen'; mal(); };
-    const waehl = i => { v.pause(); document.querySelectorAll('#tk-l ~ * .tk-reps button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const x = R[i], z = (name, wert, gut) => `<div class="tk-row"><span>${name}</span><b class="${gut ? 'tk-good' : 'tk-bad'}">${wert}</b></div>`;
-      el('tk-d').innerHTML = `<div class="tk-col" style="gap:8px;margin-top:4px">${li ? z('Ellbogen ganz unten', x.k + '°', !x.f.includes('flach')) + z('Körperlinie', x.f.includes('haengt') ? 'Hüfte hängt' : x.f.includes('hoch') ? 'Hüfte zu hoch' : 'Gerade', !x.f.includes('haengt') && !x.f.includes('hoch')) : vorn ? z('Linkes Knie', x.li > ZIEL.innen ? 'Nach innen' : 'Über dem Fuss', x.li <= ZIEL.innen) + z('Rechtes Knie', x.re > ZIEL.innen ? 'Nach innen' : 'Über dem Fuss', x.re <= ZIEL.innen) + z('Schultern', x.f.includes('schief') ? 'Schief' : 'Gerade', !x.f.includes('schief')) : `${z('Kniewinkel ganz unten', x.k + '°', !x.f.includes('tief'))}${z('Neigung Oberkörper', x.l + '°', !x.f.includes('kipp'))}${z('Fersen', x.f.includes('ferse') ? 'Heben ab' : 'Am Boden', !x.f.includes('ferse'))}`}</div>`; r.value = x.t; zu(x.t); };
+    const waehl = i => { v.pause(); document.querySelectorAll('#tk-l ~ * .tk-reps button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); const x = R[i];
+      el('tk-d').innerHTML = werte(x, modus()); r.value = x.t; zu(x.t); };
     document.querySelectorAll('.tk-reps button').forEach(b => { b.onclick = () => waehl(+b.dataset.r); });
     r.oninput = () => { v.pause(); zu(+r.value); };
     pl.onclick = () => { if (v.paused){ if (v.currentTime > D - .15) v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); };
     waehl(T.i); mal(); el('screen-technik').scrollTop = 0;
   }
-  window.APCTechnik = { kachel, bind, open, leave, _:{ auswerten, auswertenVorn, auswertenLiege, tipp, Pose, ZIEL } };
+  window.APCTechnik = { kachel, bind, open, leave, verlauf, bindVerlauf, _:{ auswerten, auswertenVorn, auswertenLiege, tipp, Pose, ZIEL } };
 })();

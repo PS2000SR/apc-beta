@@ -40,7 +40,7 @@
 "**XP und Level:** Jede Mission gibt XP; Zusatztrainings als «Extra-Schicht» +50 XP (höchstens 3 pro Woche).": "**XP and level:** every mission gives XP; extra training as “Extra shift” +50 XP (max. 3 per week).",
 "**Serie:** Wochen in Folge mit erreichtem Wochenziel; Joker können sie retten.": "**Streak:** weeks in a row with the weekly goal reached; jokers can save it.",
 "**Abzeichen, Profikarten, Avatar und Spielerkarte:** werden mit dem Fortschritt freigeschaltet.": "**Badges, pro cards, avatar and player card:** unlocked as you progress.",
-"**Analytics:** Feedback (Belastung, Spass, Schmerzen) und Leistungstests als Kurven.": "**Analytics:** feedback (load, fun, pain) and performance tests as curves.",
+"**Analytics:** Feedback (Belastung, Spass, Schmerzen), Leistungstests als Kurven, Trainingsstunden und Technik (Verlauf der Technik-Checks, jeder Check lässt sich antippen).": "**Analytics:** feedback (load, fun, pain), performance tests as curves, training hours and technique (history of the technique checks, each check can be tapped).",
 "Sonntags-Ritual mit Glücksrad": "Sunday ritual with prize wheel",
 "Jeden Sonntag erscheint die Karte «Neue Woche»: Rückblick, Glücksrad, Vorschau. Das Rad dreht man einmal pro Woche und nur am Sonntag.": "Every Sunday, the “New week” card appears: review, prize wheel, preview. The wheel is spun once a week and only on Sunday.",
 "**Wochenziel erreicht:** volles Rad, Gewinn sofort.": "**Weekly goal reached:** full wheel, prize right away.",
