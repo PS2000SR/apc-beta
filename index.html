@@ -1927,9 +1927,12 @@ html[lang="en"] .xp-coach::before{content:"“"}html[lang="en"] .xp-coach::after
    ===================================================================== */
 /* Versionsnummer (Regeln: kleine Anpassung 1.71, grössere Änderung 1.8, grundlegender Umbau 2.0).
    Gleicher Code in Beta und richtiger App; der Zusatz «Beta» kommt aus der Adresse. */
-const APP_VERSION = '4.1';
+const APP_VERSION = '4.11';
 /* «Was ist neu»: neueste Version zuoberst. Bei jeder Version ergänzen (neu = Neuerungen, fix = Fehlerbehebungen). */
 const CHANGELOG = [
+  { v:'4.11', date:'28.12.2026',
+    neu:['Neue Konten starten ohne Club-Trainingstage. Jede Familie legt sie selbst fest: Eltern-Bereich → Planung → Standardwoche. Bestehende Pläne bleiben unverändert.'],
+    fix:['«Vorschlag erstellen» trägt keine Club-Trainings mehr ein, wenn in der Standardwoche keine festgelegt sind.'] },
   { v:'4.1', date:'27.12.2026',
     neu:["Beim Filmen siehst du dich live: Linien, Winkel und die Zahl der Squats erscheinen direkt auf dem Kamerabild.","Technik-Check: Squats direkt mit der Kamera filmen. Nach «Start» läuft ein Countdown von 10 Sekunden, danach filmt die App 20 Sekunden und wertet sofort aus.","Vor der Aufnahme zeigt die App, ob der ganze Körper im Bild ist und ob du seitlich stehst.","Technik-Check: Schalter «Seitlich / Von vorne» direkt im Kamerabild. Standard ist seitlich. Bei einem ausgewählten Video erkennt die App die Ansicht selbst.","Von vorne zeigt die App, ob die Knie über den Füssen bleiben oder nach innen kippen und ob die Schultern gerade sind.","Technik-Check auch für Liegestütze, Auswahl zuoberst: Die App zählt mit, misst die Tiefe am Ellbogen und zeigt, ob der Körper eine gerade Linie bildet.","Fortschritt → Analytics hat einen neuen Teil «Technik»: eine Kurve pro Übung, jeder Check lässt sich antippen und zeigt jede Wiederholung.","Die Messwerte aus dem Technik-Check werden jetzt zwischen euren Geräten abgeglichen. Videos bleiben auf dem Gerät und werden nicht gespeichert.","Technik-Check für Plank Hold: Die App misst, wie viele Sekunden du sauber hältst, und stoppt die Aufnahme von selbst, wenn du aufhörst."],
     fix:["Technik-Check: Bei einem unbrauchbaren Video erscheint wieder der genaue Grund."] },
@@ -4665,7 +4668,11 @@ const secSeconds = (T, sec) => T.filter(p => p.sec === sec).reduce((a, p) => a +
    ===================================================================== */
 const DAYS = [ ['mo','Montag','Mo'], ['di','Dienstag','Di'], ['mi','Mittwoch','Mi'], ['do','Donnerstag','Do'], ['fr','Freitag','Fr'], ['sa','Samstag','Sa'], ['so','Sonntag','So'] ];
 const CLUB_DEFAULT = ['di', 'mi', 'fr'];   // übliche Club-Trainingstage (On-Ice + Off-Ice)
-const week = (() => { const saved = store.get('apc.week.v1', null), w = saved || {}; if (!saved || (!store.get('apc.clubdef.v1', false) && !Object.values(saved).some(d => d && d.ice))) CLUB_DEFAULT.forEach(k => { w[k] = Object.assign({}, w[k] || {}, { ice:true, offIce:true }); });   // einmalig: ohne Eistage die üblichen Clubtage Di, Mi, Fr setzen
+/* APC 4.11: Ein ganz neues Konto (noch kein Plan, kein Protokoll) startet ohne Club-Tage; die Familie legt sie selbst fest.
+   Sobald irgendwelche Daten vorhanden sind, gilt unverändert das bisherige Verhalten – bestehende Pläne werden nie geleert. */
+const NEW_FAMILY = ['apc.week.v1', 'apc.days.v1', 'apc.planx.v1', 'apc.clubdef.v1'].every(k => localStorage.getItem(k) === null)
+  && !progress.clubSince && !progress.club && !(progress.log || []).length && !progress.xp;
+const week = (() => { const saved = store.get('apc.week.v1', null), w = saved || {}; if (!NEW_FAMILY && (!saved || (!store.get('apc.clubdef.v1', false) && !Object.values(saved).some(d => d && d.ice)))) CLUB_DEFAULT.forEach(k => { w[k] = Object.assign({}, w[k] || {}, { ice:true, offIce:true }); });   // einmalig: ohne Eistage die üblichen Clubtage Di, Mi, Fr setzen
   store.set('apc.clubdef.v1', true); DAYS.forEach(([k]) => { w[k] = Object.assign({ ice:false, iceTime:'', offIce:true, match:false, tour:false, gameTime:'', set:'' }, w[k] || {}); }); store.set('apc.week.v1', w); return w; })();
 const saveWeek = () => store.set('apc.week.v1', week);
 const dayKey = d => DAYS[(d.getDay() + 6) % 7][0];
@@ -5155,7 +5162,7 @@ function weekWarnings(W){
 /* Vorschlag: 2–3 Sets auf freie Tage, Belastung passend zu Eistraining und Spielen */
 function suggestWeek(W, save){
   W = W || week;
-  if (!DAYS.some(([k]) => W[k].ice)) CLUB_DEFAULT.forEach(k => { W[k].ice = true; W[k].offIce = true; });   // ohne Eistage: Standard Di, Mi, Fr
+  if (!DAYS.some(([k]) => W[k].ice)) DAYS.forEach(([k]) => { if (week[k].ice){ W[k].ice = true; W[k].offIce = week[k].offIce !== false; } });   // ohne Eistage: Club-Tage der Standardwoche (APC 4.11: ohne Standardwoche keine)
   DAYS.forEach(([k]) => { W[k].set = ''; });
   const log = mainLog(progress.log);
   const lastIdx = log.length ? MISSIONS.findIndex(m => m.id === log.reduce((x, e) => Date.parse(e.at) > Date.parse(x.at) ? e : x, log[0]).mission) : -1;
@@ -6829,7 +6836,7 @@ function clubParentsHTML(){
   const shown = clubShowAll ? open : open.slice(0, 3);
   return `<div class="parents"><div class="pbox clc">
       <div class="clc-head"><p class="eyebrow">Club-Trainings, Matches und Turniere bestätigen</p><span class="muted">${open.length ? `${open.filter(d => clubOpen(d).length).length} offen` : 'Alles bestätigt ✓'} · letzte 14 Tage</span></div>
-      ${!days.length ? '<p class="muted">Kein Club-Training geplant.</p>' : ''}
+      ${!days.length ? `<p class="muted">${DAYS.some(([k]) => week[k].ice) ? 'Kein Club-Training geplant.' : 'Noch keine Club-Trainingstage festgelegt. Auswählen unter Planung → Standardwoche.'}</p>` : ''}
       ${shown.map(day => `<div class="cl-dayblk"><p class="cl-day">${fd(day)}${clubParentsEdit === day && !clubOpen(day).length ? ' <button class="cl-link" data-cledit="">Fertig</button>' : ''}</p>${clubRowsHTML(day)}</div>`).join('')}
       ${open.length > 3 ? `<button class="cl-link" data-clall="1">${clubShowAll ? 'Weniger anzeigen' : `Weitere ${open.length - 3} Tage anzeigen`}</button>` : ''}
       ${done.length ? `<details class="cl-done"><summary>${done.length} ${done.length === 1 ? 'Tag' : 'Tage'} bestätigt</summary>
